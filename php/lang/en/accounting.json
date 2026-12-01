@@ -43,7 +43,8 @@
     "TAX_SOCIAL": "Social tax",
     "TAX_TURNOVER": "Turnover tax",
     "LOAN_RECEIPT": "Loan received",
-    "LOAN_PAYMENT": "Loan repayment"
+    "LOAN_PAYMENT": "Loan repayment",
+    "PARTNER_INVEST": "Partner contribution (investment)"
   },
   "fields": {
     "account": "Account",

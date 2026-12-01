@@ -63,6 +63,10 @@ Route::put('/settings/finance/partner', [FinanceSettingsController::class, 'part
 // Доход партнёра (второго CEO): видят партнёр и CEO — проверка PartnerService::canView() (иначе 403),
 // утверждает выплату только CEO, который сам не партнёр
 Route::get('/finance/partner', [PartnerController::class, 'index'])->middleware('auth.only')->name('finance.partner');
+Route::get('/finance/partner/investments', [PartnerController::class, 'investments'])->middleware('auth.only')->name('finance.partner.investments');
+Route::post('/finance/partner/contributions', [PartnerController::class, 'contribution'])->middleware('auth.only')->name('finance.partner.contribution');
+Route::post('/finance/partner/spendings', [PartnerController::class, 'spending'])->middleware('auth.only')->name('finance.partner.spending');
+Route::delete('/finance/partner/spendings/{id}', [PartnerController::class, 'destroySpending'])->where('id', $uuid)->middleware('auth.only')->name('finance.partner.spending.destroy');
 Route::post('/finance/partner/payouts', [PartnerController::class, 'store'])->middleware('auth.only')->name('finance.partner.store');
 Route::post('/finance/partner/payouts/{id}/approve', [PartnerController::class, 'approve'])->where('id', $uuid)->middleware('auth.only')->name('finance.partner.approve');
 Route::post('/finance/partner/payouts/{id}/reject', [PartnerController::class, 'reject'])->where('id', $uuid)->middleware('auth.only')->name('finance.partner.reject');

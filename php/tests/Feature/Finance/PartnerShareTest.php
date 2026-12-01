@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Finance;
 
+use App\Models\AccAccount;
 use App\Models\AuditLog;
 use App\Models\Commission;
 use App\Models\CommissionRule;
@@ -14,8 +15,11 @@ use App\Models\Payment;
 use App\Models\PayrollEntry;
 use App\Models\Project;
 use App\Models\User;
+use App\Services\Accounting\AccountsService;
+use App\Services\Accounting\OverviewService;
 use App\Services\Finance\FinanceService;
 use App\Services\Finance\OverheadService;
+use App\Services\Finance\PartnerInvestments;
 use App\Services\Finance\PartnerService;
 use App\Services\Finance\Period;
 use App\Support\Format;
@@ -244,5 +248,26 @@ class PartnerShareTest extends TestCase
         $this->actingAsUser($this->ceo)->put('/settings/finance/partner', ['partner_id' => '', 'partner_pct' => '40'])->assertSessionHasNoErrors();
         $this->actingAsUser($pm)->get('/finance/partner')->assertForbidden();
         $this->actingAsUser($this->ceo)->post('/finance/partner/payouts', ['project_id' => $p->id, 'amount' => '1000'])->assertSessionHas('error');
+    }
+
+    public function test_partner_investments_contribution_goes_to_wallets_not_to_revenue(): void
+    {
+        $this->setPartner();
+        $cash = AccAccount::create(['name' => 'Kassa', 'kind' => 'CASH', 'currency' => 'UZS', 'opening_balance' => '0', 'crm_methods' => []]);
+        $ceo = $this->actingAsUser($this->ceo);
+        $ceo->post('/finance/partner/contributions', ['account_id' => $cash->id, 'amount' => '10 000 000', 'date' => '2026-11-10', 'comment' => 'На зарплату и мебель'])->assertSessionHasNoErrors();
+        $ceo->post('/finance/partner/spendings', ['kind' => 'PURCHASE', 'title' => 'Стол для офиса', 'quantity' => '2', 'amount' => '3 000 000', 'currency' => 'UZS', 'date' => '2026-11-11'])->assertSessionHasNoErrors();
+        $ceo->post('/finance/partner/spendings', ['kind' => 'SALARY', 'title' => 'Зарплата за октябрь', 'amount' => '4 000 000', 'currency' => 'UZS', 'date' => '2026-11-12'])->assertSessionHasNoErrors();
+
+        $page = $ceo->get('/finance/partner/investments')->assertOk()->assertSee('Стол для офиса')->assertSee('На зарплату и мебель');
+        $totals = PartnerInvestments::overview()['totals'];
+        $this->assertSame(['10000000.00', '7000000.00', '3000000.00'], [(string) $totals['received']->toScale(2), (string) $totals['spent']->toScale(2), (string) $totals['left']->toScale(2)]);
+        // Деньги на счёте (кошельки), но не в приходах года и не в выручке
+        $this->assertSame('10000000.00', (string) AccountsService::list(true)->firstWhere('id', $cash->id)->balance);
+        $this->assertSame('0.00', OverviewService::yearToDate('2026-11')['income']);
+        // Видят только партнёр и CEO
+        $this->actingAsUser($this->rop)->get('/finance/partner/investments')->assertForbidden();
+        $this->actingAsUser($this->partner)->get('/finance/partner/investments')->assertOk();
+        $this->actingAsUser($this->partner)->post('/finance/partner/contributions', ['account_id' => $cash->id, 'amount' => '1', 'date' => '2026-11-12']);
     }
 }

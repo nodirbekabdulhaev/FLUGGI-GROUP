@@ -79,7 +79,7 @@ final class OverviewService
         $a = substr($period, 0, 4).'-01-01';
         $rows = AccTransaction::query()->join('acc_accounts as acc', 'acc.id', '=', 'acc_transactions.account_id')
             ->leftJoin('payments as p', 'p.id', '=', 'acc_transactions.payment_id')
-            ->where('acc.kind', 'BANK')->where('acc_transactions.direction', 'IN')->where('acc_transactions.category', '<>', 'TRANSFER_IN')
+            ->where('acc.kind', 'BANK')->where('acc_transactions.direction', 'IN')->whereNotIn('acc_transactions.category', ['TRANSFER_IN', 'LOAN_RECEIPT', 'PARTNER_INVEST'])
             ->where('acc_transactions.date', '>=', $a)->where('acc_transactions.date', '<', $b)
             ->get(['acc_transactions.amount', 'acc_transactions.date', 'acc.currency', 'p.amount_uzs as payment_uzs']);
         $in = BigDecimal::zero();

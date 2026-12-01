@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Finance;
 
 use App\Http\Controllers\Controller;
 use App\Services\Finance\Input;
+use App\Services\Finance\PartnerInvestments;
 use App\Services\Finance\PartnerService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -31,6 +33,50 @@ class PartnerController extends Controller
             'canDecide' => PartnerService::canDecide(),
             'isPartner' => PartnerService::isPartner(),
         ]);
+    }
+
+    /** «Инвестиции партнёра»: взносы (приходы бухгалтерии), на что потрачено и остаток. */
+    public function investments(): View
+    {
+        PartnerService::authorizeView();
+
+        return view('finance.partner-investments', PartnerInvestments::overview() + [
+            'partner' => PartnerService::partner(), 'accounts' => PartnerInvestments::accounts(),
+            'canAddContribution' => access()->can('accounting.manage'),
+        ]);
+    }
+
+    public function contribution(Request $request): RedirectResponse
+    {
+        PartnerService::authorizeView();
+        access()->authorize('accounting.manage');
+        Input::normalize($request, ['amount']);
+        $d = $request->validate(['account_id' => ['required', 'uuid'], 'amount' => ['required', Input::MONEY, 'not_in:0,0.0,0.00'], 'date' => ['required', 'date_format:Y-m-d'], 'comment' => ['nullable', 'string', 'max:2000']]);
+        PartnerInvestments::addContribution($d['account_id'], $d['amount'], $d['date'], $d['comment'] ?? null);
+
+        return back()->with('ok', t('partner.invest.contributionAdded'));
+    }
+
+    public function spending(Request $request): RedirectResponse
+    {
+        PartnerService::authorizeView();
+        Input::normalize($request, ['amount', 'quantity']);
+        $d = $request->validate([
+            'kind' => ['required', Rule::in(PartnerInvestments::KINDS)], 'title' => ['required', 'string', 'min:2', 'max:191'],
+            'quantity' => ['nullable', 'numeric', 'min:0.01', 'max:100000'], 'amount' => ['required', Input::MONEY, 'not_in:0,0.0,0.00'],
+            'currency' => ['required', Rule::in(['UZS', 'USD'])], 'date' => ['required', 'date_format:Y-m-d'], 'note' => ['nullable', 'string', 'max:2000'],
+        ]);
+        PartnerInvestments::addSpending($d);
+
+        return back()->with('ok', t('partner.invest.spendingAdded'));
+    }
+
+    public function destroySpending(string $id): RedirectResponse
+    {
+        PartnerService::authorizeView();
+        PartnerInvestments::deleteSpending($id);
+
+        return back()->with('ok', t('partner.invest.spendingDeleted'));
     }
 
     public function store(Request $request): RedirectResponse

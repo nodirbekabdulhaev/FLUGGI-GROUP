@@ -43,7 +43,8 @@
     "TAX_SOCIAL": "Социальный налог",
     "TAX_TURNOVER": "Налог с оборота",
     "LOAN_RECEIPT": "Получение кредита",
-    "LOAN_PAYMENT": "Погашение кредита"
+    "LOAN_PAYMENT": "Погашение кредита",
+    "PARTNER_INVEST": "Взнос партнёра (инвестиция)"
   },
   "fields": {
     "account": "Счёт",

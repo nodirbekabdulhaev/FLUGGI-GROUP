@@ -6,6 +6,7 @@
     <div x-data="{ pid: @js(old('project_id', '')), pname: '', left: '', rid: '' }">
         <x-page-header :title="t('partner.title')" :subtitle="$partner ? t('partner.subtitle', ['name' => $partner->full_name, 'pct' => $settings['partnerPct']]) : t('partner.subtitleNone')" />
 
+        @include('finance.partials.partner-tabs', ['active' => '/finance/partner'])
         @if (! $partner)
             <x-card>
                 <x-empty icon="users" :title="t('partner.notConfigured')">
