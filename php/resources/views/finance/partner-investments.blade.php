@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', t('partner.invest.title'))
 @section('content')
-    <div x-data="{ sid: null, f: { kind: 'PURCHASE', title: '', quantity: 1, amount: '', currency: 'UZS', date: @js(\App\Support\Format::today()->toDateString()), note: '', account_id: '' }, newSpending() { this.sid = null; this.f = { kind: 'PURCHASE', title: '', quantity: 1, amount: '', currency: 'UZS', date: @js(\App\Support\Format::today()->toDateString()), note: '', account_id: '' }; this.$dispatch('open-modal', 'inv-spending'); } }">
+    <div x-data="{ sid: null, f: { kind: 'PURCHASE', title: '', quantity: 1, amount: '', currency: 'UZS', date: @js(\App\Support\Format::today()->toDateString()), note: '', account_id: '', period: '' }, newSpending() { this.sid = null; this.f = { kind: 'PURCHASE', title: '', quantity: 1, amount: '', currency: 'UZS', date: @js(\App\Support\Format::today()->toDateString()), note: '', account_id: '', period: '' }; this.$dispatch('open-modal', 'inv-spending'); } }">
     @php $kindColor = ['PURCHASE' => 'blue', 'SALARY' => 'green', 'OTHER' => 'gray']; @endphp
     <x-page-header :title="t('partner.invest.title')" :subtitle="t('partner.invest.subtitle', ['name' => $partner?->full_name ?? '—'])">
         @if ($canAddContribution)<button type="button" class="btn btn-outline" x-data @click="$dispatch('open-modal', 'inv-contribution')"><x-icon name="plus" /> {{ t('partner.invest.addContribution') }}</button>@endif
@@ -41,11 +41,11 @@
                     <tbody>@foreach ($spendings as $s)
                         <tr><td class="whitespace-nowrap">{{ d($s->date) }}</td>
                             <td><span class="font-medium">{{ $s->title }}@if ((float) $s->quantity !== 1.0) <span class="text-muted-foreground">× {{ rtrim(rtrim((string) $s->quantity, '0'), '.') }}</span>@endif</span>
-                                <x-badge :color="$kindColor[$s->kind]">{{ t('partner.invest.kind.'.$s->kind) }}</x-badge>
+                                <x-badge :color="$kindColor[$s->kind]">{{ t('partner.invest.kind.'.$s->kind) }}@if ($s->period) · {{ t('partner.invest.salaryFor', ['month' => substr($s->period, 5, 2).'.'.substr($s->period, 0, 4)]) }}@endif</x-badge>
                                 @if ($s->note)<span class="block text-xs text-muted-foreground">{{ $s->note }}</span>@endif
                                 <span class="block text-xs text-muted-foreground">{{ $s->account ? '💳 '.$s->account->name : t('partner.invest.noWallet') }}</span></td>
                             <td class="whitespace-nowrap text-right font-medium tabular-nums">{{ money((string) $s->amount, $s->currency) }}</td>
-                            <td class="whitespace-nowrap text-right"><button type="button" class="btn btn-ghost btn-icon" aria-label="{{ t('common.edit') }}" @click="sid = @js($s->id); f = @js(['kind' => $s->kind, 'title' => $s->title, 'quantity' => (float) $s->quantity, 'amount' => (string) $s->amount, 'currency' => $s->currency, 'date' => $s->date->toDateString(), 'note' => $s->note ?? '', 'account_id' => $s->account_id ?? '']); $dispatch('open-modal', 'inv-spending')"><x-icon name="edit" /></button>
+                            <td class="whitespace-nowrap text-right"><button type="button" class="btn btn-ghost btn-icon" aria-label="{{ t('common.edit') }}" @click="sid = @js($s->id); f = @js(['kind' => $s->kind, 'title' => $s->title, 'quantity' => (float) $s->quantity, 'amount' => (string) $s->amount, 'currency' => $s->currency, 'date' => $s->date->toDateString(), 'note' => $s->note ?? '', 'account_id' => $s->account_id ?? '', 'period' => $s->period ?? '']); $dispatch('open-modal', 'inv-spending')"><x-icon name="edit" /></button>
                                 <form method="POST" action="/finance/partner/spendings/{{ $s->id }}" class="inline" data-confirm="{{ t('partner.invest.deleteConfirm') }}">@csrf @method('DELETE')<button class="btn btn-ghost btn-icon" aria-label="{{ t('common.delete') }}"><x-icon name="trash" /></button></form></td></tr>
                     @endforeach</tbody>
                 </table></div>
@@ -67,6 +67,8 @@
             <input type="hidden" name="_form" value="spending">
             <div><label class="label" for="sp-kind">{{ t('partner.invest.kindLabel') }}</label>
                 <select id="sp-kind" name="kind" class="input" x-model="f.kind">@foreach (\App\Services\Finance\PartnerInvestments::KINDS as $k)<option value="{{ $k }}">{{ t('partner.invest.kind.'.$k) }}</option>@endforeach</select></div>
+            <div x-show="f.kind === 'SALARY'" x-cloak><label class="label" for="sp-period">{{ t('partner.invest.salaryMonth') }}<span class="text-danger"> *</span></label>
+                <input id="sp-period" name="period" type="month" class="input" x-model="f.period" :required="f.kind === 'SALARY'" :disabled="f.kind !== 'SALARY'">@error('period')<p class="error">{{ $message }}</p>@enderror</div>
             <div><label class="label" for="sp-title">{{ t('partner.invest.what') }}<span class="text-danger"> *</span></label><input id="sp-title" name="title" class="input" maxlength="191" required x-model="f.title"><p class="hint">{{ t('partner.invest.whatHint') }}</p>@error('title')<p class="error">{{ $message }}</p>@enderror</div>
             <div class="grid gap-4 sm:grid-cols-3">
                 <div><label class="label" for="sp-qty">{{ t('partner.invest.quantity') }}</label><input id="sp-qty" name="quantity" type="number" step="any" min="0.01" class="input" x-model="f.quantity"></div>

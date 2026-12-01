@@ -114,6 +114,8 @@
     "unassigned": "Expenses without a wallet: {n}",
     "assignText": "Choose an account — all such expenses are recorded in accounting as expenses from it.",
     "assignBtn": "Record in accounting",
-    "assigned": "Expenses recorded in accounting: {n}"
+    "assigned": "Expenses recorded in accounting: {n}",
+    "salaryMonth": "Salary month",
+    "salaryFor": "Salary for {month}"
   }
 }

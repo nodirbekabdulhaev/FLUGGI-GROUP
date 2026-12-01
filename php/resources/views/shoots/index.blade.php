@@ -88,7 +88,8 @@
                 <div><label class="label" for="sh-date">{{ t('shoots.date') }}<span class="text-danger"> *</span></label><input id="sh-date" type="date" name="date" class="input" required x-model="date" @change="loadDay()">@error('date')<p class="error">{{ $message }}</p>@enderror</div>
             </div>
             <div>
-                <p class="label">{{ t('shoots.slots') }}<span class="text-danger"> *</span></p>
+                <div class="mb-1 flex items-center justify-between"><p class="label !mb-0">{{ t('shoots.slots') }}<span class="text-danger"> *</span></p>
+                    <button type="button" class="btn btn-outline btn-sm" :disabled="! slots.length || slots.some(s => s.busy)" @click="all()">{{ t('shoots.allDay') }}</button></div>
                 <div class="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
                     <template x-for="s in slots" :key="s.index">
                         <button type="button" class="rounded-md border px-2 py-1.5 text-xs transition-colors" :disabled="s.busy"
@@ -146,6 +147,7 @@
                 if (this.slots.slice(lo, hi + 1).some(s => s.busy)) { this.a = i; return; }
                 this.b = i;
             },
+            all() { if (this.slots.length && !this.slots.some(s => s.busy)) { this.a = 0; this.b = this.slots.length - 1; } },
             async loadDay() {
                 this.a = null; this.b = null;
                 if (!this.date) { this.slots = []; return; }

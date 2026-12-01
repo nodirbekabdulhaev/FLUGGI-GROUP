@@ -114,6 +114,8 @@
     "unassigned": "Hamyonsiz xarajatlar: {n}",
     "assignText": "Hisobni tanlang — barcha shunday xarajatlar undan chiqim sifatida buxgalteriyaga yoziladi.",
     "assignBtn": "Buxgalteriyaga yozish",
-    "assigned": "Buxgalteriyaga yozilgan xarajatlar: {n}"
+    "assigned": "Buxgalteriyaga yozilgan xarajatlar: {n}",
+    "salaryMonth": "Ish haqi qaysi oy uchun",
+    "salaryFor": "{month} uchun ish haqi"
   }
 }

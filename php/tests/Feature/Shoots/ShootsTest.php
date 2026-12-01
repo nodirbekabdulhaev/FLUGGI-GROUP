@@ -73,23 +73,31 @@ class ShootsTest extends TestCase
         $this->assertTrue(collect(ShootService::day($date))->firstWhere('index', 1)['busy']);
 
         // Второе предложение на те же слоты нельзя подтвердить
-        $this->actingAsUser($this->smm)->post('/shoots', ['title' => 'Vtoraya', 'date' => $date, 'from' => '11:00', 'to' => '13:00'])->assertSessionHasNoErrors();
+        $this->actingAsUser($this->smm)->post('/shoots', ['title' => 'Vtoraya', 'date' => $date, 'from' => '10:00', 'to' => '14:00'])->assertSessionHasNoErrors();
         $second = Shoot::where('title', 'Vtoraya')->firstOrFail();
         $this->actingAsUser($this->pm)->post("/shoots/{$second->id}/decide", ['decision' => 'confirm'])->assertSessionHas('error');
         $this->post("/shoots/{$second->id}/decide", ['decision' => 'reject', 'note' => 'Zanyato'])->assertSessionHasNoErrors();
         $this->assertSame(['REJECTED', 'Zanyato'], [$second->fresh()->status, $second->fresh()->decision_note]);
 
         // PM сам назначает — сразу подтверждена; на занятое время — ошибка
-        $this->post('/shoots', ['title' => 'Svoya', 'date' => $date, 'from' => '15:00', 'to' => '16:00'])->assertSessionHasNoErrors();
+        $this->post('/shoots', ['title' => 'Svoya', 'date' => $date, 'from' => '14:00', 'to' => '16:00'])->assertSessionHasNoErrors();
         $this->assertSame('CONFIRMED', Shoot::where('title', 'Svoya')->value('status'));
-        $this->post('/shoots', ['title' => 'Konflikt', 'date' => $date, 'from' => '10:00', 'to' => '11:00'])->assertSessionHas('error');
+        $this->post('/shoots', ['title' => 'Konflikt', 'date' => $date, 'from' => '10:00', 'to' => '12:00'])->assertSessionHas('error');
         // Неверные слоты и прошедшая дата
-        $this->post('/shoots', ['title' => 'Plokho', 'date' => $date, 'from' => '08:00', 'to' => '09:00'])->assertSessionHas('error');
+        $this->post('/shoots', ['title' => 'Plokho', 'date' => $date, 'from' => '10:00', 'to' => '11:00'])->assertSessionHas('error');
         $this->post('/shoots', ['title' => 'Proshloe', 'date' => $this->day(-3), 'from' => '10:00', 'to' => '11:00'])->assertSessionHas('error');
         // Автор отменяет своё; чужое отменить нельзя
         $this->actingAsUser($this->smm)->post("/shoots/{$shoot->id}/cancel")->assertSessionHasNoErrors();
         $this->assertSame('CANCELLED', $shoot->fresh()->status);
         $this->actingAsUser($this->designer)->post("/shoots/{$shoot->id}/cancel")->assertForbidden();
+    }
+
+    public function test_day_has_five_two_hour_slots_and_whole_day_can_be_booked(): void
+    {
+        $this->assertSame(['08:00–10:00', '10:00–12:00', '12:00–14:00', '14:00–16:00', '16:00–18:00'], array_map(fn ($s) => $s['from'].'–'.$s['to'], ShootService::slots()));
+        $date = $this->day(9);
+        $this->actingAsUser($this->pm)->post('/shoots', ['title' => 'Ves den', 'date' => $date, 'from' => '08:00', 'to' => '18:00'])->assertSessionHasNoErrors();
+        $this->assertSame([true, true, true, true, true], array_column(ShootService::day($date), 'busy'));
     }
 
     public function test_weekly_repeat_creates_each_week_and_series_can_be_cancelled(): void
@@ -101,7 +109,7 @@ class ShootsTest extends TestCase
         $this->assertSame(1, Shoot::distinct()->count('series_id'));
         $this->assertSame(['WEEKLY'], Shoot::distinct()->pluck('recurrence')->all());
         // Занятая дата в серии пропускается
-        $this->post('/shoots', ['title' => 'Drugaya', 'date' => $date, 'from' => '11:00', 'to' => '13:00', 'repeat' => 'WEEKLY', 'until' => $until])->assertSessionHas('error');
+        $this->post('/shoots', ['title' => 'Drugaya', 'date' => $date, 'from' => '10:00', 'to' => '14:00', 'repeat' => 'WEEKLY', 'until' => $until])->assertSessionHas('error');
         $second = Shoot::orderBy('date')->skip(1)->firstOrFail();
         $this->post("/shoots/{$second->id}/cancel", ['series' => '1'])->assertSessionHasNoErrors();
         $this->assertSame(['CONFIRMED', 'CANCELLED', 'CANCELLED', 'CANCELLED'], Shoot::orderBy('date')->pluck('status')->all());
@@ -117,7 +125,7 @@ class ShootsTest extends TestCase
         $this->actingAsUser($this->smm)->post('/shoots', ['title' => 'Syomka B', 'date' => $date, 'from' => '12:00', 'to' => '14:00', 'equipment' => [$light->id => 1]])->assertSessionHasNoErrors();
         $b = Shoot::where('title', 'Syomka B')->firstOrFail();
         $this->assertSame([], ShootService::equipmentShortage($b->load('equipment')));
-        $this->actingAsUser($this->smm)->post('/shoots', ['title' => 'Syomka C', 'date' => $date, 'from' => '11:00', 'to' => '13:00', 'equipment' => [$light->id => 1]]);
+        $this->actingAsUser($this->smm)->post('/shoots', ['title' => 'Syomka C', 'date' => $date, 'from' => '10:00', 'to' => '14:00', 'equipment' => [$light->id => 1]]);
         $c = Shoot::where('title', 'Syomka C')->firstOrFail()->load('equipment');
         $this->assertSame(['Svet' => '1 / 0'], ShootService::equipmentShortage($c));
     }

@@ -114,6 +114,7 @@ final class PartnerInvestments
             'kind' => in_array($d['kind'], self::KINDS, true) ? $d['kind'] : 'PURCHASE', 'title' => trim($d['title']), 'quantity' => $d['quantity'] ?? 1,
             'amount' => $d['amount'], 'currency' => in_array($d['currency'] ?? 'UZS', Accounting::CURRENCIES, true) ? $d['currency'] : 'UZS',
             'date' => $d['date'], 'note' => ($d['note'] ?? null) ?: null,
+            'period' => ($d['kind'] ?? null) === 'SALARY' && ! empty($d['period']) ? $d['period'] : null,
         ]);
     }
 
@@ -133,7 +134,7 @@ final class PartnerInvestments
         $s->currency = $account->currency;
         $op = OperationsService::create([
             'account_id' => $account->id, 'direction' => 'OUT', 'category' => 'PARTNER_SPEND', 'amount' => (string) $s->amount, 'date' => $s->date instanceof \DateTimeInterface ? $s->date->format('Y-m-d') : (string) $s->date,
-            'period' => null, 'counterparty' => $s->title, 'description' => $s->note ?: t('partner.invest.opNote'), 'person_id' => null,
+            'period' => null, 'counterparty' => $s->title, 'description' => trim(($s->period ? t('partner.invest.salaryFor', ['month' => substr($s->period, 5, 2).'.'.substr($s->period, 0, 4)]).'. ' : '').($s->note ?: t('partner.invest.opNote'))), 'person_id' => null,
         ]);
         $s->account_id = $account->id;
         $s->transaction_id = $op->id;

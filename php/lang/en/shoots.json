@@ -30,7 +30,7 @@
   "location": "Location",
   "date": "Date",
   "slots": "Day slots",
-  "slotsHint": "Click a slot (two clicks — a range). Busy slots cannot be picked.",
+  "slotsHint": "Click a slot (two clicks — a range) or “Whole day”. Busy slots cannot be picked.",
   "slotProposals": "proposals",
   "repeat": "Repeat",
   "repeatNone": "Do not repeat",
@@ -75,5 +75,6 @@
     "proposed": "Shoot proposed",
     "confirmed": "Shoot confirmed",
     "rejected": "Shoot rejected"
-  }
+  },
+  "allDay": "Whole day"
 }

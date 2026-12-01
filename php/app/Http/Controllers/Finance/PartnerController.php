@@ -65,7 +65,7 @@ class PartnerController extends Controller
             'kind' => ['required', Rule::in(PartnerInvestments::KINDS)], 'title' => ['required', 'string', 'min:2', 'max:191'],
             'quantity' => ['nullable', 'numeric', 'min:0.01', 'max:100000'], 'amount' => ['required', Input::MONEY, 'not_in:0,0.0,0.00'],
             'currency' => ['required', Rule::in(['UZS', 'USD'])], 'date' => ['required', 'date_format:Y-m-d'], 'note' => ['nullable', 'string', 'max:2000'],
-            'account_id' => ['nullable', 'uuid'],
+            'account_id' => ['nullable', 'uuid'], 'period' => ['nullable', 'required_if:kind,SALARY', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
         ]);
         if (! empty($d['account_id'])) {
             access()->authorize('accounting.manage');   // расход со счёта попадает в бухгалтерию

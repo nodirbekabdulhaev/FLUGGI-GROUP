@@ -30,7 +30,7 @@
   "location": "Joy",
   "date": "Sana",
   "slots": "Kun slotlari",
-  "slotsHint": "Slotni bosing (ikki marta — oraliq). Band slotlar tanlanmaydi.",
+  "slotsHint": "Slotni bosing (ikki marta — oraliq) yoki «Butun kun». Band slotlar tanlanmaydi.",
   "slotProposals": "takliflar",
   "repeat": "Takror",
   "repeatNone": "Takrorlanmasin",
@@ -75,5 +75,6 @@
     "proposed": "Syomka taklif qilindi",
     "confirmed": "Syomka tasdiqlandi",
     "rejected": "Syomka rad etildi"
-  }
+  },
+  "allDay": "Butun kun"
 }

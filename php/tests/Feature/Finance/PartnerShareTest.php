@@ -259,9 +259,10 @@ class PartnerShareTest extends TestCase
         $ceo = $this->actingAsUser($this->ceo);
         $ceo->post('/finance/partner/contributions', ['account_id' => $cash->id, 'amount' => '10 000 000', 'date' => '2026-11-10', 'comment' => 'На зарплату и мебель'])->assertSessionHasNoErrors();
         $ceo->post('/finance/partner/spendings', ['kind' => 'PURCHASE', 'title' => 'Стол для офиса', 'quantity' => '2', 'amount' => '3 000 000', 'currency' => 'UZS', 'date' => '2026-11-11'])->assertSessionHasNoErrors();
-        $ceo->post('/finance/partner/spendings', ['kind' => 'SALARY', 'title' => 'Зарплата за октябрь', 'amount' => '4 000 000', 'currency' => 'UZS', 'date' => '2026-11-12'])->assertSessionHasNoErrors();
+        $ceo->post('/finance/partner/spendings', ['kind' => 'SALARY', 'title' => 'Зарплата', 'amount' => '4 000 000', 'currency' => 'UZS', 'date' => '2026-11-12'])->assertSessionHasErrors('period');   // для зарплаты нужен месяц
+        $ceo->post('/finance/partner/spendings', ['kind' => 'SALARY', 'title' => 'Зарплата за октябрь', 'amount' => '4 000 000', 'currency' => 'UZS', 'date' => '2026-11-12', 'period' => '2026-10'])->assertSessionHasNoErrors();
 
-        $page = $ceo->get('/finance/partner/investments')->assertOk()->assertSee('Стол для офиса')->assertSee('На зарплату и мебель');
+        $page = $ceo->get('/finance/partner/investments')->assertOk()->assertSee('Стол для офиса')->assertSee('На зарплату и мебель')->assertSee(t('partner.invest.salaryFor', ['month' => '10.2026']));
         $totals = PartnerInvestments::overview()['totals'];
         $this->assertSame(['10000000.00', '7000000.00', '3000000.00'], [(string) $totals['received']->toScale(2), (string) $totals['spent']->toScale(2), (string) $totals['left']->toScale(2)]);
         // Деньги на счёте (кошельки), но не в приходах года и не в выручке
