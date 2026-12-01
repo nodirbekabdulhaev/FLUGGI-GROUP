@@ -45,7 +45,8 @@
     "LOAN_RECEIPT": "Получение кредита",
     "LOAN_PAYMENT": "Погашение кредита",
     "PARTNER_INVEST": "Взнос партнёра (инвестиция)",
-    "PARTNER_SPEND": "Расход из денег партнёра"
+    "PARTNER_SPEND": "Расход из денег партнёра",
+    "PARTNER_REPAY": "Возврат инвестору"
   },
   "fields": {
     "account": "Счёт",

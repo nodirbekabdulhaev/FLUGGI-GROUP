@@ -57,6 +57,26 @@ class PartnerController extends Controller
         return back()->with('ok', t('partner.invest.contributionAdded'));
     }
 
+    public function repayment(Request $request): RedirectResponse
+    {
+        PartnerService::authorizeView();
+        access()->authorize('accounting.manage');
+        Input::normalize($request, ['amount']);
+        $d = $request->validate(['account_id' => ['required', 'uuid'], 'amount' => ['required', Input::MONEY, 'not_in:0,0.0,0.00'], 'date' => ['required', 'date_format:Y-m-d'], 'comment' => ['nullable', 'string', 'max:2000']]);
+        PartnerInvestments::addRepayment($d['account_id'], $d['amount'], $d['date'], $d['comment'] ?? null);
+
+        return back()->with('ok', t('partner.invest.repaymentAdded'));
+    }
+
+    public function destroyRepayment(string $id): RedirectResponse
+    {
+        PartnerService::authorizeView();
+        access()->authorize('accounting.manage');
+        PartnerInvestments::deleteRepayment($id);
+
+        return back()->with('ok', t('partner.invest.repaymentDeleted'));
+    }
+
     public function spending(Request $request, ?string $id = null): RedirectResponse
     {
         PartnerService::authorizeView();

@@ -307,4 +307,23 @@ class PartnerShareTest extends TestCase
         $this->assertSame('9500000.00', $balance());
         $ceo->get('/finance/partner/investments')->assertOk()->assertSee('Printer');
     }
+
+    public function test_partner_money_is_a_debt_that_repayments_reduce(): void
+    {
+        $this->setPartner();
+        $cash = AccAccount::create(['name' => 'Kassa', 'kind' => 'CASH', 'currency' => 'UZS', 'opening_balance' => '0', 'crm_methods' => []]);
+        $ceo = $this->actingAsUser($this->ceo);
+        $ceo->post('/finance/partner/contributions', ['account_id' => $cash->id, 'amount' => '10000000', 'date' => '2026-11-10'])->assertSessionHasNoErrors();
+        $ceo->post('/finance/partner/repayments', ['account_id' => $cash->id, 'amount' => '2 500 000', 'date' => '2026-11-15', 'comment' => 'Chast dolga'])->assertSessionHasNoErrors();
+        $t = PartnerInvestments::overview()['totals'];
+        $this->assertSame(['10000000.00', '2500000.00', '7500000.00'], [(string) $t['received']->toScale(2), (string) $t['repaid']->toScale(2), (string) $t['debt']->toScale(2)]);
+        $this->assertSame('7500000.00', (string) AccountsService::list(true)->firstWhere('id', $cash->id)->balance);
+        $this->assertSame('PARTNER_REPAY', AccTransaction::where('description', 'Chast dolga')->value('category'));
+        $ceo->get('/finance/partner/investments')->assertOk()->assertSee('Chast dolga');
+        // Возврат отменяется — долг возвращается; посторонним вернуть нельзя
+        $op = AccTransaction::where('category', 'PARTNER_REPAY')->firstOrFail();
+        $this->actingAsUser($this->rop)->post('/finance/partner/repayments', ['account_id' => $cash->id, 'amount' => '1', 'date' => '2026-11-16'])->assertForbidden();
+        $this->actingAsUser($this->ceo)->delete("/finance/partner/repayments/{$op->id}")->assertSessionHasNoErrors();
+        $this->assertSame('10000000.00', (string) PartnerInvestments::overview()['totals']['debt']->toScale(2));
+    }
 }

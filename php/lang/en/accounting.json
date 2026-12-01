@@ -45,7 +45,8 @@
     "LOAN_RECEIPT": "Loan received",
     "LOAN_PAYMENT": "Loan repayment",
     "PARTNER_INVEST": "Partner contribution (investment)",
-    "PARTNER_SPEND": "Partner money expense"
+    "PARTNER_SPEND": "Partner money expense",
+    "PARTNER_REPAY": "Return to investor"
   },
   "fields": {
     "account": "Account",

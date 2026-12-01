@@ -116,6 +116,20 @@
     "assignBtn": "Record in accounting",
     "assigned": "Expenses recorded in accounting: {n}",
     "salaryMonth": "Salary month",
-    "salaryFor": "Salary for {month}"
+    "salaryFor": "Salary for {month}",
+    "debt": "Company debt to the investor",
+    "debtHint": "Received minus repaid",
+    "overpaid": "Overpaid: more returned than received",
+    "repaid": "Repaid to the investor",
+    "repaidHint": "“Return to investor” expenses",
+    "leftHint": "Unspent part of the partner’s money",
+    "addRepayment": "Repay the investor",
+    "repayments": "Repayments to the investor",
+    "repaymentsHint": "Money the company returned to the partner: reduces the debt.",
+    "noRepayments": "No repayments yet",
+    "repaymentText": "Creates an expense in accounting from the chosen account (category “Return to investor”, outside tax-office reports). The company debt drops by this amount.",
+    "repaymentAdded": "Repayment recorded, debt reduced",
+    "repaymentDeleted": "Repayment cancelled",
+    "repayNote": "Money returned to the investor"
   }
 }

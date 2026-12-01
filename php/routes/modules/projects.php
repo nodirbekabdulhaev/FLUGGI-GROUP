@@ -65,6 +65,8 @@ Route::put('/settings/finance/partner', [FinanceSettingsController::class, 'part
 Route::get('/finance/partner', [PartnerController::class, 'index'])->middleware('auth.only')->name('finance.partner');
 Route::get('/finance/partner/investments', [PartnerController::class, 'investments'])->middleware('auth.only')->name('finance.partner.investments');
 Route::post('/finance/partner/contributions', [PartnerController::class, 'contribution'])->middleware('auth.only')->name('finance.partner.contribution');
+Route::post('/finance/partner/repayments', [PartnerController::class, 'repayment'])->middleware('auth.only')->name('finance.partner.repayment');
+Route::delete('/finance/partner/repayments/{id}', [PartnerController::class, 'destroyRepayment'])->where('id', $uuid)->middleware('auth.only')->name('finance.partner.repayment.destroy');
 Route::post('/finance/partner/spendings', [PartnerController::class, 'spending'])->middleware('auth.only')->name('finance.partner.spending');
 Route::put('/finance/partner/spendings/{id}', [PartnerController::class, 'spending'])->where('id', $uuid)->middleware('auth.only')->name('finance.partner.spending.update');
 Route::post('/finance/partner/spendings/assign-account', [PartnerController::class, 'assign'])->middleware('auth.only')->name('finance.partner.spending.assign');

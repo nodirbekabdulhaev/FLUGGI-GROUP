@@ -116,6 +116,20 @@
     "assignBtn": "Buxgalteriyaga yozish",
     "assigned": "Buxgalteriyaga yozilgan xarajatlar: {n}",
     "salaryMonth": "Ish haqi qaysi oy uchun",
-    "salaryFor": "{month} uchun ish haqi"
+    "salaryFor": "{month} uchun ish haqi",
+    "debt": "Kompaniyaning investor oldidagi qarzi",
+    "debtHint": "Olingan minus qaytarilgan",
+    "overpaid": "Ortiqcha toʻlov: olingandan koʻp qaytarildi",
+    "repaid": "Investorga qaytarilgan",
+    "repaidHint": "«Investorga qaytarish» xarajatlari",
+    "leftHint": "Hamkor pulining sarflanmagan qismi",
+    "addRepayment": "Investorga qaytarish",
+    "repayments": "Investorga qaytarishlar",
+    "repaymentsHint": "Kompaniya hamkorga qaytargan pul: qarzni kamaytiradi.",
+    "noRepayments": "Hozircha qaytarishlar yoʻq",
+    "repaymentText": "Buxgalteriyada tanlangan hisobdan xarajat yaratiladi («Investorga qaytarish» toifasi, soliq hisobotlariga kirmaydi). Kompaniya qarzi shu summaga kamayadi.",
+    "repaymentAdded": "Qaytarish yozildi, qarz kamaydi",
+    "repaymentDeleted": "Qaytarish bekor qilindi",
+    "repayNote": "Investorga pul qaytarish"
   }
 }

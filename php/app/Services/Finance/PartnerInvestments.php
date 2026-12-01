@@ -29,6 +29,12 @@ final class PartnerInvestments
             $c->setAttribute('amount_uzs', self::uzs((string) $c->amount, $c->account?->currency ?? 'UZS', $c->date->toDateString()));
             $in = $in->plus($c->amount_uzs);
         }
+        $repaid = BigDecimal::zero();
+        $repayments = AccTransaction::query()->with('account:id,name,kind,currency')->where('category', 'PARTNER_REPAY')->where('direction', 'OUT')->orderByDesc('date')->orderByDesc('created_at')->get();
+        foreach ($repayments as $r) {
+            $r->setAttribute('amount_uzs', self::uzs((string) $r->amount, $r->account?->currency ?? 'UZS', $r->date->toDateString()));
+            $repaid = $repaid->plus($r->amount_uzs);
+        }
         $spent = array_fill_keys(self::KINDS, BigDecimal::zero());
         $spendings = PartnerSpending::with('account:id,name,kind,currency')->orderByDesc('date')->orderByDesc('created_at')->get();
         foreach ($spendings as $s) {
@@ -38,8 +44,9 @@ final class PartnerInvestments
         $spentTotal = array_reduce($spent, fn (BigDecimal $c, BigDecimal $v) => $c->plus($v), BigDecimal::zero());
 
         return [
-            'contributions' => $contributions, 'spendings' => $spendings,
-            'totals' => ['received' => $in, 'spent' => $spentTotal, 'left' => $in->minus($spentTotal), 'byKind' => $spent],
+            'contributions' => $contributions, 'spendings' => $spendings, 'repayments' => $repayments,
+            // Деньги инвестора — долг компании: получено минус возвращено (минус — переплата инвестору)
+            'totals' => ['received' => $in, 'repaid' => $repaid, 'debt' => $in->minus($repaid), 'spent' => $spentTotal, 'left' => $in->minus($repaid)->minus($spentTotal), 'byKind' => $spent],
         ];
     }
 
@@ -57,6 +64,23 @@ final class PartnerInvestments
             'account_id' => $accountId, 'direction' => 'IN', 'category' => 'PARTNER_INVEST', 'amount' => $amount, 'date' => $date, 'period' => null,
             'counterparty' => $partner?->full_name, 'description' => $comment, 'person_id' => null,
         ]);
+    }
+
+    /** Возврат денег инвестору: расход бухгалтерии с выбранного счёта («Возврат инвестору», вне отчётов для налоговой); долг уменьшается. */
+    public static function addRepayment(string $accountId, string $amount, string $date, ?string $comment): AccTransaction
+    {
+        $partner = PartnerService::partner();
+
+        return OperationsService::create([
+            'account_id' => $accountId, 'direction' => 'OUT', 'category' => 'PARTNER_REPAY', 'amount' => $amount, 'date' => $date, 'period' => null,
+            'counterparty' => $partner?->full_name, 'description' => $comment ?: t('partner.invest.repayNote'), 'person_id' => null,
+        ]);
+    }
+
+    public static function deleteRepayment(string $id): void
+    {
+        $row = AccTransaction::where('category', 'PARTNER_REPAY')->findOrFail($id);
+        OperationsService::delete($row->id, 'Отменён возврат инвестору');
     }
 
     public static function accounts(): Collection
