@@ -30,7 +30,7 @@ final class PartnerInvestments
             $in = $in->plus($c->amount_uzs);
         }
         $spent = array_fill_keys(self::KINDS, BigDecimal::zero());
-        $spendings = PartnerSpending::orderByDesc('date')->orderByDesc('created_at')->get();
+        $spendings = PartnerSpending::with('account:id,name,kind,currency')->orderByDesc('date')->orderByDesc('created_at')->get();
         foreach ($spendings as $s) {
             $s->setAttribute('amount_uzs', self::uzs((string) $s->amount, $s->currency, $s->date->toDateString()));
             $spent[$s->kind] = $spent[$s->kind]->plus($s->amount_uzs);
@@ -64,24 +64,88 @@ final class PartnerInvestments
         return AccAccount::where('is_active', true)->orderBy('sort')->orderBy('name')->get(['id', 'name', 'kind', 'currency']);
     }
 
+    /** Расход из денег партнёра; с выбранным кошельком в бухгалтерии создаётся расход (категория «Расход из денег партнёра») с этого счёта. */
     public static function addSpending(array $d): PartnerSpending
     {
         return DB::transaction(function () use ($d) {
-            $s = PartnerSpending::create([
-                'kind' => in_array($d['kind'], self::KINDS, true) ? $d['kind'] : 'PURCHASE', 'title' => trim($d['title']), 'quantity' => $d['quantity'] ?? 1,
-                'amount' => $d['amount'], 'currency' => in_array($d['currency'] ?? 'UZS', Accounting::CURRENCIES, true) ? $d['currency'] : 'UZS',
-                'date' => $d['date'], 'note' => ($d['note'] ?? null) ?: null, 'created_by_id' => access()->id(),
-            ]);
+            $s = new PartnerSpending(['created_by_id' => access()->id()]);
+            self::fill($s, $d);
+            self::syncOperation($s, $d['account_id'] ?? null);
+            $s->save();
             Audit::log('partner.spending.create', 'partner_spending', $s->id, ['title' => ['old' => null, 'new' => $s->title], 'amount' => ['old' => null, 'new' => (string) $s->amount.' '.$s->currency]]);
 
             return $s;
         });
     }
 
+    public static function updateSpending(string $id, array $d): PartnerSpending
+    {
+        return DB::transaction(function () use ($id, $d) {
+            $s = PartnerSpending::lockForUpdate()->findOrFail($id);
+            $before = ['title' => $s->title, 'amount' => (string) $s->amount, 'account' => $s->account_id];
+            self::fill($s, $d);
+            self::syncOperation($s, $d['account_id'] ?? null);
+            $s->save();
+            Audit::log('partner.spending.update', 'partner_spending', $s->id, Audit::diff($before, ['title' => $s->title, 'amount' => (string) $s->amount, 'account' => $s->account_id], ['title', 'amount', 'account']));
+
+            return $s;
+        });
+    }
+
+    /** Записать в бухгалтерию все расходы без кошелька: с выбранного счёта. @return int сколько записано */
+    public static function assignAccount(string $accountId): int
+    {
+        return DB::transaction(function () use ($accountId) {
+            $n = 0;
+            foreach (PartnerSpending::whereNull('account_id')->orderBy('date')->lockForUpdate()->get() as $s) {
+                self::syncOperation($s, $accountId);
+                $s->save();
+                $n++;
+            }
+            Audit::log('partner.spending.assign', 'partner_spending', null, ['spendings' => ['old' => null, 'new' => $n.' → '.$accountId]]);
+
+            return $n;
+        });
+    }
+
+    private static function fill(PartnerSpending $s, array $d): void
+    {
+        $s->fill([
+            'kind' => in_array($d['kind'], self::KINDS, true) ? $d['kind'] : 'PURCHASE', 'title' => trim($d['title']), 'quantity' => $d['quantity'] ?? 1,
+            'amount' => $d['amount'], 'currency' => in_array($d['currency'] ?? 'UZS', Accounting::CURRENCIES, true) ? $d['currency'] : 'UZS',
+            'date' => $d['date'], 'note' => ($d['note'] ?? null) ?: null,
+        ]);
+    }
+
+    /** Связанный расход бухгалтерии: старый удаляется, новый создаётся с выбранного счёта (валюта расхода — валюта счёта). */
+    private static function syncOperation(PartnerSpending $s, ?string $accountId): void
+    {
+        if ($s->transaction_id) {
+            OperationsService::delete($s->transaction_id, 'Изменён расход из денег партнёра');
+            $s->transaction_id = null;
+        }
+        if (! $accountId) {
+            $s->account_id = null;
+
+            return;
+        }
+        $account = AccAccount::findOrFail($accountId);
+        $s->currency = $account->currency;
+        $op = OperationsService::create([
+            'account_id' => $account->id, 'direction' => 'OUT', 'category' => 'PARTNER_SPEND', 'amount' => (string) $s->amount, 'date' => $s->date instanceof \DateTimeInterface ? $s->date->format('Y-m-d') : (string) $s->date,
+            'period' => null, 'counterparty' => $s->title, 'description' => $s->note ?: t('partner.invest.opNote'), 'person_id' => null,
+        ]);
+        $s->account_id = $account->id;
+        $s->transaction_id = $op->id;
+    }
+
     public static function deleteSpending(string $id): void
     {
         DB::transaction(function () use ($id) {
             $s = PartnerSpending::lockForUpdate()->findOrFail($id);
+            if ($s->transaction_id) {
+                OperationsService::delete($s->transaction_id, 'Удалён расход из денег партнёра');
+            }
             $s->delete();
             Audit::log('partner.spending.delete', 'partner_spending', $s->id, ['title' => ['old' => $s->title, 'new' => null]]);
         });

@@ -1,10 +1,11 @@
 @extends('layouts.app')
 @section('title', t('partner.invest.title'))
 @section('content')
+    <div x-data="{ sid: null, f: { kind: 'PURCHASE', title: '', quantity: 1, amount: '', currency: 'UZS', date: @js(\App\Support\Format::today()->toDateString()), note: '', account_id: '' }, newSpending() { this.sid = null; this.f = { kind: 'PURCHASE', title: '', quantity: 1, amount: '', currency: 'UZS', date: @js(\App\Support\Format::today()->toDateString()), note: '', account_id: '' }; this.$dispatch('open-modal', 'inv-spending'); } }">
     @php $kindColor = ['PURCHASE' => 'blue', 'SALARY' => 'green', 'OTHER' => 'gray']; @endphp
     <x-page-header :title="t('partner.invest.title')" :subtitle="t('partner.invest.subtitle', ['name' => $partner?->full_name ?? '—'])">
         @if ($canAddContribution)<button type="button" class="btn btn-outline" x-data @click="$dispatch('open-modal', 'inv-contribution')"><x-icon name="plus" /> {{ t('partner.invest.addContribution') }}</button>@endif
-        <button type="button" class="btn btn-primary" x-data @click="$dispatch('open-modal', 'inv-spending')"><x-icon name="plus" /> {{ t('partner.invest.addSpending') }}</button>
+        <button type="button" class="btn btn-primary" @click="newSpending()"><x-icon name="plus" /> {{ t('partner.invest.addSpending') }}</button>
     </x-page-header>
     @include('finance.partials.partner-tabs', ['active' => '/finance/partner/investments'])
 
@@ -41,27 +42,45 @@
                         <tr><td class="whitespace-nowrap">{{ d($s->date) }}</td>
                             <td><span class="font-medium">{{ $s->title }}@if ((float) $s->quantity !== 1.0) <span class="text-muted-foreground">× {{ rtrim(rtrim((string) $s->quantity, '0'), '.') }}</span>@endif</span>
                                 <x-badge :color="$kindColor[$s->kind]">{{ t('partner.invest.kind.'.$s->kind) }}</x-badge>
-                                @if ($s->note)<span class="block text-xs text-muted-foreground">{{ $s->note }}</span>@endif</td>
+                                @if ($s->note)<span class="block text-xs text-muted-foreground">{{ $s->note }}</span>@endif
+                                <span class="block text-xs text-muted-foreground">{{ $s->account ? '💳 '.$s->account->name : t('partner.invest.noWallet') }}</span></td>
                             <td class="whitespace-nowrap text-right font-medium tabular-nums">{{ money((string) $s->amount, $s->currency) }}</td>
-                            <td class="text-right"><form method="POST" action="/finance/partner/spendings/{{ $s->id }}" data-confirm="{{ t('partner.invest.deleteConfirm') }}">@csrf @method('DELETE')<button class="btn btn-ghost btn-icon" aria-label="{{ t('common.delete') }}"><x-icon name="trash" /></button></form></td></tr>
+                            <td class="whitespace-nowrap text-right"><button type="button" class="btn btn-ghost btn-icon" aria-label="{{ t('common.edit') }}" @click="sid = @js($s->id); f = @js(['kind' => $s->kind, 'title' => $s->title, 'quantity' => (float) $s->quantity, 'amount' => (string) $s->amount, 'currency' => $s->currency, 'date' => $s->date->toDateString(), 'note' => $s->note ?? '', 'account_id' => $s->account_id ?? '']); $dispatch('open-modal', 'inv-spending')"><x-icon name="edit" /></button>
+                                <form method="POST" action="/finance/partner/spendings/{{ $s->id }}" class="inline" data-confirm="{{ t('partner.invest.deleteConfirm') }}">@csrf @method('DELETE')<button class="btn btn-ghost btn-icon" aria-label="{{ t('common.delete') }}"><x-icon name="trash" /></button></form></td></tr>
                     @endforeach</tbody>
                 </table></div>
+            @endif
+            @php $unassigned = $spendings->whereNull('account_id')->count(); @endphp
+            @if ($canAddContribution && $unassigned > 0)
+                <form method="POST" action="/finance/partner/spendings/assign-account" class="flex flex-wrap items-end gap-2 border-t p-3 text-sm">@csrf
+                    <div class="min-w-0 flex-1"><p class="font-medium">{{ t('partner.invest.unassigned', ['n' => $unassigned]) }}</p><p class="text-xs text-muted-foreground">{{ t('partner.invest.assignText') }}</p></div>
+                    <select name="account_id" class="input w-56" required aria-label="{{ t('partner.invest.wallet') }}"><option value="">—</option>@foreach ($accounts as $a)<option value="{{ $a->id }}">{{ $a->name }} · {{ $a->currency }}</option>@endforeach</select>
+                    <button class="btn btn-outline btn-sm">{{ t('partner.invest.assignBtn') }}</button>
+                </form>
             @endif
         </x-card>
     </div>
 
     <x-modal name="inv-spending" :title="t('partner.invest.addSpending')" :open="old('_form') === 'spending' && $errors->any()">
-        <form method="POST" action="/finance/partner/spendings" class="space-y-4">@csrf
+        <form method="POST" :action="sid ? '/finance/partner/spendings/' + sid : '/finance/partner/spendings'" class="space-y-4">@csrf
+            <template x-if="sid"><input type="hidden" name="_method" value="PUT"></template>
             <input type="hidden" name="_form" value="spending">
-            <x-select name="kind" :label="t('partner.invest.kindLabel')" :options="collect(\App\Services\Finance\PartnerInvestments::KINDS)->mapWithKeys(fn ($k) => [$k => t('partner.invest.kind.'.$k)])->all()" :value="old('kind', 'PURCHASE')" required />
-            <x-field name="title" :label="t('partner.invest.what')" :hint="t('partner.invest.whatHint')" :value="old('title')" required />
+            <div><label class="label" for="sp-kind">{{ t('partner.invest.kindLabel') }}</label>
+                <select id="sp-kind" name="kind" class="input" x-model="f.kind">@foreach (\App\Services\Finance\PartnerInvestments::KINDS as $k)<option value="{{ $k }}">{{ t('partner.invest.kind.'.$k) }}</option>@endforeach</select></div>
+            <div><label class="label" for="sp-title">{{ t('partner.invest.what') }}<span class="text-danger"> *</span></label><input id="sp-title" name="title" class="input" maxlength="191" required x-model="f.title"><p class="hint">{{ t('partner.invest.whatHint') }}</p>@error('title')<p class="error">{{ $message }}</p>@enderror</div>
             <div class="grid gap-4 sm:grid-cols-3">
-                <x-field name="quantity" type="number" step="any" min="0.01" :label="t('partner.invest.quantity')" :value="old('quantity', 1)" />
-                <x-field name="amount" inputmode="decimal" data-money :label="t('partner.invest.amountTotal')" :value="old('amount')" required />
-                <x-select name="currency" :label="t('accounting.fields.currency')" :options="['UZS' => 'UZS', 'USD' => 'USD']" :value="old('currency', 'UZS')" />
+                <div><label class="label" for="sp-qty">{{ t('partner.invest.quantity') }}</label><input id="sp-qty" name="quantity" type="number" step="any" min="0.01" class="input" x-model="f.quantity"></div>
+                <div><label class="label" for="sp-amount">{{ t('partner.invest.amountTotal') }}<span class="text-danger"> *</span></label><input id="sp-amount" name="amount" inputmode="decimal" data-money class="input" required x-model="f.amount">@error('amount')<p class="error">{{ $message }}</p>@enderror</div>
+                <div><label class="label" for="sp-cur">{{ t('accounting.fields.currency') }}</label><select id="sp-cur" name="currency" class="input" x-model="f.currency" :disabled="f.account_id !== ''"><option value="UZS">UZS</option><option value="USD">USD</option></select>
+                    <input type="hidden" name="currency" :value="f.currency" x-bind:disabled="f.account_id === ''"></div>
             </div>
-            <x-field name="date" type="date" :label="t('partner.invest.date')" :value="old('date', \App\Support\Format::today()->toDateString())" required />
-            <x-field name="note" type="textarea" rows="2" :label="t('partner.invest.comment')" :value="old('note')" />
+            <div><label class="label" for="sp-date">{{ t('partner.invest.date') }}<span class="text-danger"> *</span></label><input id="sp-date" name="date" type="date" class="input" required x-model="f.date">@error('date')<p class="error">{{ $message }}</p>@enderror</div>
+            @if ($canAddContribution)
+                <div><label class="label" for="sp-acc">{{ t('partner.invest.wallet') }}</label>
+                    <select id="sp-acc" name="account_id" class="input" x-model="f.account_id"><option value="">{{ t('partner.invest.walletNone') }}</option>@foreach ($accounts as $a)<option value="{{ $a->id }}">{{ $a->name }} · {{ t('accounting.kind.'.$a->kind) }} · {{ $a->currency }}</option>@endforeach</select>
+                    <p class="hint">{{ t('partner.invest.walletHint') }}</p>@error('account_id')<p class="error">{{ $message }}</p>@enderror</div>
+            @endif
+            <div><label class="label" for="sp-note">{{ t('partner.invest.comment') }}</label><textarea id="sp-note" name="note" rows="2" class="input" maxlength="2000" x-model="f.note"></textarea></div>
             <div class="flex justify-end gap-2"><button type="button" class="btn btn-outline" @click="$dispatch('close-modal', 'inv-spending')">{{ t('common.cancel') }}</button><button class="btn btn-primary">{{ t('common.save') }}</button></div>
         </form>
     </x-modal>
@@ -81,4 +100,5 @@
             </form>
         </x-modal>
     @endif
+    </div>
 @endsection

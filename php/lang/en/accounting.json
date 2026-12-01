@@ -44,7 +44,8 @@
     "TAX_TURNOVER": "Turnover tax",
     "LOAN_RECEIPT": "Loan received",
     "LOAN_PAYMENT": "Loan repayment",
-    "PARTNER_INVEST": "Partner contribution (investment)"
+    "PARTNER_INVEST": "Partner contribution (investment)",
+    "PARTNER_SPEND": "Partner money expense"
   },
   "fields": {
     "account": "Account",

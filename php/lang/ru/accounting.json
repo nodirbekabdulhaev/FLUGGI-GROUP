@@ -44,7 +44,8 @@
     "TAX_TURNOVER": "Налог с оборота",
     "LOAN_RECEIPT": "Получение кредита",
     "LOAN_PAYMENT": "Погашение кредита",
-    "PARTNER_INVEST": "Взнос партнёра (инвестиция)"
+    "PARTNER_INVEST": "Взнос партнёра (инвестиция)",
+    "PARTNER_SPEND": "Расход из денег партнёра"
   },
   "fields": {
     "account": "Счёт",

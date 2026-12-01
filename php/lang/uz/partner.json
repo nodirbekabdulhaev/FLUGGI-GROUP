@@ -103,6 +103,17 @@
     "contributionAdded": "Hissa buxgalteriyaga yozildi",
     "spendingAdded": "Xarajat yozildi",
     "spendingDeleted": "Xarajat oʻchirildi",
-    "deleteConfirm": "Yozuvni oʻchirasizmi?"
+    "deleteConfirm": "Yozuvni oʻchirasizmi?",
+    "wallet": "Qaysi hamyondan",
+    "walletNone": "— buxgalteriyaga yozilmasin —",
+    "walletHint": "Xarajat buxgalteriyada shu hisobdan paydo boʻladi («Hamkor puli xarajati» toifasi, soliq hisobotlariga kirmaydi). Valyuta hisobdan olinadi.",
+    "edit": "Xarajatni tahrirlash",
+    "spendingSaved": "Xarajat saqlandi",
+    "opNote": "Hamkor puli xarajati",
+    "noWallet": "buxgalteriyada yoʻq",
+    "unassigned": "Hamyonsiz xarajatlar: {n}",
+    "assignText": "Hisobni tanlang — barcha shunday xarajatlar undan chiqim sifatida buxgalteriyaga yoziladi.",
+    "assignBtn": "Buxgalteriyaga yozish",
+    "assigned": "Buxgalteriyaga yozilgan xarajatlar: {n}"
   }
 }

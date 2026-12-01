@@ -3,6 +3,7 @@
 namespace Tests\Feature\Finance;
 
 use App\Models\AccAccount;
+use App\Models\AccTransaction;
 use App\Models\AuditLog;
 use App\Models\Commission;
 use App\Models\CommissionRule;
@@ -11,6 +12,7 @@ use App\Models\Expense;
 use App\Models\Notification;
 use App\Models\OutboxEvent;
 use App\Models\PartnerPayout;
+use App\Models\PartnerSpending;
 use App\Models\Payment;
 use App\Models\PayrollEntry;
 use App\Models\Project;
@@ -269,5 +271,39 @@ class PartnerShareTest extends TestCase
         $this->actingAsUser($this->rop)->get('/finance/partner/investments')->assertForbidden();
         $this->actingAsUser($this->partner)->get('/finance/partner/investments')->assertOk();
         $this->actingAsUser($this->partner)->post('/finance/partner/contributions', ['account_id' => $cash->id, 'amount' => '1', 'date' => '2026-11-12']);
+    }
+
+    public function test_partner_spending_can_be_edited_and_written_off_from_a_wallet(): void
+    {
+        $this->setPartner();
+        $cash = AccAccount::create(['name' => 'Kassa', 'kind' => 'CASH', 'currency' => 'UZS', 'opening_balance' => '0', 'crm_methods' => []]);
+        $ceo = $this->actingAsUser($this->ceo);
+        $ceo->post('/finance/partner/contributions', ['account_id' => $cash->id, 'amount' => '10000000', 'date' => '2026-11-10'])->assertSessionHasNoErrors();
+        $balance = fn () => (string) AccountsService::list(true)->firstWhere('id', $cash->id)->balance;
+
+        // Расход с кошелька: в бухгалтерии появляется расход с этого счёта
+        $ceo->post('/finance/partner/spendings', ['kind' => 'PURCHASE', 'title' => 'Kreslo', 'quantity' => '5', 'amount' => '3000000', 'currency' => 'USD', 'date' => '2026-11-11', 'account_id' => $cash->id])->assertSessionHasNoErrors();
+        $sp = PartnerSpending::firstOrFail();
+        $this->assertSame(['UZS', $cash->id], [$sp->currency, $sp->account_id]);   // валюта — от счёта
+        $this->assertSame('7000000.00', $balance());
+        $this->assertSame('PARTNER_SPEND', AccTransaction::findOrFail($sp->transaction_id)->category);
+
+        // Изменение суммы: старая операция заменяется новой
+        $ceo->put("/finance/partner/spendings/{$sp->id}", ['kind' => 'PURCHASE', 'title' => 'Kreslo', 'quantity' => '5', 'amount' => '4000000', 'currency' => 'UZS', 'date' => '2026-11-11', 'account_id' => $cash->id])->assertSessionHasNoErrors();
+        $this->assertSame('6000000.00', $balance());
+        $this->assertSame(1, AccTransaction::where('category', 'PARTNER_SPEND')->count());
+        // Убрать кошелёк — расход из бухгалтерии уходит
+        $ceo->put("/finance/partner/spendings/{$sp->id}", ['kind' => 'PURCHASE', 'title' => 'Kreslo', 'amount' => '4000000', 'currency' => 'UZS', 'date' => '2026-11-11'])->assertSessionHasNoErrors();
+        $this->assertSame(['10000000.00', null], [$balance(), $sp->fresh()->account_id]);
+
+        // Расходы без кошелька записываются в бухгалтерию разом
+        $ceo->post('/finance/partner/spendings', ['kind' => 'OTHER', 'title' => 'Printer', 'amount' => '500000', 'currency' => 'UZS', 'date' => '2026-11-12'])->assertSessionHasNoErrors();
+        $ceo->post('/finance/partner/spendings/assign-account', ['account_id' => $cash->id])->assertSessionHasNoErrors();
+        $this->assertSame('5500000.00', $balance());
+        $this->assertSame(2, AccTransaction::where('category', 'PARTNER_SPEND')->count());
+        // Удаление расхода убирает и операцию
+        $ceo->delete("/finance/partner/spendings/{$sp->id}")->assertSessionHasNoErrors();
+        $this->assertSame('9500000.00', $balance());
+        $ceo->get('/finance/partner/investments')->assertOk()->assertSee('Printer');
     }
 }

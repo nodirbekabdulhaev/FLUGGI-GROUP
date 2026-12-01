@@ -44,7 +44,8 @@
     "TAX_TURNOVER": "Aylanmadan olinadigan soliq",
     "LOAN_RECEIPT": "Kredit olish",
     "LOAN_PAYMENT": "Kreditni toʻlash",
-    "PARTNER_INVEST": "Hamkor hissasi (investitsiya)"
+    "PARTNER_INVEST": "Hamkor hissasi (investitsiya)",
+    "PARTNER_SPEND": "Hamkor puli xarajati"
   },
   "fields": {
     "account": "Hisob",
