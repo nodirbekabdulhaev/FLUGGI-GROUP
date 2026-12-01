@@ -98,6 +98,10 @@
     },
     "vacancy": {
       "new": "Vakansiyaga yangi ariza"
+    },
+    "shoot": {
+      "proposed": "Syomka taklif qilindi",
+      "decided": "Syomka boʻyicha qaror"
     }
   },
   "events": {

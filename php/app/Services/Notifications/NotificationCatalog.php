@@ -64,6 +64,8 @@ final class NotificationCatalog
         'smm.videographer_assigned' => ['EXECUTOR', 'PROJECT_MANAGER'],
         // Партнёр (второй CEO) обычно с ролью CEO; уведомление о решении приходит ему при любой роли
         'vacancy.new' => ['HR_ADMIN'],
+        'shoot.proposed' => ['PROJECT_MANAGER'],
+        'shoot.decided' => ['EXECUTOR'],
         'partner.payout_requested' => ['CEO'],
         'partner.payout_decided' => ['CEO'],
     ];

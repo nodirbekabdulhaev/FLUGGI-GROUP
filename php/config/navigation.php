@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\Finance\PartnerService;
+use App\Services\Shoots\ShootAccess;
 use App\Services\Smm\SmmAccess;
 use App\Services\Vacancies\VacancyService;
 
@@ -33,6 +34,8 @@ return [
     // SMM: право smm.read (исполнителю — SMM-специальность) или назначенные идеи видеографа — SmmAccess::allowed()
     ['key' => 'smm', 'href' => '/smm', 'icon' => 'video', 'gate' => [SmmAccess::class, 'allowed']],
     ['key' => 'todos', 'href' => '/todos', 'icon' => 'list'],
+    // Календарь съёмок: CEO, проект-менеджеры, SMM и видеографы; count — предложения, ждущие подтверждения
+    ['key' => 'shoots', 'href' => '/shoots', 'icon' => 'camera', 'gate' => [ShootAccess::class, 'allowed'], 'count' => [ShootAccess::class, 'pendingCount']],
     ['key' => 'team', 'icon' => 'users', 'children' => [
         ['key' => 'employees', 'href' => '/team/employees', 'any' => ['employee.read']],
         ['key' => 'managers', 'href' => '/team/managers', 'any' => ['employee.read']],

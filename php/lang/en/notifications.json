@@ -98,6 +98,10 @@
     },
     "vacancy": {
       "new": "New job application"
+    },
+    "shoot": {
+      "proposed": "Shoot proposed",
+      "decided": "Shoot decision"
     }
   },
   "events": {
