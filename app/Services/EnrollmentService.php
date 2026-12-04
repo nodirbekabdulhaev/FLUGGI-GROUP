@@ -34,6 +34,12 @@ class EnrollmentService
                 throw ValidationException::withMessages(['group_id' => 'В группе нет свободных мест ('.$group->max_students.').']);
             }
 
+            // automatic discount rules (largest wins); an explicit discount of the operator is never lowered
+            $base = (float) ($opts['price'] ?? $group->effectivePrice());
+            if (empty($opts['carry_mode'])) {
+                $opts['discount'] = max((float) ($opts['discount'] ?? 0), app(DiscountService::class)->best($student, $group, $base)[0]);
+            }
+
             $gs = GroupStudent::create([
                 'branch_id' => $group->branch_id,
                 'group_id' => $group->id,

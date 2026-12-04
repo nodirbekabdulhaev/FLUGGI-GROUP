@@ -61,6 +61,7 @@ class Menu
                 ['История действий', 'history', '/audit', ['audit.view'], 'audit'],
                 ['Система', 'cog', '/settings', ['settings.manage', 'backup.manage'], 'settings'],
                 ['Параметры центра', 'cog', '/center-settings', ['settings.manage'], 'center-settings'],
+                ['Скидки', 'tag', '/discounts', ['settings.manage'], 'discounts'],
             ],
         ];
     }

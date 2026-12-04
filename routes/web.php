@@ -47,6 +47,12 @@ Route::middleware('auth')->group(function () use ($crud) {
 
     Route::get('dashboard', [W\DashboardController::class, 'index'])->middleware('can:dashboard.view')->name('dashboard');
 
+    Route::middleware('can:settings.manage')->group(function () {
+        Route::get('discounts', [W\DiscountRuleController::class, 'index'])->name('discounts.index');
+        Route::post('discounts', [W\DiscountRuleController::class, 'store'])->name('discounts.store');
+        Route::post('discounts/{id}/toggle', [W\DiscountRuleController::class, 'toggle'])->name('discounts.toggle');
+        Route::delete('discounts/{id}', [W\DiscountRuleController::class, 'destroy'])->name('discounts.destroy');
+    });
     Route::get('center-settings', [W\CenterSettingsController::class, 'edit'])->name('center.edit');
     Route::put('center-settings', [W\CenterSettingsController::class, 'update'])->name('center.update');
     Route::get('leads-form', [W\ApplyController::class, 'settings'])->name('apply.settings');
