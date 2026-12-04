@@ -53,6 +53,15 @@ Route::middleware('auth')->group(function () use ($crud) {
         Route::post('discounts/{id}/toggle', [W\DiscountRuleController::class, 'toggle'])->name('discounts.toggle');
         Route::delete('discounts/{id}', [W\DiscountRuleController::class, 'destroy'])->name('discounts.destroy');
     });
+    Route::middleware('can:tasks.view')->group(function () {
+        Route::get('tasks', [W\TaskController::class, 'index'])->name('tasks.index');
+        Route::post('tasks/{id}/status', [W\TaskController::class, 'status'])->name('tasks.status');
+    });
+    Route::middleware('can:tasks.manage')->group(function () {
+        Route::get('tasks/report', [W\TaskController::class, 'report'])->name('tasks.report');
+        Route::post('tasks', [W\TaskController::class, 'store'])->name('tasks.store');
+        Route::delete('tasks/{id}', [W\TaskController::class, 'destroy'])->name('tasks.destroy');
+    });
     Route::get('center-settings', [W\CenterSettingsController::class, 'edit'])->name('center.edit');
     Route::put('center-settings', [W\CenterSettingsController::class, 'update'])->name('center.update');
     Route::get('leads-form', [W\ApplyController::class, 'settings'])->name('apply.settings');

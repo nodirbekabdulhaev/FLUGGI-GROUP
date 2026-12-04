@@ -32,7 +32,7 @@ class OrganizationSetup
             'teachers.view', 'branches.view', 'payments.view', 'payments.create', 'debts.view', 'sms.view', 'sms.send', 'tasks.view', 'tasks.manage', 'students.import',
         ]],
         'sales_manager' => ['Sales Manager', 'Лиды, воронка, конверсия, свои продажи', [
-            'dashboard.view', 'leads.view', 'leads.manage', 'students.view', 'courses.view', 'reports.sales', 'tasks.view', 'tasks.manage',
+            'dashboard.view', 'leads.view', 'leads.manage', 'students.view', 'courses.view', 'reports.sales', 'tasks.view',
         ]],
         'teacher' => ['Преподаватель', 'Только свои группы, ученики, расписание и посещаемость', [
             'groups.view_own', 'schedule.view', 'attendance.view', 'attendance.mark', 'salaries.own',

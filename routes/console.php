@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::command('notifications:process')->everyFiveMinutes()->withoutOverlapping(10);
 Schedule::command('sms:process')->everyFiveMinutes()->withoutOverlapping(10);
 Schedule::command('reminders:lessons')->dailyAt('08:00');
+Schedule::command('tasks:remind')->dailyAt('08:30');
 Schedule::command('debts:check')->dailyAt('20:00');
 Schedule::command('report:daily')->dailyAt('21:00');
 Schedule::command('lessons:extend')->dailyAt('02:00');

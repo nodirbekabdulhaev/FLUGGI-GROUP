@@ -83,23 +83,29 @@ class NotificationService
             ->filter(fn (User $u) => ! $branchId || ! $u->branch_id || $u->branch_id === $branchId);
 
         foreach ($users as $user) {
-            $key = $dedupe ? $dedupe.':u'.$user->id : null;
-            if ($key && Notification::where('dedupe_key', $key)->exists()) {
-                continue;
-            }
-            Notification::create([
-                'type' => $type, 'channel' => 'web', 'user_id' => $user->id, 'title' => $title, 'body' => $body,
-                'url' => $url, 'status' => 'sent', 'sent_at' => now(), 'dedupe_key' => $key,
-            ]);
-            $n++;
-
-            $acc = TelegramAccount::where('linkable_type', $user->getMorphClass())->where('linkable_id', $user->id)->first();
-            if ($acc?->isLinked()) {
-                $this->queueTelegram($type, $title."\n\n".$body, (int) $acc->chat_id, $user, $key ? $key.':tg' : null);
-            }
+            $n += $this->toUser($user, $type, $title, $body, $url, $dedupe) ? 1 : 0;
         }
 
         return $n;
+    }
+
+    /** Web bell + Telegram (when linked) for ONE staff member. False when deduplicated. */
+    public function toUser(User $user, string $type, string $title, string $body, ?string $url = null, ?string $dedupe = null): bool
+    {
+        $key = $dedupe ? $dedupe.':u'.$user->id : null;
+        if ($key && Notification::where('dedupe_key', $key)->exists()) {
+            return false;
+        }
+        Notification::create([
+            'type' => $type, 'channel' => 'web', 'user_id' => $user->id, 'title' => $title, 'body' => $body,
+            'url' => $url, 'status' => 'sent', 'sent_at' => now(), 'dedupe_key' => $key,
+        ]);
+        $acc = TelegramAccount::where('linkable_type', $user->getMorphClass())->where('linkable_id', $user->id)->first();
+        if ($acc?->isLinked()) {
+            $this->queueTelegram($type, $title."\n\n".$body, (int) $acc->chat_id, $user, $key ? $key.':tg' : null);
+        }
+
+        return true;
     }
 
     /** System warnings (Telegram errors, schedule conflicts) for administrators. */
