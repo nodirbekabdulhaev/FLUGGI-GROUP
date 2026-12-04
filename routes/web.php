@@ -82,6 +82,12 @@ Route::middleware('auth')->group(function () use ($crud) {
         Route::get('students', [W\StudentController::class, 'index'])->name('students.index');
         Route::get('parents', [W\GuardianController::class, 'index'])->name('guardians.index');
     });
+    Route::middleware('can:students.import')->prefix('students-import')->group(function () {
+        Route::get('/', [W\StudentImportController::class, 'form'])->name('students.import');
+        Route::get('template', [W\StudentImportController::class, 'template'])->name('students.import.template');
+        Route::post('preview', [W\StudentImportController::class, 'preview'])->name('students.import.preview');
+        Route::post('commit', [W\StudentImportController::class, 'commit'])->name('students.import.commit');
+    });
     Route::middleware('can:students.manage')->group(function () {
         Route::get('students/create', [W\StudentController::class, 'create'])->name('students.create');
         Route::post('students', [W\StudentController::class, 'store'])->name('students.store');

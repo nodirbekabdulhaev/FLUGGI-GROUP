@@ -2,6 +2,7 @@
 @section('title', __('Ученики'))
 @section('actions')
     <a href="{{ request()->fullUrlWithQuery(['export' => 'csv']) }}" class="btn-secondary"><x-icon name="download" class="h-4 w-4" /> CSV</a>
+    @can('students.import')<a href="{{ route('students.import') }}" class="btn-secondary">{{ __('Импорт') }}</a>@endcan
     @can('students.manage')<a href="{{ route('students.create') }}" class="btn-primary"><x-icon name="plus" class="h-4 w-4" /> {{ __('Добавить ученика') }}</a>@endcan
 @endsection
 @section('content')
