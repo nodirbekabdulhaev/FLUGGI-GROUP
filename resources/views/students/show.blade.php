@@ -25,6 +25,9 @@
         <dl class="mt-4 grid grid-cols-3 gap-y-2 text-sm">
             <dt class="text-slate-500">{{ __('Телефон') }}</dt><dd class="col-span-2">{{ $student->phone ?? '—' }}</dd>
             <dt class="text-slate-500">{{ __('Реферальный код') }}</dt><dd class="col-span-2 font-mono text-xs">{{ $student->referral_code }}@if($student->referrer) · <span class="font-sans">{{ __('привёл') }}: <a class="link" href="{{ route('students.show', $student->referrer) }}">{{ $student->referrer->full_name }}</a></span>@endif</dd>
+            @can('students.manage')<dt class="text-slate-500">{{ __('Кабинет') }}</dt><dd class="col-span-2 text-xs">
+                @if($student->portal_token)<code class="block break-all">{{ route('cabinet.show', $student->portal_token) }}</code><form method="POST" action="{{ route('students.portal', $student->id) }}" class="mt-1 inline">@csrf<input type="hidden" name="action" value="revoke"><button class="link">{{ __('Отозвать') }}</button></form>
+                @else<form method="POST" action="{{ route('students.portal', $student->id) }}">@csrf<input type="hidden" name="action" value="create"><button class="link">{{ __('Создать ссылку') }}</button></form>@endif</dd>@endcan
             <dt class="text-slate-500">Telegram</dt><dd class="col-span-2">{{ $student->telegram ?? '—' }}</dd>
             <dt class="text-slate-500">{{ __('Дата рождения') }}</dt><dd class="col-span-2">{{ fdate($student->birth_date) }}</dd>
             <dt class="text-slate-500">{{ __('Пол') }}</dt><dd class="col-span-2">{{ ['male' => __('Мужской'), 'female' => __('Женский')][$student->gender] ?? '—' }}</dd>

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('locale/{locale}', [W\HomeController::class, 'locale'])->name('locale');
 Route::post('telegram/webhook/{secret}', [W\TelegramController::class, 'webhook'])->name('telegram.webhook');
 
+Route::get('cabinet/{token}', [W\CabinetController::class, 'show'])->middleware('throttle:60,1')->name('cabinet.show');
 Route::get('apply/{slug}', [W\ApplyController::class, 'show'])->name('apply.show');
 Route::post('apply/{slug}', [W\ApplyController::class, 'submit'])->middleware('throttle:10,1')->name('apply.submit');
 Route::get('apply/{slug}/thanks', [W\ApplyController::class, 'thanks'])->name('apply.thanks');
@@ -121,6 +122,7 @@ Route::middleware('auth')->group(function () use ($crud) {
         Route::post('preview', [W\StudentImportController::class, 'preview'])->name('students.import.preview');
         Route::post('commit', [W\StudentImportController::class, 'commit'])->name('students.import.commit');
     });
+    Route::post('students/{id}/portal', [W\CabinetController::class, 'manage'])->middleware('can:students.manage')->whereNumber('id')->name('students.portal');
     Route::middleware('can:students.manage')->group(function () {
         Route::get('students/create', [W\StudentController::class, 'create'])->name('students.create');
         Route::post('students', [W\StudentController::class, 'store'])->name('students.store');

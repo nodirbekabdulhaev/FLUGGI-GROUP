@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="{{ app()->getLocale() }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>{{ $student->first_name }} — {{ $org->name }}</title><link rel="stylesheet" href="{{ asset_v('css/app.css') }}"></head>
+<body class="min-h-screen bg-slate-50"><div class="mx-auto max-w-2xl space-y-3 p-4">
+<div class="card card-body"><div class="text-xs text-slate-500">{{ $org->name }}</div><h1 class="text-xl font-semibold">{{ $student->full_name }}</h1>
+    <div class="mt-1 text-sm">🏆 {{ $points }} {{ __('баллов') }} · {{ __($level[0]) }}@if($level[1]) <span class="text-slate-400">({{ __('до следующего уровня') }}: {{ $level[1] }})</span>@endif</div></div>
+<div class="grid grid-cols-2 gap-3"><x-stat :label="__('Посещаемость')" :value="($stats['percent'] ?? null) === null ? '—' : $stats['percent'].'%'" /><x-stat :label="__('Долг')" :value="money($debt)" :tone="$debt > 0 ? 'bad' : null" /></div>
+<div class="card"><h2 class="border-b p-3 text-sm font-semibold">{{ __('Группы') }}</h2><ul class="divide-y">@forelse($groups as $g)<li class="p-3 text-sm">{{ $g->group?->name }}</li>@empty<li class="p-6 text-center text-slate-400">—</li>@endforelse</ul></div>
+<div class="card"><h2 class="border-b p-3 text-sm font-semibold">{{ __('Ближайшие занятия') }}</h2><ul class="divide-y">@forelse($lessons as $l)<li class="p-3 text-sm">{{ $l->lesson_date->format('d.m') }} {{ substr($l->start_time,0,5) }} · {{ $l->group?->name }} <span class="text-slate-400">{{ $l->room?->name }}</span></li>@empty<li class="p-6 text-center text-slate-400">—</li>@endforelse</ul></div>
+<div class="card"><h2 class="border-b p-3 text-sm font-semibold">{{ __('Оплаты') }}</h2><ul class="divide-y">@forelse($payments as $p)<li class="flex justify-between p-3 text-sm"><span>{{ $p->paid_at->format('d.m.Y') }}</span><b>{{ money($p->amount) }}</b></li>@empty<li class="p-6 text-center text-slate-400">—</li>@endforelse</ul></div>
+@if($board->count() > 1)<div class="card"><h2 class="border-b p-3 text-sm font-semibold">🏅 {{ __('Рейтинг группы') }}</h2><ol class="divide-y">@foreach($board as $i => $b)<li class="flex justify-between p-3 text-sm {{ $b['id'] === $student->id ? 'font-semibold text-brand-700' : '' }}"><span>{{ $i + 1 }}. {{ $b['name'] }}</span><span>{{ $b['points'] }}</span></li>@endforeach</ol></div>@endif
+</div></body></html>
