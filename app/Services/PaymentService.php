@@ -73,6 +73,7 @@ class PaymentService
             StudentEvent::log($student, 'payment', "{$label}: ".number_format($amount, 0, '.', ' ').' сум', ['payment_id' => $payment->id]);
 
             if ($type === 'payment') {
+                $this->rewardReferrer($student);
                 $this->notifications->toStudentAudience($student, 'payment_received',
                     $this->notifications->render('payment_received', ['name' => $student->full_name, 'amount' => number_format($amount, 0, '.', ' ')]),
                     'pay:'.$payment->id);
@@ -80,6 +81,23 @@ class PaymentService
 
             return $payment;
         });
+    }
+
+    /** First payment of a referred student → tell staff to reward the referrer (once). */
+    protected function rewardReferrer(Student $student): void
+    {
+        if (! $student->referred_by_id || $student->referral_rewarded) {
+            return;
+        }
+        $referrer = Student::withTrashed()->find($student->referred_by_id);
+        $student->forceFill(['referral_rewarded' => true])->save();
+        if (! $referrer) {
+            return;
+        }
+        $reward = (float) \App\Models\Setting::get('referral.reward', 0);
+        $text = $referrer->full_name.' привёл(а) ученика '.$student->full_name.($reward > 0 ? ' — вознаграждение '.number_format($reward, 0, '.', ' ').' сум' : '');
+        StudentEvent::log($referrer, 'referral', 'Реферал оплатил: '.$student->full_name, ['referred' => $student->id, 'reward' => $reward]);
+        $this->notifications->toStaff('payments.create', 'referral', 'Реферальное вознаграждение', $text, '/students/'.$referrer->id, $referrer->branch_id, 'ref:'.$student->id);
     }
 
     /** Edit an existing payment (permission payments.correct). Old and new debts are both recalculated. */

@@ -24,6 +24,7 @@
         </div>
         <dl class="mt-4 grid grid-cols-3 gap-y-2 text-sm">
             <dt class="text-slate-500">{{ __('Телефон') }}</dt><dd class="col-span-2">{{ $student->phone ?? '—' }}</dd>
+            <dt class="text-slate-500">{{ __('Реферальный код') }}</dt><dd class="col-span-2 font-mono text-xs">{{ $student->referral_code }}@if($student->referrer) · <span class="font-sans">{{ __('привёл') }}: <a class="link" href="{{ route('students.show', $student->referrer) }}">{{ $student->referrer->full_name }}</a></span>@endif</dd>
             <dt class="text-slate-500">Telegram</dt><dd class="col-span-2">{{ $student->telegram ?? '—' }}</dd>
             <dt class="text-slate-500">{{ __('Дата рождения') }}</dt><dd class="col-span-2">{{ fdate($student->birth_date) }}</dd>
             <dt class="text-slate-500">{{ __('Пол') }}</dt><dd class="col-span-2">{{ ['male' => __('Мужской'), 'female' => __('Женский')][$student->gender] ?? '—' }}</dd>

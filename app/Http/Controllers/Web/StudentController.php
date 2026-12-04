@@ -48,6 +48,7 @@ class StudentController extends Controller
                 ['name' => 'parent_name', 'label' => 'Родитель: ФИО', 'rules' => 'nullable|string|max:150'],
                 ['name' => 'parent_phone', 'label' => 'Родитель: телефон', 'type' => 'tel', 'rules' => 'nullable|string|max:32'],
                 ['name' => 'relation', 'label' => 'Степень родства', 'rules' => 'nullable|string|max:32'],
+                ['name' => 'referral', 'label' => 'Реферальный код (кто привёл)', 'rules' => 'nullable|string|max:20'],
                 ['name' => 'group_id', 'label' => 'Сразу записать в группу', 'type' => 'select', 'options' => fn () => Lookup::groups(), 'rules' => ['nullable', Lookup::exists('groups')]],
             );
         }
@@ -139,7 +140,11 @@ class StudentController extends Controller
             $photo = $request->file('photo');
             $groupId = $data['group_id'] ?? null;
             $parent = Arr::only($data, ['parent_name', 'parent_phone', 'relation']);
-            unset($data['photo'], $data['group_id'], $data['parent_name'], $data['parent_phone'], $data['relation']);
+            $refCode = $data['referral'] ?? null;
+            unset($data['photo'], $data['group_id'], $data['parent_name'], $data['parent_phone'], $data['relation'], $data['referral']);
+            if ($refCode) {
+                $data['referred_by_id'] = Student::where('referral_code', strtoupper(trim($refCode)))->value('id');
+            }
 
             $student = Student::create($data + ['status' => 'active', 'status_changed_at' => today()->toDateString()]);
             if ($photo) {

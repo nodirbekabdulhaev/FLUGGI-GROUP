@@ -28,6 +28,23 @@ class Student extends Model
         'archived' => 'Архив',
     ];
 
+    protected static function booted(): void
+    {
+        static::creating(function (self $s) {
+            if (empty($s->referral_code)) {
+                do {
+                    $code = strtoupper(\Illuminate\Support\Str::random(7));
+                } while (static::withoutGlobalScopes()->withTrashed()->where('referral_code', $code)->exists());
+                $s->referral_code = $code;
+            }
+        });
+    }
+
+    public function referrer()
+    {
+        return $this->belongsTo(self::class, 'referred_by_id')->withTrashed();
+    }
+
     public function getFullNameAttribute(): string
     {
         return trim($this->first_name.' '.$this->last_name);

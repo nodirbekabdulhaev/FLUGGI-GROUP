@@ -64,6 +64,7 @@ class Menu
                 ['Справочники', 'list', '/settings/dictionaries', ['settings.manage'], 'settings/dictionaries'],
                 ['История действий', 'history', '/audit', ['audit.view'], 'audit'],
                 ['Система', 'cog', '/settings', ['settings.manage', 'backup.manage'], 'settings'],
+                ['Корзина', 'trash', '/trash', ['trash.restore'], 'trash'],
                 ['Параметры центра', 'cog', '/center-settings', ['settings.manage'], 'center-settings'],
                 ['Скидки', 'tag', '/discounts', ['settings.manage'], 'discounts'],
             ],

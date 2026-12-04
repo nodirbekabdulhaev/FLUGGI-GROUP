@@ -26,6 +26,9 @@ class CenterSettingsController extends Controller
             'Зарплата' => [
                 'salary.teacher_visible' => ['Преподаватели видят «Мою зарплату»', 'bool', null, '1', null],
             ],
+            'Рефералы' => [
+                'referral.reward' => ['Вознаграждение за приведённого ученика (сум)', 'number', null, '0', 'После первой оплаты приведённого ученика сотрудники получат уведомление.'],
+            ],
             'Биллинг' => [
                 'billing.mode' => ['Режим начисления оплаты', 'select', BillingService::MODES, 'full_course', 'Действует для новых записей в группы; существующие ученики не меняются.'],
             ],

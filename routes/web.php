@@ -73,6 +73,10 @@ Route::middleware('auth')->group(function () use ($crud) {
         Route::post('teachers/{id}/brackets', [W\SalaryExtrasController::class, 'saveBrackets'])->whereNumber('id')->name('salaries.brackets.save');
     });
     Route::get('my-salary', [W\SalaryExtrasController::class, 'mine'])->middleware('can:salaries.own')->name('salaries.mine');
+    Route::middleware('can:trash.restore')->group(function () {
+        Route::get('trash', [W\TrashController::class, 'index'])->name('trash.index');
+        Route::post('trash/{type}/{id}/restore', [W\TrashController::class, 'restore'])->whereNumber('id')->name('trash.restore');
+    });
     Route::get('center-settings', [W\CenterSettingsController::class, 'edit'])->name('center.edit');
     Route::put('center-settings', [W\CenterSettingsController::class, 'update'])->name('center.update');
     Route::get('leads-form', [W\ApplyController::class, 'settings'])->name('apply.settings');
