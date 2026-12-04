@@ -57,8 +57,10 @@ PHP=/usr/local/bin/php8.3 COMPOSER="php8.3 /usr/local/bin/composer" bash bin/dep
 ## 7. Обновление
 
 ```bash
-git pull && bash bin/deploy.sh      # миграции + пересборка кэша; сайт на время обновления в режиме обслуживания
+bash update.sh      # git pull → composer → миграции → роли/права → кэши (режим обслуживания на время работы)
 ```
+Первая установка одной командой: `bash update.sh --install` (сначала заполните `.env`; если его нет, скрипт создаст из шаблона и остановится).
+Нужен другой PHP: `PHP=/usr/local/bin/php8.3 bash update.sh`.
 
 ## Чек-лист перед запуском
 

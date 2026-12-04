@@ -14,6 +14,8 @@ grep -q '^APP_KEY=base64' .env || $PHP artisan key:generate --force
 
 $PHP artisan down --retry=30 || true
 $PHP artisan migrate --force
+$PHP artisan erp:sync-roles          # новые права ролей после обновления кода
+[ -e public/storage ] || $PHP artisan storage:link || true
 $PHP artisan config:cache
 $PHP artisan route:cache
 $PHP artisan view:cache
