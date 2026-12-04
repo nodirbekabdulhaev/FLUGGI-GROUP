@@ -15,6 +15,10 @@ class CenterSettingsController extends Controller
     public static function schema(): array
     {
         return [
+            'Лиды' => [
+                'leads.distribution' => ['Автораспределение новых лидов', 'select', ['off' => 'Выключено', 'round_robin' => 'По очереди (round-robin)'], 'off', 'Новая заявка без менеджера назначается следующему из списка.'],
+                'leads.pool' => ['Менеджеры для распределения', 'multi', fn () => \App\Support\Lookup::users(), '', null],
+            ],
             'Биллинг' => [
                 'billing.mode' => ['Режим начисления оплаты', 'select', BillingService::MODES, 'full_course', 'Действует для новых записей в группы; существующие ученики не меняются.'],
             ],
@@ -49,6 +53,7 @@ class CenterSettingsController extends Controller
                 $rules[$f] = match ($def[1]) {
                     'select' => ['nullable', Rule::in(array_keys($def[2]))],
                     'bool' => 'nullable|boolean',
+                    'multi' => 'nullable|array',
                     'number' => 'nullable|integer|min:0|max:100000',
                     default => 'nullable|string|max:300',
                 };
@@ -59,6 +64,11 @@ class CenterSettingsController extends Controller
             foreach ($fields as $key => $def) {
                 $f = str_replace('.', '_', $key);
                 $v = $data[$f] ?? null;
+                if ($def[1] === 'multi') {
+                    Setting::put($key, implode(',', array_map('intval', (array) $v)) ?: null);
+
+                    continue;
+                }
                 Setting::put($key, $def[1] === 'bool' ? ($v ? '1' : '0') : ($v === null ? null : (string) $v));
             }
         }

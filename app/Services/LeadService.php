@@ -30,6 +30,9 @@ class LeadService
             $data['status_id'] = $status?->id;
             $data['max_stage'] = max(1, (int) $status?->stage);
 
+            if (empty($data['manager_id'])) {
+                $data['manager_id'] = $this->nextManager($data['branch_id'] ?? null);
+            }
             $lead = Lead::create($data);
             $this->note($lead, 'Лид создан', 'system', $userId);
 
@@ -47,6 +50,25 @@ class LeadService
 
             return $lead;
         });
+    }
+
+    /** Round-robin pick of the next manager from the configured pool (null when distribution is off). */
+    public function nextManager(?int $branchId = null): ?int
+    {
+        if (\App\Models\Setting::get('leads.distribution') !== 'round_robin') {
+            return null;
+        }
+        $ids = array_values(array_filter(array_map('intval', explode(',', (string) \App\Models\Setting::get('leads.pool', '')))));
+        $pool = \App\Models\User::active()->whereIn('id', $ids)->orderBy('id')->get()
+            ->filter(fn ($u) => ! $branchId || ! $u->branch_id || $u->branch_id === $branchId)->pluck('id')->values();
+        if ($pool->isEmpty()) {
+            return null;
+        }
+        $last = (int) \App\Models\Setting::get('leads.rr_last', 0);
+        $next = $pool->first(fn ($id) => $id > $last) ?? $pool->first();
+        \App\Models\Setting::put('leads.rr_last', (string) $next);
+
+        return $next;
     }
 
     public function note(Lead $lead, string $body, string $type = 'note', ?int $userId = null): LeadNote

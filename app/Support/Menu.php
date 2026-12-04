@@ -45,6 +45,7 @@ class Menu
             ],
             'Аналитика' => [
                 ['Продажи', 'chart', '/reports/sales', ['reports.sales'], 'reports/sales'],
+                ['Звонки', 'phone', '/reports/calls', ['reports.sales'], 'reports/calls'],
                 ['Ученики', 'chart', '/reports/students', ['reports.students'], 'reports/students'],
                 ['Финансы', 'chart', '/reports/finance', ['reports.finance'], 'reports/finance'],
                 ['Посещаемость', 'chart', '/reports/attendance', ['reports.attendance'], 'reports/attendance'],

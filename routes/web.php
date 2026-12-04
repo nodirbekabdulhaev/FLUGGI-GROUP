@@ -195,6 +195,7 @@ Route::middleware('auth')->group(function () use ($crud) {
         Route::get('sales', 'sales')->middleware('can:reports.sales')->name('reports.sales');
         Route::get('sources', 'sources')->middleware('can:reports.sales')->name('reports.sources');
         Route::get('managers', 'managers')->middleware('can:reports.sales')->name('reports.managers');
+        Route::get('calls', 'calls')->middleware('can:reports.sales')->name('reports.calls');
         Route::get('finance', 'finance')->middleware('can:reports.finance')->name('reports.finance');
         Route::get('students', 'students')->middleware('can:reports.students')->name('reports.students');
         Route::get('attendance', 'attendance')->middleware('can:reports.attendance')->name('reports.attendance');

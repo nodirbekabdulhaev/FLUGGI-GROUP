@@ -67,6 +67,13 @@ class ReportController extends Controller
         return view('reports.teachers', ['rows' => $this->reports->teachers($from, $to), 'from' => $from, 'to' => $to, 'key' => $key]);
     }
 
+    public function calls(Request $request)
+    {
+        [$from, $to, $key] = $this->period($request);
+
+        return view('reports.calls', ['rows' => $this->reports->calls($from, $to), 'from' => $from, 'to' => $to, 'key' => $key]);
+    }
+
     /** CSV / PDF export of the report tables: /reports/export/{type}?format=csv|pdf&period=… */
     public function export(Request $request, string $type, ExportService $export)
     {

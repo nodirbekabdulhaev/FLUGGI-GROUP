@@ -310,4 +310,21 @@ class ReportService
             'cancelled' => (clone $lessons)->where('status', 'cancelled')->count(),
         ];
     }
+
+    /** Calls / activity per sales operator in a period (LeadNote type=call). */
+    public function calls($from, $to): \Illuminate\Support\Collection
+    {
+        $notes = \App\Models\LeadNote::query()->whereBetween('created_at', [$from->copy()->startOfDay(), $to->copy()->endOfDay()])
+            ->whereNotNull('user_id')->whereIn('type', ['call', 'note'])
+            ->selectRaw("user_id, SUM(CASE WHEN type = 'call' THEN 1 ELSE 0 END) AS calls, SUM(CASE WHEN type = 'note' THEN 1 ELSE 0 END) AS notes, COUNT(DISTINCT lead_id) AS leads_touched")
+            ->groupBy('user_id')->get()->keyBy('user_id');
+        $users = \App\Models\User::whereIn('id', $notes->keys())->pluck('name', 'id');
+        $assigned = \App\Models\Lead::whereBetween('created_at', [$from->copy()->startOfDay(), $to->copy()->endOfDay()])->whereNotNull('manager_id')
+            ->selectRaw('manager_id, COUNT(*) AS c')->groupBy('manager_id')->pluck('c', 'manager_id');
+
+        return $notes->map(fn ($r, $uid) => [
+            'id' => $uid, 'name' => $users[$uid] ?? '#'.$uid, 'calls' => (int) $r->calls, 'notes' => (int) $r->notes,
+            'leads_touched' => (int) $r->leads_touched, 'assigned' => (int) ($assigned[$uid] ?? 0),
+        ])->sortByDesc('calls')->values();
+    }
 }
