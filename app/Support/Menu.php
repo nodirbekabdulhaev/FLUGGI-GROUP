@@ -16,6 +16,7 @@ class Menu
             'CRM' => [
                 ['Лиды', 'phone', '/leads', ['leads.view'], 'leads'],
                 ['Воронка', 'funnel', '/leads/funnel', ['leads.view'], 'leads/funnel'],
+                ['Форма заявки', 'link', '/leads-form', ['leads.manage'], 'leads-form'],
                 ['Источники', 'tag', '/reports/sources', ['reports.sales'], 'reports/sources'],
                 ['Менеджеры', 'users', '/reports/managers', ['reports.sales'], 'reports/managers'],
             ],

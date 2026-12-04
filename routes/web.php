@@ -11,6 +11,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('locale/{locale}', [W\HomeController::class, 'locale'])->name('locale');
 Route::post('telegram/webhook/{secret}', [W\TelegramController::class, 'webhook'])->name('telegram.webhook');
 
+Route::get('apply/{slug}', [W\ApplyController::class, 'show'])->name('apply.show');
+Route::post('apply/{slug}', [W\ApplyController::class, 'submit'])->middleware('throttle:10,1')->name('apply.submit');
+Route::get('apply/{slug}/thanks', [W\ApplyController::class, 'thanks'])->name('apply.thanks');
+Route::get('apply/{slug}/logo', [W\ApplyController::class, 'logo'])->name('apply.logo');
+
 if (config('app.demo')) {
     Route::get('demo/{role}', [W\DemoController::class, 'login'])->name('demo.login');
 }
@@ -41,6 +46,9 @@ Route::middleware('auth')->group(function () use ($crud) {
     Route::get('files/{kind}/{id}', [W\FileController::class, 'show'])->name('files.show');
 
     Route::get('dashboard', [W\DashboardController::class, 'index'])->middleware('can:dashboard.view')->name('dashboard');
+
+    Route::get('leads-form', [W\ApplyController::class, 'settings'])->name('apply.settings');
+    Route::post('leads-form', [W\ApplyController::class, 'save'])->name('apply.save');
 
     /* ---------------- SMS ---------------- */
     Route::get('sms', [W\SmsController::class, 'index'])->name('sms.index');
