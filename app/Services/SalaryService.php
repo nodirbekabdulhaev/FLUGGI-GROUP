@@ -83,6 +83,18 @@ class SalaryService
                 $note = 'Оклад';
         }
 
+        // bonus brackets by number of active students (fixed bonus for the bracket the count falls into)
+        $brackets = \App\Models\SalaryBracket::where('teacher_id', $t->id)->orderBy('from_count')->get();
+        if ($brackets->isNotEmpty()) {
+            $students = GroupStudent::whereIn('group_id', $t->groups()->pluck('id'))->where('status', 'active')
+                ->where('joined_at', '<=', $to->toDateString())->distinct()->count('student_id');
+            $b = $brackets->first(fn ($x) => $students >= $x->from_count && ($x->to_count === null || $students <= $x->to_count));
+            if ($b && $b->amount > 0) {
+                $amount += $b->amount;
+                $note .= ' + бонус '.number_format($b->amount, 0, '.', ' ').' ('.$students.' уч.)';
+            }
+        }
+
         return $this->store($t, $period, $type, $rate, $units, $amount, $note);
     }
 

@@ -68,6 +68,11 @@ Route::middleware('auth')->group(function () use ($crud) {
         Route::post('holidays/presets', [W\HolidayController::class, 'presets'])->name('holidays.presets');
         Route::delete('holidays/{id}', [W\HolidayController::class, 'destroy'])->name('holidays.destroy');
     });
+    Route::middleware('can:salaries.manage')->group(function () {
+        Route::get('teachers/{id}/brackets', [W\SalaryExtrasController::class, 'brackets'])->whereNumber('id')->name('salaries.brackets');
+        Route::post('teachers/{id}/brackets', [W\SalaryExtrasController::class, 'saveBrackets'])->whereNumber('id')->name('salaries.brackets.save');
+    });
+    Route::get('my-salary', [W\SalaryExtrasController::class, 'mine'])->middleware('can:salaries.own')->name('salaries.mine');
     Route::get('center-settings', [W\CenterSettingsController::class, 'edit'])->name('center.edit');
     Route::put('center-settings', [W\CenterSettingsController::class, 'update'])->name('center.update');
     Route::get('leads-form', [W\ApplyController::class, 'settings'])->name('apply.settings');

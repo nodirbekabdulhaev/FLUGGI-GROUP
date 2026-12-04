@@ -27,6 +27,7 @@ class Menu
                 ['Курсы', 'book', '/courses', ['courses.view'], 'courses'],
                 ['Группы', 'group', '/groups', ['groups.view', 'groups.view_own'], 'groups'],
                 ['Расписание', 'calendar', '/schedule', ['schedule.view'], 'schedule'],
+                ['Моя зарплата', 'wallet', '/my-salary', ['salaries.own'], 'my-salary'],
                 ['Праздники', 'calendar', '/holidays', ['schedule.manage'], 'holidays'],
                 ['Занятия', 'clock', '/lessons', ['schedule.view', 'attendance.mark'], 'lessons'],
                 ['Посещаемость', 'check', '/attendance', ['attendance.view'], 'attendance'],

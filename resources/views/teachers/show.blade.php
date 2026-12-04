@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', $teacher->full_name)
-@section('actions')@can('teachers.manage')<a href="{{ route('teachers.edit', $teacher->id) }}" class="btn-secondary"><x-icon name="edit" class="h-4 w-4" /> {{ __('Изменить') }}</a>@endcan @endsection
+@section('actions')@can('salaries.manage')<a href="{{ route('salaries.brackets', $teacher->id) }}" class="btn-secondary">{{ __('Бонусная сетка') }}</a>@endcan @can('teachers.manage')<a href="{{ route('teachers.edit', $teacher->id) }}" class="btn-secondary"><x-icon name="edit" class="h-4 w-4" /> {{ __('Изменить') }}</a>@endcan @endsection
 @section('content')
 <form method="GET" class="mb-4 flex flex-wrap gap-1.5">
     @foreach(['month' => 'Текущий месяц', 'last_month' => 'Прошлый месяц', 'year' => 'Текущий год'] as $k => $l)<button name="period" value="{{ $k }}" class="{{ $key === $k ? 'btn-primary' : 'btn-secondary' }} btn-sm">{{ __($l) }}</button>@endforeach
