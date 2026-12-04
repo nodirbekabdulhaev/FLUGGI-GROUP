@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Gate;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request, ReportService $reports)
+    public function index(Request $request, ReportService $reports, \App\Services\OnboardingService $onboarding)
     {
         [$from, $to, $key] = Period::resolve($request->query('period'), $request->query('from'), $request->query('to'));
         $user = $request->user();
@@ -29,6 +29,8 @@ class DashboardController extends Controller
             ? Lesson::visibleTo($user)->with('group:id,name', 'room:id,name', 'teacher:id,full_name')->whereDate('lesson_date', today())->orderBy('start_time')->limit(8)->get()
             : collect();
 
-        return view('dashboard', compact('data', 'from', 'to', 'key', 'showFinance', 'showSales', 'showStudents', 'topDebts', 'todayLessons'));
+        $checklist = Gate::allows('settings.manage') ? $onboarding->checklist($user) : null;
+
+        return view('dashboard', compact('checklist', 'data', 'from', 'to', 'key', 'showFinance', 'showSales', 'showStudents', 'topDebts', 'todayLessons'));
     }
 }

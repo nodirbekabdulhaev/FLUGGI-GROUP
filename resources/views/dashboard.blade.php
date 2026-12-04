@@ -3,6 +3,19 @@
 @section('content')
 @php $f = $data['funnel']; $pct = fn($v) => $v === null ? '—' : $v.'%'; @endphp
 
+@if($checklist && ! $checklist['complete'])
+<div class="card card-body mb-4">
+    <div class="mb-2 flex items-center justify-between"><h2 class="text-sm font-semibold">🚀 {{ __('Начало работы') }}</h2><span class="text-xs text-slate-500">{{ $checklist['done'] }} / {{ $checklist['total'] }}</span></div>
+    <div class="mb-3 h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"><div class="h-full bg-brand-600" style="width: {{ round($checklist['done'] / $checklist['total'] * 100) }}%"></div></div>
+    <ul class="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
+        @foreach($checklist['steps'] as $st)
+        <li class="flex items-center gap-2 text-sm {{ $st['done'] ? 'text-slate-400 line-through' : '' }}"><span>{{ $st['done'] ? '✅' : '⬜' }}</span>
+            @if(! $st['done'] && $st['route'])<a class="link" href="{{ route($st['route']) }}">{{ __($st['label']) }}</a>@else{{ __($st['label']) }}@endif</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
 <form method="GET" class="mb-4 flex flex-wrap items-end gap-2" x-data="{ custom: {{ $key === 'custom' ? 'true' : 'false' }} }">
     <div class="flex flex-wrap gap-1.5">
         @foreach(\App\Support\Period::LABELS as $k => $label)
