@@ -62,6 +62,12 @@ Route::middleware('auth')->group(function () use ($crud) {
         Route::post('tasks', [W\TaskController::class, 'store'])->name('tasks.store');
         Route::delete('tasks/{id}', [W\TaskController::class, 'destroy'])->name('tasks.destroy');
     });
+    Route::middleware('can:schedule.manage')->group(function () {
+        Route::get('holidays', [W\HolidayController::class, 'index'])->name('holidays.index');
+        Route::post('holidays', [W\HolidayController::class, 'store'])->name('holidays.store');
+        Route::post('holidays/presets', [W\HolidayController::class, 'presets'])->name('holidays.presets');
+        Route::delete('holidays/{id}', [W\HolidayController::class, 'destroy'])->name('holidays.destroy');
+    });
     Route::get('center-settings', [W\CenterSettingsController::class, 'edit'])->name('center.edit');
     Route::put('center-settings', [W\CenterSettingsController::class, 'update'])->name('center.update');
     Route::get('leads-form', [W\ApplyController::class, 'settings'])->name('apply.settings');

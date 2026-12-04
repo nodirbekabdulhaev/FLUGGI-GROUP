@@ -91,4 +91,25 @@ class AttendanceService
 
         return $n;
     }
+
+    /** Lessons that ended $graceMinutes ago and still have no attendance → ping the teacher (once per lesson). */
+    public function remindUnmarked(int $graceMinutes = 30): int
+    {
+        $n = 0;
+        $now = now();
+        Lesson::with(['group', 'teacher'])->whereDate('lesson_date', today())->where('status', 'planned')->get()
+            ->each(function (Lesson $l) use (&$n, $now, $graceMinutes) {
+                $end = \Illuminate\Support\Carbon::parse($l->lesson_date->toDateString().' '.$l->end_time);
+                if ($end->copy()->addMinutes($graceMinutes)->gt($now) || \App\Models\Attendance::where('lesson_id', $l->id)->exists()) {
+                    return;
+                }
+                $user = $l->teacher?->user_id ? \App\Models\User::active()->find($l->teacher->user_id) : null;
+                if ($user) {
+                    $n += $this->notifications->toUser($user, 'attendance_missing', 'Не отмечена посещаемость',
+                        ($l->group?->name ?? '').' · '.substr($l->start_time, 0, 5), '/lessons/'.$l->id, 'unmarked:'.$l->id) ? 1 : 0;
+                }
+            });
+
+        return $n;
+    }
 }

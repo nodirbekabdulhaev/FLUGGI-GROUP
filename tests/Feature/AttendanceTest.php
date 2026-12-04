@@ -128,4 +128,21 @@ class AttendanceTest extends TestCase
         $this->postJson('/api/v1/attendance', ['lesson_id' => $lesson->id, 'rows' => [['student_id' => $s[2]->id, 'status' => 'late']]])->assertOk()->assertJsonPath('data.marked', 1);
         $this->postJson('/api/v1/attendance', ['lesson_id' => $otherLesson->id, 'rows' => [['student_id' => $s[2]->id, 'status' => 'late']]])->assertNotFound();
     }
+
+    public function test_teacher_is_pinged_once_when_attendance_not_marked_after_lesson(): void
+    {
+        [$group, $s, $lesson] = $this->setup3();
+        $teacherUser = $this->makeUser('teacher');
+        $group->teacher->update(['user_id' => $teacherUser->id]);
+        $lesson->update(['start_time' => '00:00:00', 'end_time' => '00:01:00']);
+        \Illuminate\Support\Carbon::setTestNow(today()->setTime(12, 0));
+
+        $svc = app(AttendanceService::class);
+        $this->assertSame(1, $svc->remindUnmarked());
+        $this->assertSame(0, $svc->remindUnmarked());
+        $this->assertSame(1, Notification::where('type', 'attendance_missing')->where('user_id', $teacherUser->id)->count());
+
+        $lesson->update(['status' => 'held']);
+        \Illuminate\Support\Carbon::setTestNow();
+    }
 }

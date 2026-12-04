@@ -121,6 +121,13 @@ class EnrollmentService
     public function leave(GroupStudent $gs): void
     {
         $this->setStatus($gs, 'left', 'left', 'Выбыл из группы');
+        // policy "cancel_unpaid": whatever was not paid yet is written off, the debt disappears
+        if (\App\Models\Setting::get('leave.policy', 'keep_debt') === 'cancel_unpaid') {
+            $gs->refresh();
+            $paid = (float) \App\Models\Payment::where('group_student_id', $gs->id)->sum(DB::raw(\App\Models\Payment::SIGNED_SQL));
+            $gs->update(['price' => $paid + (float) $gs->discount, 'billing_mode' => 'manual']);
+            $this->payments->refreshDebt($gs);
+        }
     }
 
     protected function setStatus(GroupStudent $gs, string $status, string $event, string $title): void

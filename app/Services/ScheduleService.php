@@ -174,9 +174,11 @@ class ScheduleService
 
         $existing = Lesson::where('schedule_id', $schedule->id)->pluck('lesson_date')->map(fn ($d) => Carbon::parse($d)->toDateString())->flip();
 
+        $holidays = \App\Models\Holiday::whereDate('date', '>=', $day->toDateString())->get()->map(fn ($h) => $h->date->toDateString())->flip();
+
         $created = 0;
         for (; $day->lte($until); $day->addWeek()) {
-            if ($existing->has($day->toDateString())) {
+            if ($existing->has($day->toDateString()) || $holidays->has($day->toDateString())) {
                 continue;
             }
             Lesson::create([

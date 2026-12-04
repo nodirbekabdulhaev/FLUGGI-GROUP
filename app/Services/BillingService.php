@@ -91,9 +91,10 @@ class BillingService
         } else {
             $count = max(1, (int) ($gs->group->course->lessons_count ?? 1));
             $amount = round($base / $count * $factor, 2);
+            $trial = max(0, (int) Setting::get('trial.lessons', 0));   // first N held lessons are free
             Lesson::where('group_id', $gs->group_id)->where('status', 'held')
                 ->whereDate('lesson_date', '>=', $joined->toDateString())->whereDate('lesson_date', '<=', $asOf->toDateString())
-                ->orderBy('lesson_date')->orderBy('id')->limit($count)->pluck('id')
+                ->orderBy('lesson_date')->orderBy('id')->limit($count + $trial)->pluck('id')->slice($trial)
                 ->each(function ($id) use (&$due, $amount) {
                     $due['L'.$id] = $amount;
                 });

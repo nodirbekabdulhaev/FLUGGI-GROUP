@@ -63,4 +63,26 @@ class BillingTest extends TestCase
         \App\Support\Tenant::set($org->id);
         $this->assertSame('monthly', \App\Models\Setting::get('billing.mode'));
     }
+
+    public function test_trial_lessons_are_free_in_per_lesson_mode(): void
+    {
+        $this->makeOrg();
+        Setting::put('billing.mode', 'per_lesson');
+        Setting::put('trial.lessons', '1');
+        $group = $this->makeGroup();
+        $gs = app(EnrollmentService::class)->enroll($this->makeStudent(), $group, ['joined_at' => today()->subDays(5)->toDateString()]);
+        foreach ([3, 2, 1] as $i) {
+            Lesson::create(['group_id' => $group->id, 'branch_id' => $group->branch_id, 'lesson_date' => today()->subDays($i), 'start_time' => '10:00:00', 'end_time' => '11:00:00', 'status' => 'held']);
+        }
+        $this->assertSame(2, app(BillingService::class)->accrue($gs->fresh()));
+    }
+
+    public function test_cancel_unpaid_policy_clears_debt_on_leave(): void
+    {
+        $this->makeOrg();
+        Setting::put('leave.policy', 'cancel_unpaid');
+        $gs = app(EnrollmentService::class)->enroll($this->makeStudent(), $this->makeGroup());
+        app(EnrollmentService::class)->leave($gs->fresh());
+        $this->assertEquals(0, Debt::first()->balance);
+    }
 }
