@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
  */
 class PaymentService
 {
-    public function __construct(protected NotificationService $notifications) {}
+    public function __construct(protected NotificationService $notifications, protected ?SmsService $sms = null) {}
 
     /**
      * @param array{student_id:int,amount:float|int|string,method_id?:int,group_id?:int,paid_at?:string,comment?:string,type?:string} $data
@@ -183,6 +183,7 @@ class PaymentService
                 $n += $this->notifications->toStudentAudience($d->student, 'payment_due',
                     $this->notifications->render('payment_due', ['name' => $d->student->full_name, 'amount' => number_format($d->balance, 0, '.', ' ')]),
                     'due:'.$d->id.':'.now()->toDateString());
+                ($this->sms ?? app(SmsService::class))->notifyDebt($d->student, (float) $d->balance, 'sms-due:'.$d->id.':'.now()->toDateString());
             });
 
         return $n;

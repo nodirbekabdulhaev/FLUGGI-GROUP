@@ -11,7 +11,7 @@ use Illuminate\Validation\ValidationException;
 
 class AttendanceService
 {
-    public function __construct(protected NotificationService $notifications) {}
+    public function __construct(protected NotificationService $notifications, protected SmsService $sms) {}
 
     /** Students that can be marked in a lesson: current members + anyone already marked. */
     public function roster(Lesson $lesson)
@@ -61,6 +61,9 @@ class AttendanceService
                             'name' => $student->full_name, 'group' => $group?->name, 'date' => $lesson->lesson_date->format('d.m.Y'),
                         ]),
                         'abs:'.$lesson->id.':'.$studentId);
+                    $this->sms->notifyAbsence($student, 'sms-abs:'.$lesson->id.':'.$studentId, [
+                        'guruh' => $group?->name, 'sana' => $lesson->lesson_date->format('d.m.Y'),
+                    ]);
                 }
             }
 

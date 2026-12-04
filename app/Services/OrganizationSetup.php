@@ -24,18 +24,18 @@ class OrganizationSetup
             'attendance.view', 'attendance.mark', 'teachers.view', 'teachers.manage', 'employees.view', 'employees.manage',
             'branches.view', 'payments.view', 'payments.create', 'payments.correct', 'debts.view', 'expenses.view', 'expenses.manage',
             'salaries.view', 'salaries.manage', 'reports.sales', 'reports.finance', 'reports.students', 'reports.attendance', 'reports.teachers',
-            'telegram.manage', 'audit.view',
+            'telegram.manage', 'audit.view', 'sms.view', 'sms.send', 'sms.templates', 'tasks.view', 'tasks.manage', 'leads.assign', 'students.import', 'trash.restore',
         ]],
         'admin' => ['Администратор', 'Лиды, ученики, группы, расписание, посещаемость, оплаты, долги', [
             'dashboard.view', 'leads.view', 'leads.view_all', 'leads.manage', 'students.view', 'students.manage', 'courses.view',
             'groups.view', 'groups.manage', 'schedule.view', 'schedule.manage', 'attendance.view', 'attendance.mark',
-            'teachers.view', 'branches.view', 'payments.view', 'payments.create', 'debts.view',
+            'teachers.view', 'branches.view', 'payments.view', 'payments.create', 'debts.view', 'sms.view', 'sms.send', 'tasks.view', 'tasks.manage', 'students.import',
         ]],
         'sales_manager' => ['Sales Manager', 'Лиды, воронка, конверсия, свои продажи', [
-            'dashboard.view', 'leads.view', 'leads.manage', 'students.view', 'courses.view', 'reports.sales',
+            'dashboard.view', 'leads.view', 'leads.manage', 'students.view', 'courses.view', 'reports.sales', 'tasks.view', 'tasks.manage',
         ]],
         'teacher' => ['Преподаватель', 'Только свои группы, ученики, расписание и посещаемость', [
-            'groups.view_own', 'schedule.view', 'attendance.view', 'attendance.mark',
+            'groups.view_own', 'schedule.view', 'attendance.view', 'attendance.mark', 'salaries.own',
         ]],
         'accountant' => ['Бухгалтер', 'Оплаты, расходы, зарплаты, финансовые отчёты', [
             'dashboard.view', 'students.view', 'payments.view', 'payments.create', 'payments.correct', 'debts.view',

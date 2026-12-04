@@ -50,6 +50,7 @@ class Menu
                 ['Преподаватели', 'chart', '/reports/teachers', ['reports.teachers'], 'reports/teachers'],
             ],
             'Уведомления' => [
+                ['SMS', 'send', '/sms', ['sms.view'], 'sms'],
                 ['Telegram', 'send', '/notifications/telegram', ['telegram.manage'], 'notifications'],
             ],
             'Настройки' => [

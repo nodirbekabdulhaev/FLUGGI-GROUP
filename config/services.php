@@ -36,6 +36,14 @@ return [
     ],
 
 
+    'sms' => ['driver' => env('SMS_DRIVER', 'log'), 'self_approve' => (bool) env('SMS_SELF_APPROVE', false)],
+
+    'eskiz' => [
+        'email' => env('ESKIZ_EMAIL'),
+        'password' => env('ESKIZ_PASSWORD'),
+        'from' => env('ESKIZ_FROM', '4546'),
+    ],
+
     'telegram' => [
         'bot_token' => env('TELEGRAM_BOT_TOKEN'),
         'bot_username' => env('TELEGRAM_BOT_USERNAME'),

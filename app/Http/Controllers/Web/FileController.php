@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Expense;
 use App\Models\Organization;
+use App\Models\SmsPackageRequest;
 use App\Models\Student;
 use App\Support\Tenant;
 use Illuminate\Support\Facades\Gate;
@@ -18,6 +19,7 @@ class FileController extends Controller
         $path = match ($kind) {
             'student-photo' => $this->studentPhoto($id),
             'expense' => $this->expenseFile($id),
+            'sms-receipt' => $this->smsReceipt($id),
             'logo' => Organization::whereKey(Tenant::id())->value('logo_path'),
             default => abort(404),
         };
@@ -35,6 +37,13 @@ class FileController extends Controller
         abort_unless(Gate::any(['students.view', 'groups.view_own']), 403);
 
         return $student->photo_path;
+    }
+
+    protected function smsReceipt(int $id): ?string
+    {
+        Gate::authorize('sms.templates');
+
+        return SmsPackageRequest::findOrFail($id)->receipt_path;
     }
 
     protected function expenseFile(int $id): ?string

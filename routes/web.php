@@ -42,6 +42,16 @@ Route::middleware('auth')->group(function () use ($crud) {
 
     Route::get('dashboard', [W\DashboardController::class, 'index'])->middleware('can:dashboard.view')->name('dashboard');
 
+    /* ---------------- SMS ---------------- */
+    Route::get('sms', [W\SmsController::class, 'index'])->name('sms.index');
+    Route::post('sms/estimate', [W\SmsController::class, 'estimate'])->name('sms.estimate');
+    Route::post('sms/send', [W\SmsController::class, 'send'])->name('sms.send');
+    Route::post('sms/templates', [W\SmsController::class, 'storeTemplate'])->name('sms.templates.store');
+    Route::delete('sms/templates/{id}', [W\SmsController::class, 'destroyTemplate'])->name('sms.templates.destroy');
+    Route::post('sms/auto', [W\SmsController::class, 'saveAuto'])->name('sms.auto');
+    Route::post('sms/buy', [W\SmsController::class, 'buy'])->name('sms.buy');
+    Route::post('sms/packages/{id}/approve', [W\SmsController::class, 'approve'])->name('sms.approve');
+
     /* ---------------- CRM ---------------- */
     Route::middleware('can:leads.view')->group(function () {
         Route::get('leads/funnel', [W\LeadController::class, 'funnel'])->name('leads.funnel');
