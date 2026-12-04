@@ -12,7 +12,7 @@
  $can = fn($p) => \Illuminate\Support\Facades\Gate::allows($p);
 @endphp
 <!doctype html>
-<html lang="{{ app()->getLocale() }}">
+<html lang="{{ app()->getLocale() }}"@if(\App\Models\Setting::get('ui.large_font') === '1') style="font-size:18px"@endif>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

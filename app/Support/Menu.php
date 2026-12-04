@@ -29,6 +29,7 @@ class Menu
                 ['Расписание', 'calendar', '/schedule', ['schedule.view'], 'schedule'],
                 ['Моя зарплата', 'wallet', '/my-salary', ['salaries.own'], 'my-salary'],
                 ['Праздники', 'calendar', '/holidays', ['schedule.manage'], 'holidays'],
+                ['Календарь', 'calendar', '/calendar', ['schedule.view'], 'calendar'],
                 ['Занятия', 'clock', '/lessons', ['schedule.view', 'attendance.mark'], 'lessons'],
                 ['Посещаемость', 'check', '/attendance', ['attendance.view'], 'attendance'],
             ],

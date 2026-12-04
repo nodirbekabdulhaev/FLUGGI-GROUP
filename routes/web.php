@@ -77,6 +77,7 @@ Route::middleware('auth')->group(function () use ($crud) {
         Route::get('trash', [W\TrashController::class, 'index'])->name('trash.index');
         Route::post('trash/{type}/{id}/restore', [W\TrashController::class, 'restore'])->whereNumber('id')->name('trash.restore');
     });
+    Route::get('calendar', [W\CalendarController::class, 'index'])->middleware('can:schedule.view')->name('calendar.index');
     Route::get('center-settings', [W\CenterSettingsController::class, 'edit'])->name('center.edit');
     Route::put('center-settings', [W\CenterSettingsController::class, 'update'])->name('center.update');
     Route::get('leads-form', [W\ApplyController::class, 'settings'])->name('apply.settings');
