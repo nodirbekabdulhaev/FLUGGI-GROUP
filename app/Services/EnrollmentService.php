@@ -40,8 +40,7 @@ class EnrollmentService
                 'student_id' => $student->id,
                 'status' => 'active',
                 'joined_at' => $opts['joined_at'] ?? now()->toDateString(),
-                'price' => $opts['price'] ?? $group->effectivePrice(),
-                'discount' => $opts['discount'] ?? 0,
+                ...app(BillingService::class)->enrolmentAttributes((float) ($opts['price'] ?? $group->effectivePrice()), (float) ($opts['discount'] ?? 0), $opts['carry_mode'] ?? null),
                 'next_payment_date' => $opts['next_payment_date'] ?? null,
                 'transferred_from_id' => $opts['transferred_from_id'] ?? null,
                 'note' => $opts['note'] ?? null,
@@ -51,6 +50,7 @@ class EnrollmentService
                 $student->update(['status' => 'active', 'status_changed_at' => now()->toDateString()]);
             }
 
+            app(BillingService::class)->accrue($gs);
             $this->payments->refreshDebt($gs);
             StudentEvent::log($student, 'enrolled', 'Записан в группу '.$group->name, ['group_id' => $group->id]);
 
@@ -75,6 +75,7 @@ class EnrollmentService
             $new = $this->enroll($from->student, $to, [
                 'price' => $price,
                 'discount' => $opts['discount'] ?? $from->discount,
+                'carry_mode' => $from->billing_mode,
                 'next_payment_date' => $from->next_payment_date?->toDateString(),
                 'transferred_from_id' => $from->id,
                 'note' => $opts['note'] ?? null,

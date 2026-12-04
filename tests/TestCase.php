@@ -16,6 +16,7 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
         Tenant::clear();
+        \App\Models\Setting::flush();
     }
 
     protected function tearDown(): void
