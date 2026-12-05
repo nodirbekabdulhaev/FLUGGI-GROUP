@@ -175,7 +175,7 @@ final class ClientInsights
     /** Показатели одного клиента (карточка клиента): чужой — 404. */
     public static function one(string $clientId): array
     {
-        $c = CrmAccess::client($clientId);
+        $c = CrmAccess::clientToView($clientId);
 
         return self::compute([$c->id])[$c->id];
     }

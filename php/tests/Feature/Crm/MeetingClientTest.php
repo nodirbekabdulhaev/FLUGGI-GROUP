@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Client;
 use App\Models\Comment;
 use App\Models\Contact;
+use App\Models\Deal;
 use App\Models\Meeting;
 
 /** Встречи (перенос, не состоялась, проведена), клиенты, контакты, реквизиты, комментарии. */
@@ -40,6 +41,21 @@ class MeetingClientTest extends CrmTestCase
         $this->actingAsUser($this->otherManager)->put("/sales/meetings/{$m2->id}", ['status' => 'CONFIRMED'])->assertNotFound();
         $this->actingAsUser($this->manager)->post("/sales/leads/{$lead->id}/close", ['status' => 'PAUSED']);
         $this->actingAsUser($this->manager)->post('/sales/meetings', ['lead_id' => $lead->id, 'starts_at' => '2030-06-01T10:00', 'type' => 'PHONE'])->assertSessionHas('error');
+    }
+
+    public function test_client_of_a_visible_deal_opens_even_if_owned_by_a_colleague(): void
+    {
+        $lead = $this->newLead($this->manager);
+        [$clientId, $dealId] = $this->convert($lead, $this->rop);
+        // Сделку ведёт другой менеджер, клиент остаётся за первым
+        Deal::whereKey($dealId)->update(['owner_id' => $this->otherManager->id]);
+        Client::whereKey($clientId)->update(['owner_id' => $this->manager->id]);
+        $this->actingAsUser($this->otherManager)->get("/sales/deals/{$dealId}")->assertOk();
+        $this->actingAsUser($this->otherManager)->get("/clients/{$clientId}")->assertOk();
+        // Менять клиента при этом нельзя, а чужой клиент без своей сделки по-прежнему закрыт
+        $this->actingAsUser($this->otherManager)->put("/clients/{$clientId}", ['name' => 'Hack', 'type' => 'COMPANY'])->assertNotFound();
+        Deal::whereKey($dealId)->update(['owner_id' => $this->manager->id]);
+        $this->actingAsUser($this->otherManager)->get("/clients/{$clientId}")->assertNotFound();
     }
 
     public function test_client_contacts_and_requisites(): void

@@ -9,6 +9,7 @@ use App\Models\Lead;
 use App\Models\Meeting;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -74,6 +75,23 @@ final class CrmAccess
     public static function client(string $id, string $code = 'client.read'): Client
     {
         return self::clients($code)->whereKey($id)->firstOrFail();
+    }
+
+    /**
+     * Карточка клиента для просмотра: свои клиенты по области видимости, а также клиент любой видимой пользователю сделки
+     * (иначе ссылка «клиент» из сделки менеджера на клиента коллеги даёт 404). Менять и удалять такого клиента нельзя — другие проверки.
+     */
+    public static function clientToView(string $id): Client
+    {
+        $own = self::clients('client.read')->whereKey($id)->first();
+        if ($own) {
+            return $own;
+        }
+        if (access()->can('deal.read') && self::deals()->where('client_id', $id)->exists()) {
+            return Client::findOrFail($id);
+        }
+
+        throw (new ModelNotFoundException)->setModel(Client::class, [$id]);
     }
 
     /**

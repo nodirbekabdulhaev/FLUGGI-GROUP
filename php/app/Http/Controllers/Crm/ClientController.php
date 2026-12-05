@@ -51,7 +51,7 @@ class ClientController extends CrmController
 
     public function show(string $id): View
     {
-        $client = CrmAccess::client($id);
+        $client = CrmAccess::clientToView($id);
         $client->load(['owner', 'team', 'source', 'contacts' => fn ($q) => $q->orderByDesc('is_primary')->orderBy('full_name')]);
         $target = ['client_id' => $client->id];
         // Сделки клиента — только те, что видны пользователю

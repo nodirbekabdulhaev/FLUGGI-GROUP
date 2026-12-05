@@ -1,5 +1,6 @@
 <?php
 
+use App\Auth\Sessions;
 use App\Exceptions\BusinessRule;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\AuthenticatedOnly;
@@ -11,6 +12,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -46,6 +48,22 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('login'));
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        // 419 «Page expired» (форма открыта слишком долго или сеанс закончился): понятное сообщение и возврат, а не тупик
+        $exceptions->render(function (HttpException $e, Request $request) {
+            if ($e->getStatusCode() !== 419) {
+                return null;
+            }
+            if ($request->expectsJson()) {
+                return response()->json(['message' => t('auth.pageExpired')], 419);
+            }
+            // Вошёл ли пользователь, видно по сеансу (проверка CSRF идёт раньше, чем права попадают в контейнер)
+            $token = $request->hasSession() ? $request->session()->get(Authenticate::TOKEN_KEY) : null;
+            if (! is_string($token) || Sessions::resolve($token) === null) {
+                return redirect('/login')->with('error', t('auth.sessionExpired'));
+            }
+
+            return back()->withInput($request->except(['password', 'password_confirmation', '_token']))->with('error', t('auth.pageExpired'));
+        });
         $exceptions->render(function (BusinessRule $e, Request $request) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => $e->getMessage(), 'errors' => array_map(fn ($m) => [$m], $e->fields)], 422);
