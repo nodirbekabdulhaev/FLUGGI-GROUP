@@ -120,5 +120,7 @@
     "tooMany": "Too many submissions. Try again in a minute.",
     "offline": "No connection. Check your internet and try again.",
     "backToSite": "Back to website"
-  }
+  },
+  "callTodo": "Call the lead “{title}” within {min} minutes",
+  "callTodoCheck": "Check the number and call the lead “{title}” within {min} minutes"
 }

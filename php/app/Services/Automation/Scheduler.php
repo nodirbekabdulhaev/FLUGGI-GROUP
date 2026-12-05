@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\WorkSchedule;
 use App\Services\Accounting\LoansService;
 use App\Services\Analytics\ClientInsights;
+use App\Services\Integrations\MetaService;
 use App\Services\Notifications\Notifier;
 use App\Services\People\AttendanceCheckout;
 use App\Services\Todos\RecurringTodoService;
@@ -51,6 +52,7 @@ final class Scheduler
             ['name' => 'client-health', 'due' => self::dailyAt('06:00')],
             ['name' => 'payroll', 'due' => self::monthlyAt('09:00')],
             ['name' => 'loan-reminders', 'due' => self::dailyAt('08:00')],
+            ['name' => 'meta-leads-retry', 'due' => self::every(5)],
         ];
     }
 
@@ -143,6 +145,7 @@ final class Scheduler
             'client-health' => self::clientHealth($now),
             'payroll' => self::payroll($now),
             'loan-reminders' => LoansService::remind($now),
+            'meta-leads-retry' => MetaService::retryPending(),
         };
     }
 

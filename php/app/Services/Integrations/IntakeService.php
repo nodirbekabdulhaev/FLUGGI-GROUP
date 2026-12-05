@@ -13,6 +13,7 @@ use App\Models\OutboxEvent;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Models\Team;
+use App\Models\Todo;
 use App\Models\User;
 use App\Services\Crm\Activities;
 use App\Services\Crm\CrmAccess;
@@ -128,6 +129,7 @@ final class IntakeService
      */
     public static function intake(array $in): array
     {
+        self::ensureSource($in['sourceCode']);
         $dup = self::findDuplicate($in['phone'] ?? null, $in['instagram'] ?? null);
         if ($dup) {
             DB::transaction(fn () => Activity::create(['type' => 'lead.inbound_repeat', 'actor_id' => null, 'lead_id' => $dup->id,
@@ -135,12 +137,36 @@ final class IntakeService
             $comment = ! empty($in['comment']) ? ' — '.mb_substr($in['comment'], 0, 200) : '';
             Notifier::notify([$dup->owner_id], 'lead.inbound_repeat', fn () => [t('integrations.notify.repeat'), $dup->title.': '.$in['channel'].$comment], '/sales/leads/'.$dup->id);
 
+            self::callTodo($dup->owner_id, $dup->id, $dup->title, $in);
+
             return ['leadId' => $dup->id, 'duplicate' => true];
         }
         $ownerId = self::pickOwner($in['ownerId'] ?? null, $in['teamId'] ?? null);
         $lead = self::createInbound($in + ['ownerId' => $ownerId], $ownerId);
+        self::callTodo($ownerId, $lead->id, $lead->title, $in);
 
         return ['leadId' => $lead->id, 'duplicate' => false];
+    }
+
+    /** Источник акции создаётся при первой заявке (справочник «Источники лидов»), остальные коды берутся из справочника. */
+    private static function ensureSource(string $code): void
+    {
+        if ($code === MetaLeadMapper::PROMO_CODE && ! LeadSource::where('code', $code)->exists()) {
+            LeadSource::create(['code' => $code, 'name_ru' => MetaLeadMapper::PROMO_NAME_RU, 'name_uz' => 'aksiya −100$', 'name_en' => 'promo −100$', 'is_active' => true, 'sort' => 100]);
+        }
+    }
+
+    /** Задача ответственному «позвонить в течение N минут» (для заявок с callWithinMinutes); неверный номер — «проверить номер и позвонить». */
+    private static function callTodo(string $ownerId, string $leadId, string $title, array $in): void
+    {
+        $m = (int) ($in['callWithinMinutes'] ?? 0);
+        if ($m <= 0) {
+            return;
+        }
+        Todo::create([
+            'title' => t(! empty($in['needsCheck']) ? 'integrations.callTodoCheck' : 'integrations.callTodo', ['title' => mb_substr($title, 0, 120), 'min' => $m]),
+            'kind' => 'CALL', 'priority' => 'URGENT', 'owner_id' => $ownerId, 'creator_id' => $ownerId, 'lead_id' => $leadId, 'due_at' => now()->addMinutes($m),
+        ]);
     }
 
     /** Лид из внешнего канала — по правилам создания лида в CRM; автор — ответственный, актор события — система. */
@@ -161,6 +187,7 @@ final class IntakeService
                 'phone' => $in['phone'] ?? null,
                 'email' => $in['email'] ?? null,
                 'instagram' => $in['instagram'] ?? null,
+                'whatsapp' => $in['whatsapp'] ?? null,
                 'comment' => $in['comment'] ?? null,
                 'source_id' => $source->id,
                 'service_id' => $serviceId,

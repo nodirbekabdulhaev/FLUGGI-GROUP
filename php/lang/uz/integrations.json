@@ -120,5 +120,7 @@
     "tooMany": "Arizalar juda koʻp. Bir daqiqadan soʻng urinib koʻring.",
     "offline": "Aloqa yoʻq. Internetni tekshirib, qaytadan urinib koʻring.",
     "backToSite": "Saytga qaytish"
-  }
+  },
+  "callTodo": "«{title}» lidiga {min} daqiqa ichida qoʻngʻiroq qiling",
+  "callTodoCheck": "Raqamni tekshiring va «{title}» lidiga {min} daqiqa ichida qoʻngʻiroq qiling"
 }

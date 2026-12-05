@@ -8,10 +8,13 @@ use App\Models\Setting;
 use App\Models\SocialMessage;
 use App\Models\SocialThread;
 use App\Models\User;
+use App\Models\WebsiteLead;
 use App\Services\Notifications\Notifier;
 use App\Support\Secrets;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -265,51 +268,77 @@ final class MetaService
     private static function onLeadgen(array $v): void
     {
         $id = $v['leadgen_id'] ?? null;
-        if (! $id) {
-            return;
+        if ($id) {
+            self::ingestLeadgen((string) $id, isset($v['form_id']) ? (string) $v['form_id'] : null);
         }
-        $lead = self::graph('GET', (string) $id, ['fields' => 'field_data,campaign_name,ad_name,form_id,platform,created_time']);
-        $f = [];
-        foreach ((array) ($lead['field_data'] ?? []) as $x) {
-            $f[$x['name']] = implode(', ', (array) ($x['values'] ?? []));
-        }
-        $pick = function (string ...$keys) use ($f) {
-            foreach ($keys as $k) {
-                if (! empty($f[$k])) {
-                    return $f[$k];
-                }
-            }
+    }
 
-            return null;
-        };
-        $name = $pick('full_name') ?? (trim(implode(' ', array_filter([$pick('first_name'), $pick('last_name')]))) ?: null);
-        $known = ['full_name', 'first_name', 'last_name', 'phone_number', 'email', 'company_name'];
-        $extra = [];
-        foreach ($f as $k => $val) {
-            if (! in_array($k, $known, true)) {
-                $extra[] = $k.': '.$val;
-            }
+    /**
+     * Принять лид по leadgen_id ровно один раз: повтор webhook или загрузка задним числом дубль не создаёт (ключ meta:<leadgen_id>).
+     * Если Meta не отдала данные (ошибка сети или прав), лид остаётся в очереди повторов и подхватывается планировщиком — не теряется.
+     *
+     * @param  array<string,mixed>|null  $payload  уже полученные данные лида (при загрузке пачкой)
+     * @return string created | repeat | exists | pending
+     */
+    public static function ingestLeadgen(string $leadgenId, ?string $formId = null, ?array $payload = null): string
+    {
+        $key = 'meta:'.$leadgenId;
+        try {
+            WebsiteLead::create(['external_id' => $key, 'type' => 'meta_pending', 'payload' => ['leadgen_id' => $leadgenId, 'form_id' => $formId]]);
+        } catch (QueryException) {
+            // строка уже есть — разберёмся ниже под блокировкой
         }
-        $s = IntakeService::settings();
-        $comment = implode("\n", array_filter([
-            'Таргет '.(($lead['platform'] ?? null) === 'ig' ? 'Instagram' : 'Facebook'),
-            ! empty($lead['campaign_name']) ? 'Кампания: '.$lead['campaign_name'] : null,
-            ! empty($lead['ad_name']) ? 'Объявление: '.$lead['ad_name'] : null,
-            ...$extra,
-        ]));
-        IntakeService::intake([
-            'title' => ($pick('company_name') ?? $name ?? 'Лид таргета').' — '.($lead['campaign_name'] ?? 'таргет'),
-            'contactName' => $name,
-            'companyName' => $pick('company_name'),
-            'phone' => $pick('phone_number'),
-            'email' => $pick('email'),
-            'comment' => $comment,
-            'sourceCode' => 'TARGET',
-            'serviceId' => $s['serviceId'],
-            'ownerId' => $s['ownerId'],
-            'teamId' => $s['teamId'],
-            'channel' => 'Таргет (лид-форма)',
-        ]);
+
+        return DB::transaction(function () use ($key, $leadgenId, $payload) {
+            $row = WebsiteLead::where('external_id', $key)->lockForUpdate()->first();
+            if (! $row || $row->lead_id) {
+                return 'exists';
+            }
+            try {
+                $lead = $payload ?? self::graph('GET', $leadgenId, ['fields' => 'field_data,campaign_name,ad_name,form_id,platform,created_time']);
+            } catch (Throwable $e) {
+                Log::warning('Meta lead fetch failed, will retry', ['leadgen_id' => $leadgenId, 'error' => Secrets::redact($e->getMessage())]);
+
+                return 'pending';
+            }
+            $res = IntakeService::intake(MetaLeadMapper::map($lead, $leadgenId));
+            $row->update(['type' => 'meta', 'lead_id' => $res['leadId'], 'payload' => ['leadgen_id' => $leadgenId, 'form_id' => $lead['form_id'] ?? null]]);
+
+            return $res['duplicate'] ? 'repeat' : 'created';
+        });
+    }
+
+    /** Планировщик: лиды, которые не удалось получить у Meta сразу, пробуем снова (в течение 3 суток). */
+    public static function retryPending(): array
+    {
+        $done = $left = 0;
+        foreach (WebsiteLead::where('type', 'meta_pending')->whereNull('lead_id')->where('created_at', '>=', now()->subDays(3))->orderBy('created_at')->limit(100)->get() as $row) {
+            $r = self::ingestLeadgen((string) ($row->payload['leadgen_id'] ?? ''), $row->payload['form_id'] ?? null);
+            $r === 'pending' ? $left++ : $done++;
+        }
+
+        return ['done' => $done, 'pending' => $left];
+    }
+
+    /** Загрузка лидов формы за последние дни прямо из Meta (Центр лидов): уже принятые пропускаются. @return array{created:int,repeat:int,exists:int,pending:int} */
+    public static function syncForm(string $formId, int $days = 7): array
+    {
+        $out = ['created' => 0, 'repeat' => 0, 'exists' => 0, 'pending' => 0];
+        $since = CarbonImmutable::now()->subDays($days)->getTimestamp();
+        $after = null;
+        do {
+            $page = self::graph('GET', $formId.'/leads', array_filter(['fields' => 'id,field_data,campaign_name,ad_name,form_id,platform,created_time', 'limit' => 100, 'after' => $after]));
+            foreach ((array) ($page['data'] ?? []) as $lead) {
+                if (isset($lead['created_time']) && strtotime((string) $lead['created_time']) < $since) {
+                    continue;
+                }
+                $out[self::ingestLeadgen((string) $lead['id'], $formId, $lead)]++;
+            }
+            $after = $page['paging']['cursors']['after'] ?? null;
+            $more = isset($page['paging']['next']);
+        } while ($more && $after);
+
+        return $out;
     }
 
     // ─────────────── Ответы из CRM ───────────────
