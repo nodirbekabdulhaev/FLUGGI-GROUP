@@ -14,6 +14,7 @@ use App\Support\Secrets;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -32,6 +33,26 @@ final class MetaService
 
     public const HEALTH_KEY = 'meta.health';
 
+    /** Адрес Graph API: graph.facebook.com или посредник из META_GRAPH_BASE. */
+    public static function graphBase(): string
+    {
+        return (string) (config('fluggi.meta.graph_base') ?: self::GRAPH_BASE);
+    }
+
+    /** HTTP-клиент для Meta: запас на установку соединения; прокси (META_PROXY) и только-IPv4 — по настройкам .env. */
+    public static function http(int $timeout = 15): PendingRequest
+    {
+        $options = [];
+        if ($proxy = config('fluggi.meta.proxy')) {
+            $options['proxy'] = $proxy;
+        }
+        if (config('fluggi.meta.force_ipv4')) {
+            $options['curl'] = [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4];
+        }
+
+        return Http::timeout($timeout)->connectTimeout(30)->acceptJson()->withOptions($options);
+    }
+
     private static function token(): ?string
     {
         return config('fluggi.meta.page_access_token') ?: null;
@@ -44,8 +65,8 @@ final class MetaService
             throw new BusinessRule(t('integrations.errors.noPageToken'));
         }
         try {
-            $req = Http::timeout(15)->acceptJson();
-            $url = self::GRAPH_BASE.'/'.ltrim($path, '/').'?'.http_build_query($params + ['access_token' => $token]);
+            $req = self::http(15);
+            $url = self::graphBase().'/'.ltrim($path, '/').'?'.http_build_query($params + ['access_token' => $token]);
             $res = $method === 'GET' ? $req->get($url) : ($body !== null ? $req->asJson()->post($url, $body) : $req->post($url));
         } catch (ConnectionException $e) {
             throw new BusinessRule(t('integrations.errors.metaNetwork', ['error' => Secrets::redact($e->getMessage())]));

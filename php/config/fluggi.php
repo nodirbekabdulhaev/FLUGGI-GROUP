@@ -23,6 +23,10 @@ return [
         'app_secret' => env('META_APP_SECRET'),
         'verify_token' => env('META_VERIFY_TOKEN'),
         'page_access_token' => env('META_PAGE_ACCESS_TOKEN'),
+        // Хостинг может не достучаться до graph.facebook.com (таймаут при соединении): адрес-посредник и/или прокси для всех запросов к Meta
+        'graph_base' => rtrim((string) env('META_GRAPH_BASE', 'https://graph.facebook.com/v21.0'), '/'),
+        'proxy' => env('META_PROXY'),
+        'force_ipv4' => (bool) env('META_FORCE_IPV4', false),
     ],
 
     // Заявки с сайта fluggi.uz: POST /hooks/website-leads с заголовком Authorization: Bearer <токен>. Пусто — приём выключен
