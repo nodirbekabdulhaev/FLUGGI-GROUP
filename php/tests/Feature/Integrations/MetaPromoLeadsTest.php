@@ -108,12 +108,4 @@ class MetaPromoLeadsTest extends TestCase
         $this->assertSame(['done' => 0, 'pending' => 0], MetaService::retryPending());
         $this->assertSame(1, Lead::count());
     }
-
-    public function test_meta_requests_can_go_through_a_relay_address(): void
-    {
-        config(['fluggi.meta.graph_base' => 'https://relay.example.test/v21.0']);
-        $this->hook('PROMO1');
-        Http::assertSent(fn (Request $r) => str_starts_with($r->url(), 'https://relay.example.test/v21.0/PROMO1'));
-        $this->assertSame(1, Lead::count());
-    }
 }

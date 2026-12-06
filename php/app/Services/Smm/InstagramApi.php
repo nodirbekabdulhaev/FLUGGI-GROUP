@@ -8,6 +8,7 @@ use App\Support\Settings;
 use GuzzleHttp\Psr7\Utils;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -52,9 +53,9 @@ final class InstagramApi
         if (! $token) {
             throw new InstagramError(t('integrations.errors.noPageToken'));
         }
-        $url = MetaService::graphBase().'/'.ltrim($path, '/');
+        $url = MetaService::GRAPH_BASE.'/'.ltrim($path, '/');
         try {
-            $req = MetaService::http($timeout);
+            $req = Http::timeout($timeout)->acceptJson();
             $res = $method === 'GET'
                 ? $req->get($url, $params + ['access_token' => $token])
                 : $req->asForm()->post($url, $params + ['access_token' => $token]);
@@ -211,7 +212,7 @@ final class InstagramApi
         if (empty($r['id'])) {
             throw new InstagramError('Meta: no container id');
         }
-        $uri = (string) ($r['uri'] ?? 'https://rupload.facebook.com/ig-api-upload/'.basename(MetaService::graphBase()).'/'.$r['id']);
+        $uri = (string) ($r['uri'] ?? 'https://rupload.facebook.com/ig-api-upload/'.basename(MetaService::GRAPH_BASE).'/'.$r['id']);
 
         return ['id' => (string) $r['id'], 'uri' => $uri];
     }
@@ -225,7 +226,7 @@ final class InstagramApi
             throw new InstagramError(t('smm.ig.errors.fileMissing'));
         }
         try {
-            $res = MetaService::http(1800)->withHeaders([
+            $res = Http::timeout(1800)->connectTimeout(30)->withHeaders([
                 'Authorization' => 'OAuth '.self::token(),
                 'offset' => '0',
                 'file_size' => (string) $size,
