@@ -164,11 +164,42 @@ add_action('acf/init', function () {
 			['key' => 'o_seo_desc', 'label' => 'Описание (description)', 'name' => 'seo_description', 'type' => 'textarea', 'rows' => 3],
 			['key' => 'o_og_image', 'label' => 'Картинка для соцсетей (og:image)', 'name' => 'og_image', 'type' => 'image', 'return_format' => 'array', 'preview_size' => 'medium'],
 
+			['key' => 'o_org_pr', 'label' => 'Организация (schema.org): диапазон цен', 'name' => 'org_price_range', 'type' => 'text', 'instructions' => 'Необязательно, например «$$». Название, телефон, e-mail, адрес и соцсети берутся из вкладок «Бренд» и «Контакты».'],
+			['key' => 'o_noindex_all', 'label' => 'Закрыть сайт от индексации', 'name' => 'noindex_all', 'type' => 'true_false', 'ui' => 1, 'instructions' => 'Включайте только на время разработки.'],
+			['key' => 'o_robots_extra', 'label' => 'robots.txt: дополнительные строки', 'name' => 'robots_extra', 'type' => 'textarea', 'rows' => 3, 'instructions' => 'Добавляются в конец автоматического robots.txt (Sitemap подставляется сам). Если в корне лежит физический robots.txt, он главнее.'],
+
+			$tab('o_tab_analytics', 'Аналитика и верификация'),
+			['key' => 'o_ga', 'label' => 'Google Analytics 4: ID', 'name' => 'ga_id', 'type' => 'text', 'instructions' => 'Вида G-XXXXXXXXXX. Не вставляйте одновременно с GTM.'],
+			['key' => 'o_gtm', 'label' => 'Google Tag Manager: ID', 'name' => 'gtm_id', 'type' => 'text', 'instructions' => 'Вида GTM-XXXXXXX'],
+			['key' => 'o_ym', 'label' => 'Яндекс.Метрика: номер счётчика', 'name' => 'ym_id', 'type' => 'text'],
+			['key' => 'o_fb', 'label' => 'Meta (Facebook) Pixel: ID', 'name' => 'fb_pixel', 'type' => 'text'],
+			['key' => 'o_v_google', 'label' => 'Google Search Console: код подтверждения', 'name' => 'verify_google', 'type' => 'text', 'instructions' => 'Только значение content из meta-тега.'],
+			['key' => 'o_v_yandex', 'label' => 'Яндекс.Вебмастер: код подтверждения', 'name' => 'verify_yandex', 'type' => 'text'],
+			['key' => 'o_v_bing', 'label' => 'Bing Webmaster: код подтверждения', 'name' => 'verify_bing', 'type' => 'text'],
+
 			$tab('o_tab_code', 'Код / аналитика'),
 			['key' => 'o_head_code', 'label' => 'Код в <head> (метрика, пиксели)', 'name' => 'head_code', 'type' => 'textarea', 'rows' => 4],
 			['key' => 'o_body_code', 'label' => 'Код перед </body>', 'name' => 'body_code', 'type' => 'textarea', 'rows' => 4],
 		]),
 		'location' => [[['param' => 'options_page', 'operator' => '==', 'value' => 'vesmir-settings']]],
+	]);
+
+	/* ---------- SEO записи / страницы / товара ---------- */
+	acf_add_local_field_group([
+		'key' => 'group_vz_seo_post',
+		'title' => 'SEO',
+		'fields' => vz_with_uz([
+			['key' => 'sp_t', 'label' => 'SEO-заголовок (title)', 'name' => 'seo_t', 'type' => 'text', 'instructions' => 'До ~60 символов. Пусто — берётся название.'],
+			['key' => 'sp_d', 'label' => 'SEO-описание (description)', 'name' => 'seo_d', 'type' => 'textarea', 'rows' => 3, 'instructions' => 'До ~160 символов. Пусто — краткое описание или начало текста.'],
+			['key' => 'sp_img', 'label' => 'Картинка для соцсетей', 'name' => 'seo_img', 'type' => 'image', 'return_format' => 'array', 'preview_size' => 'medium', 'instructions' => 'Пусто — главное фото.'],
+			['key' => 'sp_noindex', 'label' => 'Скрыть от поисковиков (noindex)', 'name' => 'seo_noindex', 'type' => 'true_false', 'ui' => 1],
+		]),
+		'location' => [
+			[['param' => 'post_type', 'operator' => '==', 'value' => 'product']],
+			[['param' => 'post_type', 'operator' => '==', 'value' => 'page']],
+			[['param' => 'post_type', 'operator' => '==', 'value' => 'post']],
+		],
+		'position' => 'normal',
 	]);
 
 	/* ---------- Версии на узбекском и английском: записи, страницы, товары, категории, меню ---------- */

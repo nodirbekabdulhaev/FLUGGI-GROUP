@@ -9,7 +9,7 @@
 - У каждого текстового поля ACF есть пара «… (UZ)». Пусто — для узбекского берётся стандартный узбекский текст темы (для стартового контента) или русский.
 - У записей, страниц и товаров внизу блок «Узбекская версия (UZ)»: заголовок, краткое описание, текст. У категорий и пунктов меню — поле названия (UZ).
 - Статичные надписи темы (кнопки, подписи форм) уже переведены. Узбекские тексты по умолчанию написаны без носителя языка — дайте их проверить.
-- SEO встроено: title/description/Open Graph/hreflang (вкладка «SEO (главная)» в настройках). Если установлен Yoast/RankMath, тема им не мешает.
+- SEO встроено (плагин не нужен): title, description, canonical, robots (noindex для поиска/404/фильтров), hreflang RU/UZ/EN, Open Graph + Twitter, JSON-LD (Organization, WebSite, Product, BreadcrumbList, ItemList), `sitemap.xml` со всеми языками и xhtml:link, автоматический `robots.txt`. У каждой страницы/товара внизу блок «SEO» (title, description, картинка, noindex, версии UZ/EN). В «Настройки сайта»: вкладки «SEO (главная)» и «Аналитика и верификация» (GA4, GTM, Яндекс.Метрика, Meta Pixel, коды Google/Яндекс/Bing). Если установлен Yoast/RankMath/AIOSEO, тема их не дублирует. После установки: Search Console → Файлы Sitemap → `https://vesmir.uz/sitemap.xml`.
 
 ## Сборка сайта с нуля (без Elementor)
 1. Единственный обязательный плагин — **ACF PRO**. TranslatePress, Yoast и Elementor не нужны (SMTP-плагин желателен для писем).
