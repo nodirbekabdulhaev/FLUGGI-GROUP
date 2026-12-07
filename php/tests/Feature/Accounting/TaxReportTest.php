@@ -304,15 +304,18 @@ class TaxReportTest extends TestCase
         $this->assertSame(['', '', ''], [$props->getCreator(), $props->getLastModifiedBy(), $props->getCompany()]);
     }
 
-    public function test_dismissed_person_gets_salary_only_until_the_dismissal_month(): void
+    public function test_dismissed_person_stays_in_payroll_until_year_end_with_zero_salary(): void
     {
         $this->as($this->accountant);
         $p = $this->person(['full_name' => 'TEST UVOLEN', 'pinfl' => '10000000000009', 'monthly_salary' => '1300000', 'hired_at' => '2026-03-01', 'fired_at' => '2026-03-31', 'is_active' => false]);
         TaxPayrollService::calculate('2026-03');
         $this->assertSame('1300000.00', (string) AccPayroll::where('person_id', $p->id)->where('period', '2026-03')->value('gross'));
-        // После увольнения зарплата не считается
+        // После увольнения до конца года остаётся в ведомости с нулём (зарплата не считается), в следующем году — нет
         TaxPayrollService::calculate('2026-04');
-        $this->assertSame(0, AccPayroll::where('person_id', $p->id)->where('period', '2026-04')->count());
+        TaxPayrollService::calculate('2026-12');
+        $this->assertSame(['0.00', '0.00'], AccPayroll::where('person_id', $p->id)->whereIn('period', ['2026-04', '2026-12'])->orderBy('period')->pluck('gross')->map(fn ($v) => (string) $v)->all());
+        TaxPayrollService::calculate('2027-01');
+        $this->assertSame(0, AccPayroll::where('person_id', $p->id)->where('period', '2027-01')->count());
         // Неактивный без даты увольнения в зарплату не попадает
         $off = $this->person(['full_name' => 'TEST OCHIRILGAN', 'monthly_salary' => '1000000', 'hired_at' => '2026-01-01', 'is_active' => false]);
         TaxPayrollService::calculate('2026-03');

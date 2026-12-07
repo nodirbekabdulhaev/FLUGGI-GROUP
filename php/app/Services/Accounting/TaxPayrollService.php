@@ -172,7 +172,7 @@ final class TaxPayrollService
     }
 
     /**
-     * «Рассчитать месяц»: черновики для каждого человека (активного или уволенного), работавшего в этом месяце
+     * «Рассчитать месяц»: черновики для каждого человека (активного или уволенного), работавшего в этом месяце; уволенный в этом году — с нулём до конца года
      * (оклад пропорционально календарным дням при приёме/увольнении в месяце). Утверждённые не меняются;
      * черновики тех, кто в месяце не работал, удаляются.
      *
@@ -188,11 +188,16 @@ final class TaxPayrollService
             $existing = AccPayroll::where('period', $period)->lockForUpdate()->get()->keyBy('person_id');
             $eligible = [];
             // Активные и уволенные (дата увольнения ограничивает месяцы, как в отчёте в налоговую); неактивные без даты увольнения — нет
+            // Уволенный в этом же году остаётся в ведомостях до конца года с нулевым начислением (отметка «уволен»), как в отчёте в налоговую
+            $yearStart = substr($period, 0, 4).'-01-01';
             $people = AccPerson::with('salaries')->where(fn ($q) => $q->where('is_active', true)->orWhereNotNull('fired_at'))
                 ->where(fn ($q) => $q->whereNull('hired_at')->orWhere('hired_at', '<', $b))
-                ->where(fn ($q) => $q->whereNull('fired_at')->orWhere('fired_at', '>=', $a))->get();
+                ->where(fn ($q) => $q->whereNull('fired_at')->orWhere('fired_at', '>=', $yearStart))->get();
             foreach ($people as $p) {
                 $gross = TaxReport::accrued($p, $period);
+                if ($gross === null && $p->fired_at && $p->fired_at->toDateString() < $a) {
+                    $gross = BigDecimal::zero();   // уволен раньше этого месяца — начислений нет
+                }
                 if ($gross === null) {
                     continue;
                 }

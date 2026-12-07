@@ -50,7 +50,8 @@
             <tbody>
             @foreach ($rows as $r)
                 <tr>
-                    <td><span class="font-medium">{{ $r->person?->full_name }}</span>@if ($r->person?->position)<span class="block text-xs text-muted-foreground">{{ $r->person->position }}</span>@endif</td>
+                    <td><span class="font-medium">{{ $r->person?->full_name }}</span>@if ($r->person?->position)<span class="block text-xs text-muted-foreground">{{ $r->person->position }}</span>@endif
+                        @if ($r->person?->fired_at && $r->person->fired_at->format('Y-m') <= $period)<span class="block text-xs text-warning">{{ t('accounting.payroll.fired', ['date' => $r->person->fired_at->format('d.m.Y')]) }}</span>@endif</td>
                     <td class="whitespace-nowrap text-right tabular-nums">{{ money($r->gross) }}</td>
                     <td class="whitespace-nowrap text-right tabular-nums">{{ money($r->ndfl) }}</td>
                     <td class="whitespace-nowrap text-right tabular-nums">{{ money($r->inps) }}</td>

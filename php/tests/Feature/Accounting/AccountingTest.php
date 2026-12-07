@@ -243,7 +243,9 @@ class AccountingTest extends TestCase
 
         $this->post('/accounting/payroll/calculate', ['period' => '2026-09'])->assertSessionHasNoErrors();
         $rows = AccPayroll::where('period', '2026-09')->get()->keyBy('person_id');
-        $this->assertCount(2, $rows);
+        // Уволенный 31.08 остаётся в сентябрьской ведомости до конца года, но с нулевым начислением
+        $this->assertCount(3, $rows);
+        $this->assertSame('0.00', (string) $rows->firstWhere('person_id', AccPerson::where('full_name', 'Fired')->value('id'))->gross);
         $vals = fn ($r) => [(string) $r->gross, (string) $r->ndfl, (string) $r->inps, (string) $r->net, $r->status];
         $this->assertSame(['10000000.00', '750000.00', '10000.00', '9250000.00', 'DRAFT'], $vals($rows[$a->id]));
         // Принята 16.09: 15 из 30 дней
