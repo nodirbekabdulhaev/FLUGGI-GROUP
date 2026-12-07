@@ -121,7 +121,11 @@ add_action('wp_ajax_vz_import_step', function () {
 			$rows[] = ['logo' => $aid ?: '', 'name' => $name, 'url' => ''];
 			$log[] = $aid ? "✓ $name → #$aid" : "✗ $name: логотип не найден";
 		}
-		if ($front && function_exists('update_field')) update_field('f_partners', $rows, $front);
+		if ($front && function_exists('update_field')) {
+			update_field('f_partners', $rows, $front);
+			$ids = array_values(array_filter(array_column($rows, 'logo')));
+			if ($ids) update_field('f_partners_logos', $ids, $front);
+		}
 		wp_send_json_success(['msg' => "Партнёры:\n  " . implode("\n  ", $log) . "\n  Где логотипа нет — загрузите его вручную: Страницы → Главная → «Нам доверяют».", 'n' => 1]);
 	}
 

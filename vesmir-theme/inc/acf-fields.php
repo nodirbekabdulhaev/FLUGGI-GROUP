@@ -54,7 +54,8 @@ add_action('acf/init', function () {
 			$tab('f_tab_partners', 'Нам доверяют'),
 			$show('f_partners_show', 'show_partners'),
 			$t('f_partners_title', 'Заголовок', 'partners_title'),
-			['key' => 'f_partners', 'label' => 'Партнёры', 'name' => 'partners', 'type' => 'repeater', 'layout' => 'table', 'button_label' => 'Добавить партнёра', 'sub_fields' => [
+			['key' => 'f_partners_logos', 'label' => 'Логотипы клиентов: выберите сразу несколько', 'name' => 'partners_logos', 'type' => 'gallery', 'return_format' => 'array', 'preview_size' => 'thumbnail', 'insert' => 'append', 'instructions' => 'Нажмите «Добавить в галерею», загрузите или выберите логотипы (можно все сразу, мышью или перетаскиванием). Порядок меняется перетаскиванием. Название под логотипом берётся из поля «Название» картинки в медиафайлах, ссылка — из «Подписи» (если она начинается с http). Если здесь есть картинки, список ниже не используется.'],
+			['key' => 'f_partners', 'label' => 'Партнёры (вариант со списком, если нет логотипов выше)', 'name' => 'partners', 'type' => 'repeater', 'layout' => 'table', 'button_label' => 'Добавить партнёра', 'sub_fields' => [
 				['key' => 'f_pa_logo', 'label' => 'Логотип', 'name' => 'logo', 'type' => 'image', 'return_format' => 'array', 'preview_size' => 'thumbnail'],
 				$t('f_pa_name', 'Название (если нет логотипа)', 'name'),
 				['key' => 'f_pa_url', 'label' => 'Ссылка', 'name' => 'url', 'type' => 'url'],

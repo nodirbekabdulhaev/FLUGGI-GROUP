@@ -1,5 +1,14 @@
 <?php defined('ABSPATH') || exit;
-$items = vz_f('partners');
+$items = [];
+$gal = function_exists('get_field') ? get_field('partners_logos', vz_front_id()) : [];
+if (is_array($gal) && $gal) {
+	foreach ($gal as $im) {
+		$cap = is_array($im) ? trim((string) ($im['caption'] ?? '')) : '';
+		$items[] = ['logo' => $im, 'name' => is_array($im) ? ($im['title'] ?? '') : '', 'url' => preg_match('~^https?://~', $cap) ? $cap : ''];
+	}
+} else {
+	$items = vz_f('partners');
+}
 if (!$items) return;
 ?>
 <section class="section section--tight" id="partners">
