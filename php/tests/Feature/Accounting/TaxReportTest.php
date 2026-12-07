@@ -86,6 +86,11 @@ class TaxReportTest extends TestCase
         $this->assertSame(['TESTOV ALI VALIYEVICH', 'Директор', '10000000000001', '01.01.2026', 1, 1, 1, '1', 1], [$ra['name'], $ra['position'], $ra['pinfl'], $ra['workplaceDate'], $ra['resident'], $ra['status'], $ra['contract'], $ra['rate'], $ra['workplaceType']]);
         $rb = $this->row($r, $b->id);
         $this->assertSame(['01.03.2026', 2], [$rb['workplaceDate'], $rb['status']]);
+        $this->assertSame('31.03.2026', $rb['firedAt']);
+        // Уволенный остаётся в списке до конца года со статусом «2», зарплата после увольнения не начисляется
+        $april = $this->row(TaxReport::build('2026-04'), $b->id);
+        $this->assertSame([2, '0.00', '1300000.00'], [$april['status'], $april['monthIncome'], $april['ytdIncome']]);
+        $this->actingAsUser($this->accountant)->get('/accounting/tax-report?period=2026-09')->assertOk()->assertSee(t('accounting.taxReport.fired', ['date' => '31.03.2026']));
         $this->assertSame(['01.06.2026', 3], [$this->row($r, $c->id)['workplaceDate'], $this->row($r, $c->id)['workplaceType']]);
         // Итоги
         $this->assertSame(['50400000.00', '8900000.00', '3780000.00', '667500.00'], [$r['totals']['ytdIncome'], $r['totals']['monthIncome'], $r['totals']['ytdNdfl'], $r['totals']['monthNdfl']]);

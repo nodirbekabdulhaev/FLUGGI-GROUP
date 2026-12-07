@@ -573,7 +573,8 @@
       "title": "Hisobotga kirmaganlar ({count}):",
       "inactive": "odamlar roʻyxatida oʻchirilgan va boʻshatilgan sanasi yoʻq. Agar ishlayotgan boʻlsa — «Faol»ni yoqing; ketgan boʻlsa — boʻshatilgan sanani kiriting (undan oldingi oylar hisobotga kiradi).",
       "hiredLater": "ishga qabul sanasi {date} hisobot oyidan keyin. Agar avvalroq ishlagan boʻlsa — qabul sanasini tuzating."
-    }
+    },
+    "fired": "{date} da boʻshatilgan: yil oxirigacha hisobotda qoladi, ish haqi hisoblanmaydi"
   },
   "filed": {
     "title": "Topshirilgan hisobotlar va JShDS saldosi",

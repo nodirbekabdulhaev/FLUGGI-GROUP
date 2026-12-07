@@ -89,6 +89,7 @@
                         @if ($canManage)<a class="link font-medium" href="/accounting/people?edit={{ $r['personId'] }}">{{ $r['name'] }}</a>@else<span class="font-medium">{{ $r['name'] }}</span>@endif
                         @foreach ($r['warnings'] as $w)<span class="mt-0.5 block"><x-badge color="yellow">{{ t('accounting.taxReport.rowWarning.'.$w) }}</x-badge></span>@endforeach
                         @if ($r['mismatch'])<span class="mt-0.5 block"><x-badge color="yellow">{{ t('accounting.taxReport.rowWarning.ndflMismatch', ['months' => implode(', ', $r['mismatch'])]) }}</x-badge></span>@endif
+                        @if ($r['firedAt'])<span class="block text-xs text-warning">{{ t('accounting.taxReport.fired', ['date' => $r['firedAt']]) }}</span>@endif
                         @if ($r['fromSalary'])<span class="block text-xs text-muted-foreground">{{ t('accounting.taxReport.fromSalary', ['count' => $r['fromSalary']]) }}</span>@endif
                     </td>
                     <td>{{ $r['position'] !== '' ? $r['position'] : '—' }}</td>

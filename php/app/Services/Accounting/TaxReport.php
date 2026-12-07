@@ -203,6 +203,7 @@ final class TaxReport
                 'workplaceDate' => $p->hired_at && $p->hired_at->toDateString() >= "$year-01-01" ? $p->hired_at->format('d.m.Y') : "01.01.$year",
                 'resident' => (int) ($p->resident_type ?: 1),
                 'status' => $p->fired_at && $p->fired_at->toDateString() <= $monthEnd ? 2 : 1,
+                'firedAt' => $p->fired_at && $p->fired_at->toDateString() <= $monthEnd ? $p->fired_at->format('d.m.Y') : null,
                 'contract' => (int) ($p->contract_type ?: 1),
                 'rate' => (string) BigDecimal::of((string) ($p->work_rate ?? '1'))->stripTrailingZeros(),
                 'workplaceType' => (int) ($p->workplace_type ?: 1),

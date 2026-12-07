@@ -573,7 +573,8 @@
       "title": "Not in the report ({count}):",
       "inactive": "disabled in the people list with no dismissal date. If the person works here, turn on «Active»; if they left, set the dismissal date (months before it are reported).",
       "hiredLater": "hire date {date} is after the report month. If they worked earlier, fix the hire date."
-    }
+    },
+    "fired": "Dismissed {date}: stays in the report until year end, no salary is accrued"
   },
   "filed": {
     "title": "Filed reports and income tax balance",
