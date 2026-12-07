@@ -17,6 +17,17 @@ add_action('init', function () {
 		'show_in_rest' => true,
 		'supports' => ['title', 'editor', 'thumbnail', 'excerpt', 'page-attributes'],
 	]);
+	$tax = function ($name, $label, $qv, $slug) {
+		register_taxonomy($name, 'product', [
+			'labels' => ['name' => $label, 'singular_name' => $label],
+			'hierarchical' => true, 'public' => true, 'query_var' => $qv,
+			'rewrite' => ['slug' => 'products/' . $slug, 'with_front' => false],
+			'show_in_rest' => true, 'show_admin_column' => true,
+		]);
+	};
+	$tax('product_season', 'Сезоны', 'season', 'season');
+	$tax('product_age', 'Возраст', 'age', 'age');
+	$tax('product_gender', 'Пол', 'gender', 'gender');
 	register_taxonomy('product_cat', 'product', [
 		'labels' => ['name' => 'Категории товаров', 'singular_name' => 'Категория'],
 		'hierarchical' => true,
@@ -29,6 +40,33 @@ add_action('init', function () {
 add_action('after_switch_theme', function () {
 	flush_rewrite_rules();
 });
+
+/** Стартовые значения фильтров (один раз). Можно менять и добавлять в админке. */
+add_action('init', function () {
+	if (get_option('vz_terms_v1') || !taxonomy_exists('product_gender')) return;
+	$sets = [
+		'product_season' => ['summer' => 'Лето', 'winter' => 'Зима', 'demi' => 'Демисезон', 'all-season' => 'Всесезонный'],
+		'product_age' => ['0-1' => '0–1 год', '1-3' => '1–3 года', '3-7' => '3–7 лет', '7-14' => '7–14 лет'],
+		'product_gender' => ['girls' => 'Девочки', 'boys' => 'Мальчики', 'unisex' => 'Унисекс'],
+	];
+	foreach ($sets as $tax => $terms) {
+		foreach ($terms as $slug => $name) {
+			if (!term_exists($slug, $tax)) wp_insert_term($name, $tax, ['slug' => $slug]);
+		}
+	}
+	update_option('vz_terms_v1', 1, false);
+	flush_rewrite_rules();
+}, 30);
+
+/** Ссылка фильтра: меняет один параметр, остальные сохраняет. */
+function vz_filter_url($qv, $slug) {
+	$keep = [];
+	foreach (['product_cat', 'season', 'age', 'gender'] as $k) {
+		if (!empty($_GET[$k]) && $k !== $qv) $keep[$k] = sanitize_title(wp_unslash($_GET[$k]));
+	}
+	if ($slug !== '') $keep[$qv] = $slug;
+	return add_query_arg($keep, get_post_type_archive_link('product'));
+}
 
 add_action('pre_get_posts', function ($q) {
 	if (!is_admin() && $q->is_main_query() && ($q->is_post_type_archive('product') || $q->is_tax('product_cat'))) {

@@ -33,7 +33,6 @@ function vz_setup_site() {
 	if (empty($loc['primary'])) {
 		$items = [
 			['Продукция', get_post_type_archive_link('product') ?: home_url('/products/')],
-			['Галерея работ', home_url('/#gallery')],
 			['О нас', home_url('/#about')],
 			['Для кого?', home_url('/#segment')],
 			['Наш блог', get_permalink(get_option('page_for_posts')) ?: home_url('/#blog')],
@@ -73,7 +72,6 @@ function vz_make_menu($name, $items) {
 function vz_import_list() {
 	$d = vz_defaults();
 	$list = [['hero_image', $d['hero_image']], ['about_image', $d['about_image']], ['hero_file', $d['hero_file']]];
-	foreach ($d['gallery'] as $u) $list[] = ['gallery', $u];
 	return $list;
 }
 
@@ -84,7 +82,7 @@ add_action('admin_menu', function () {
 		?>
 		<div class="wrap">
 			<h1>Импорт картинок и файлов</h1>
-			<p>Загрузит в вашу медиабиблиотеку фото галереи, картинки первого экрана и «О компании» и PDF коммерческого предложения с текущего vesmir.uz ( всего <?php echo (int) $total; ?> файлов ) и сразу подставит их в поля главной страницы. Запускайте, пока старый сайт доступен. Повторный запуск пропускает уже загруженное.</p>
+			<p>Загрузит в вашу медиабиблиотеку картинки первого экрана и «О компании» и PDF коммерческого предложения с текущего vesmir.uz (всего <?php echo (int) $total; ?> файла) и сразу подставит их в поля главной страницы. Запускайте, пока старый сайт доступен. Повторный запуск пропускает уже загруженное.</p>
 			<p><button class="button button-primary" id="vz-go">Импортировать</button></p>
 			<pre id="vz-log" style="background:#fff;padding:12px;max-height:340px;overflow:auto"></pre>
 		</div>

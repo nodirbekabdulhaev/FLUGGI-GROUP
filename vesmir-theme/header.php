@@ -14,20 +14,21 @@ $logo = function_exists('get_field') ? get_field('logo', 'option') : null;
 
 <header class="header" id="top">
 	<div class="container header__in">
-		<a class="logo" href="<?php echo esc_url(home_url('/')); ?>" aria-label="<?php bloginfo('name'); ?>">
+		<a class="logo" href="<?php echo esc_url(home_url('/')); ?>" aria-label="<?php echo esc_attr(vz_o('brand_name')); ?>">
 			<?php if ($logo) : ?>
-				<img src="<?php echo esc_url(vz_img($logo, 'medium')); ?>" alt="<?php bloginfo('name'); ?>" height="40">
+				<img src="<?php echo esc_url(vz_img($logo, 'medium')); ?>" alt="<?php echo esc_attr(vz_o('brand_name')); ?>" height="40">
 			<?php elseif (has_custom_logo()) : echo wp_get_attachment_image(get_theme_mod('custom_logo'), 'medium'); ?>
 			<?php else : ?>
-				<span class="logo__text"><?php bloginfo('name'); ?></span>
+				<span class="logo__text"><?php echo esc_html(vz_o('brand_name')); ?></span>
 			<?php endif; ?>
 		</a>
 
 		<nav class="nav" id="nav" aria-label="<?php echo esc_attr(vz_t('Главное меню')); ?>">
 			<?php vz_menu('primary'); ?>
 			<div class="lang" aria-label="<?php echo esc_attr(vz_t('Язык')); ?>">
-				<a class="<?php echo vz_is_uz() ? '' : 'is-on'; ?>" href="<?php echo esc_url(vz_switch_url('ru')); ?>" hreflang="ru" lang="ru">RU</a>
-				<a class="<?php echo vz_is_uz() ? 'is-on' : ''; ?>" href="<?php echo esc_url(vz_switch_url('uz')); ?>" hreflang="uz" lang="uz">UZ</a>
+				<?php foreach (VZ_LANGS as $l) : if ($l === vz_lang()) continue; ?>
+					<a href="<?php echo esc_url(vz_switch_url($l)); ?>" hreflang="<?php echo esc_attr($l); ?>" lang="<?php echo esc_attr($l); ?>"><?php echo esc_html(strtoupper($l)); ?></a>
+				<?php endforeach; ?>
 			</div>
 			<a class="btn btn--sm nav__cta" href="<?php echo esc_url(vz_o('header_cta_url')); ?>"><?php echo esc_html(vz_o('header_cta_text')); ?></a>
 		</nav>

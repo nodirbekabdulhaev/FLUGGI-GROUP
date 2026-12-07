@@ -48,10 +48,14 @@ add_action('acf/init', function () {
 				$t('f_hs_label', 'Подпись', 'label'),
 			]],
 
-			$tab('f_tab_gallery', 'Галерея'),
-			$show('f_gallery_show', 'show_gallery'),
-			$t('f_gallery_title', 'Заголовок', 'gallery_title'),
-			['key' => 'f_gallery', 'label' => 'Фотографии', 'name' => 'gallery', 'type' => 'gallery', 'return_format' => 'array', 'preview_size' => 'medium', 'insert' => 'append'],
+			$tab('f_tab_partners', 'Нам доверяют'),
+			$show('f_partners_show', 'show_partners'),
+			$t('f_partners_title', 'Заголовок', 'partners_title'),
+			['key' => 'f_partners', 'label' => 'Партнёры', 'name' => 'partners', 'type' => 'repeater', 'layout' => 'table', 'button_label' => 'Добавить партнёра', 'sub_fields' => [
+				['key' => 'f_pa_logo', 'label' => 'Логотип', 'name' => 'logo', 'type' => 'image', 'return_format' => 'array', 'preview_size' => 'thumbnail'],
+				$t('f_pa_name', 'Название (если нет логотипа)', 'name'),
+				['key' => 'f_pa_url', 'label' => 'Ссылка', 'name' => 'url', 'type' => 'url'],
+			]],
 
 			$tab('f_tab_about', 'О компании'),
 			$show('f_about_show', 'show_about'),
@@ -62,6 +66,14 @@ add_action('acf/init', function () {
 				['key' => 'f_ai_icon_img', 'label' => 'Иконка-картинка (вместо эмодзи)', 'name' => 'icon_image', 'type' => 'image', 'return_format' => 'array', 'preview_size' => 'thumbnail'],
 				$t('f_ai_title', 'Заголовок', 'title'),
 				['key' => 'f_ai_text', 'label' => 'Текст', 'name' => 'text', 'type' => 'textarea', 'rows' => 5],
+			]],
+
+			$tab('f_tab_mission', 'Миссия и ценности'),
+			$show('f_mission_show', 'show_mission'),
+			$t('f_mission_title', 'Заголовок', 'mission_title'),
+			['key' => 'f_mission_items', 'label' => 'Карточки (Миссия, Цель, Ценности…)', 'name' => 'mission_items', 'type' => 'repeater', 'layout' => 'block', 'button_label' => 'Добавить карточку', 'instructions' => 'Пока карточек нет, секция не показывается.', 'sub_fields' => [
+				$t('f_mi_label', 'Метка (например, «Миссия»)', 'label'),
+				['key' => 'f_mi_text', 'label' => 'Текст', 'name' => 'text', 'type' => 'textarea', 'rows' => 4],
 			]],
 
 			$tab('f_tab_segments', 'Для кого'),
@@ -77,8 +89,8 @@ add_action('acf/init', function () {
 			$tab('f_tab_products', 'Продукция'),
 			$show('f_products_show', 'show_products'),
 			$t('f_products_title', 'Заголовок', 'products_title'),
-			['key' => 'f_products_count', 'label' => 'Сколько товаров показывать', 'name' => 'products_count', 'type' => 'number', 'min' => 1, 'max' => 12],
-			$t('f_products_all', 'Текст ссылки «Весь каталог»', 'products_all'),
+			['key' => 'f_products_count', 'label' => 'Сколько товаров в слайдере', 'name' => 'products_count', 'type' => 'number', 'min' => 1, 'max' => 24],
+			$t('f_products_all', 'Текст кнопки «Посмотреть больше»', 'products_all'),
 
 			$tab('f_tab_blog', 'Блог'),
 			$show('f_blog_show', 'show_blog'),
@@ -106,6 +118,7 @@ add_action('acf/init', function () {
 		'title' => 'Настройки сайта',
 		'fields' => vz_with_uz([
 			$tab('o_tab_brand', 'Бренд'),
+			$t('o_brand', 'Название бренда (если нет логотипа)', 'brand_name'),
 			['key' => 'o_logo', 'label' => 'Логотип (шапка)', 'name' => 'logo', 'type' => 'image', 'return_format' => 'array', 'preview_size' => 'medium'],
 			['key' => 'o_logo_light', 'label' => 'Логотип (футер, светлый)', 'name' => 'logo_light', 'type' => 'image', 'return_format' => 'array', 'preview_size' => 'medium'],
 			['key' => 'o_color_primary', 'label' => 'Основной цвет', 'name' => 'color_primary', 'type' => 'color_picker', 'default_value' => '#1f4fd8'],
@@ -150,15 +163,17 @@ add_action('acf/init', function () {
 		'location' => [[['param' => 'options_page', 'operator' => '==', 'value' => 'vesmir-settings']]],
 	]);
 
-	/* ---------- Узбекская версия записей, страниц, товаров, категорий, меню ---------- */
+	/* ---------- Версии на узбекском и английском: записи, страницы, товары, категории, меню ---------- */
+	$lf = [];
+	foreach (['uz' => 'UZ', 'en' => 'EN'] as $l => $L) {
+		$lf[] = ['key' => $l . '_title_f', 'label' => 'Заголовок (' . $L . ')', 'name' => $l . '_title', 'type' => 'text'];
+		$lf[] = ['key' => $l . '_excerpt_f', 'label' => 'Краткое описание (' . $L . ')', 'name' => $l . '_excerpt', 'type' => 'textarea', 'rows' => 3];
+		$lf[] = ['key' => $l . '_content_f', 'label' => 'Текст (' . $L . ')', 'name' => $l . '_content', 'type' => 'wysiwyg', 'media_upload' => 1];
+	}
 	acf_add_local_field_group([
-		'key' => 'group_vz_uz_content',
-		'title' => 'Узбекская версия (UZ)',
-		'fields' => [
-			['key' => 'uz_title_f', 'label' => 'Заголовок (UZ)', 'name' => 'uz_title', 'type' => 'text'],
-			['key' => 'uz_excerpt_f', 'label' => 'Краткое описание (UZ)', 'name' => 'uz_excerpt', 'type' => 'textarea', 'rows' => 3],
-			['key' => 'uz_content_f', 'label' => 'Текст (UZ)', 'name' => 'uz_content', 'type' => 'wysiwyg', 'media_upload' => 1],
-		],
+		'key' => 'group_vz_lang_content',
+		'title' => 'Переводы: узбекский и английский',
+		'fields' => $lf,
 		'location' => [
 			[['param' => 'post_type', 'operator' => '==', 'value' => 'post']],
 			[['param' => 'post_type', 'operator' => '==', 'value' => 'page']],
@@ -167,18 +182,27 @@ add_action('acf/init', function () {
 		'menu_order' => 20,
 	]);
 	acf_add_local_field_group([
-		'key' => 'group_vz_uz_term',
-		'title' => 'Узбекская версия (UZ)',
-		'fields' => [['key' => 'uz_term_name', 'label' => 'Название (UZ)', 'name' => 'name_uz', 'type' => 'text']],
+		'key' => 'group_vz_lang_term',
+		'title' => 'Переводы названия',
+		'fields' => [
+			['key' => 'term_name_uz', 'label' => 'Название (UZ)', 'name' => 'name_uz', 'type' => 'text'],
+			['key' => 'term_name_en', 'label' => 'Название (EN)', 'name' => 'name_en', 'type' => 'text'],
+		],
 		'location' => [
 			[['param' => 'taxonomy', 'operator' => '==', 'value' => 'product_cat']],
+			[['param' => 'taxonomy', 'operator' => '==', 'value' => 'product_season']],
+			[['param' => 'taxonomy', 'operator' => '==', 'value' => 'product_age']],
+			[['param' => 'taxonomy', 'operator' => '==', 'value' => 'product_gender']],
 			[['param' => 'taxonomy', 'operator' => '==', 'value' => 'category']],
 		],
 	]);
 	acf_add_local_field_group([
-		'key' => 'group_vz_uz_menu',
-		'title' => 'Узбекская версия (UZ)',
-		'fields' => [['key' => 'uz_menu_title', 'label' => 'Название пункта (UZ)', 'name' => 'title_uz', 'type' => 'text']],
+		'key' => 'group_vz_lang_menu',
+		'title' => 'Переводы пункта меню',
+		'fields' => [
+			['key' => 'menu_title_uz', 'label' => 'Название (UZ)', 'name' => 'title_uz', 'type' => 'text'],
+			['key' => 'menu_title_en', 'label' => 'Название (EN)', 'name' => 'title_en', 'type' => 'text'],
+		],
 		'location' => [[['param' => 'nav_menu_item', 'operator' => '==', 'value' => 'all']]],
 	]);
 });

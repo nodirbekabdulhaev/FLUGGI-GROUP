@@ -2,9 +2,10 @@
 $phone = vz_o('phone'); $email = vz_o('email');
 ?>
 <section class="section contact" id="sorov">
-	<div class="container contact__in">
+	<div class="container">
+		<h2 class="section__title"><?php echo esc_html(vz_f('contact_title')); ?></h2>
+		<div class="contact__in">
 		<div class="contact__info">
-			<h2 class="section__title"><?php echo esc_html(vz_f('contact_title')); ?></h2>
 			<h3><?php echo esc_html(vz_f('contact_address_label')); ?></h3>
 			<p><a href="<?php echo esc_url(vz_o('map_url')); ?>" target="_blank" rel="noopener"><?php echo esc_html(vz_o('address')); ?></a></p>
 			<h3><?php echo esc_html(vz_f('contact_phone_label')); ?></h3>
@@ -26,5 +27,6 @@ $phone = vz_o('phone'); $email = vz_o('email');
 			<label><?php echo esc_html(vz_t('Сообщение')); ?><textarea name="message" rows="4"></textarea></label>
 			<button class="btn" type="submit"><?php echo esc_html(vz_f('form_btn')); ?></button>
 		</form>
+		</div>
 	</div>
 </section>

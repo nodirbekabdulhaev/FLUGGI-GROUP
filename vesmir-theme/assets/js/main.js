@@ -87,7 +87,26 @@
 					if (modal && modal.contains(form)) setTimeout(close, 2500);
 				}
 			})
-			.catch(function () { note.hidden = false; note.className = 'notice notice--err'; note.textContent = vzData.net; })
+			.catch(function () { form.submit(); })
 			.then(function () { btn.disabled = false; });
+	});
+})();
+
+
+// Слайдер продукции
+(function () {
+	document.querySelectorAll('[data-slider]').forEach(function (box) {
+		var track = box.querySelector('.slider__track');
+		var prev = box.querySelector('.slider__btn--prev'), next = box.querySelector('.slider__btn--next');
+		function upd() {
+			prev.disabled = track.scrollLeft < 8;
+			next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+		}
+		function go(dir) { track.scrollBy({ left: dir * track.clientWidth * 0.85, behavior: 'smooth' }); }
+		prev.addEventListener('click', function () { go(-1); });
+		next.addEventListener('click', function () { go(1); });
+		track.addEventListener('scroll', upd, { passive: true });
+		window.addEventListener('resize', upd);
+		upd();
 	});
 })();

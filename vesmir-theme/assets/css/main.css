@@ -58,7 +58,9 @@ p{margin:0 0 1em}
 /* Секции */
 .section{padding:clamp(56px,8vw,110px) 0}
 .section--tint{background:var(--tint)}
-.section__title{margin-bottom:1.2em}
+.section__title{margin-bottom:1.4em;text-align:center}
+.section__more{text-align:center;margin:36px 0 0}
+.section--tight{padding:clamp(40px,5vw,64px) 0}
 
 /* Галерея */
 .gallery{columns:4 240px;column-gap:16px}
@@ -156,7 +158,6 @@ p{margin:0 0 1em}
 @media (max-width:560px){.gallery{columns:2 140px;column-gap:10px}.gallery__item{margin-bottom:10px}}
 
 /* Продукция */
-.section__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px}
 .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}
 .product{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
 .product:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
@@ -198,5 +199,71 @@ body.modal-open{overflow:hidden}
 /* Переключатель языка */
 .lang{display:flex;gap:2px;padding:3px;border:1.5px solid var(--line);border-radius:99px}
 .lang a{padding:.3em .75em;border-radius:99px;font:700 .8rem var(--font);color:var(--muted)}
-.lang a.is-on{background:var(--primary);color:#fff}
+
 @media (max-width:900px){.lang{align-self:flex-start;margin-top:16px}}
+
+/* ===== Контраст и состояния (hover/focus) ===== */
+a{transition:color .2s}
+a:hover{color:var(--dark)}
+h1 a,h2 a,h3 a,h4 a{color:inherit}
+.btn,.btn:hover,.btn:focus-visible{color:#fff}
+.btn--ghost{color:var(--primary)}
+.btn--ghost:hover,.btn--ghost:focus-visible{background:var(--primary);color:#fff}
+.btn--accent:hover{background:#ff7a33;border-color:#ff7a33}
+.nav li a:hover{color:var(--primary)}
+.lang a{color:var(--dark);background:var(--tint)}
+.lang a:hover{background:var(--primary);color:#fff}
+.lang{gap:4px;padding:0;border:0}
+.lang a{padding:.45em .85em}
+.card__link,.card__link:hover{color:var(--primary)}
+.card__link:hover{color:var(--accent)}
+.post__body h3 a:hover,.product__body h3 a:hover{color:var(--primary)}
+.contact__info a:hover{color:var(--primary)}
+.footer,.footer p{color:#c5cde4}
+.footer a,.footer a:visited{color:#fff}
+.footer a:hover,.footer a:focus-visible{color:var(--accent)}
+.footer .logo__text{color:#fff}
+.footer h4{color:#fff}
+.footer .btn,.footer .btn:hover{color:#fff}
+.subscribe input::placeholder{color:rgba(255,255,255,.65)}
+.form input::placeholder,.form textarea::placeholder{color:#94a3b8}
+:focus-visible{outline:3px solid rgba(31,79,216,.45);outline-offset:2px}
+
+/* ===== Слайдер продукции ===== */
+.slider{position:relative}
+.slider__track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:8px 4px 24px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.slider__track::-webkit-scrollbar{display:none}
+.slider__track .product{flex:0 0 min(280px,78vw);scroll-snap-align:start}
+.slider__btn{position:absolute;top:calc(50% - 40px);z-index:2;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:var(--dark);font-size:1.8rem;line-height:1;cursor:pointer;box-shadow:var(--shadow);transition:background .2s,color .2s,opacity .2s}
+.slider__btn:hover{background:var(--primary);color:#fff}
+.slider__btn[disabled]{opacity:0;pointer-events:none}
+.slider__btn--prev{left:-20px}.slider__btn--next{right:-20px}
+@media (max-width:1280px){.slider__btn--prev{left:4px}.slider__btn--next{right:4px}}
+
+/* ===== Нам доверяют ===== */
+.partners{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.partner{display:flex;align-items:center;justify-content:center;min-width:170px;height:84px;padding:0 28px;background:#fff;border:1px solid var(--line);border-radius:16px;color:var(--dark);transition:transform .25s,box-shadow .25s,border-color .25s}
+a.partner:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:transparent}
+.partner img{max-height:48px;width:auto;filter:grayscale(1);opacity:.75;transition:filter .3s,opacity .3s}
+.partner:hover img{filter:none;opacity:1}
+.partner__name{font:800 1.15rem var(--font);letter-spacing:-.01em;color:var(--dark);opacity:.8}
+
+/* ===== Миссия и ценности ===== */
+.mission{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.mission__card{padding:clamp(24px,3vw,36px);border-radius:var(--r);background:var(--tint);color:var(--dark)}
+.mission__card.is-dark{background:var(--dark);color:#e6ebfb}
+.mission__label{display:inline-block;margin-bottom:14px;font:800 .8rem var(--font);letter-spacing:.12em;text-transform:uppercase;color:var(--primary)}
+.mission__card.is-dark .mission__label{color:var(--accent)}
+.mission__card p{margin:0;font-size:1.05rem}
+
+/* ===== Фильтры каталога ===== */
+.filters{display:grid;gap:14px;margin-bottom:36px;padding:20px 24px;background:var(--tint);border-radius:var(--r)}
+.filters__row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.filters__label{flex:0 0 84px;font:700 .8rem var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chips{margin:0}
+.chip{background:#fff}
+.chip:hover{background:var(--primary);border-color:var(--primary);color:#fff}
+.chip.is-active{background:var(--primary);border-color:var(--primary);color:#fff}
+.filters__reset{justify-self:start;font-weight:700;font-size:.9rem;color:var(--muted)}
+.filters__reset:hover{color:var(--accent)}
+@media (max-width:600px){.filters__label{flex-basis:100%}}

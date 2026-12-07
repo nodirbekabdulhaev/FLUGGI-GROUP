@@ -5,6 +5,7 @@ define('VZ_VERSION', '1.0.0');
 
 require_once __DIR__ . '/inc/defaults.php';
 require_once __DIR__ . '/inc/defaults-uz.php';
+require_once __DIR__ . '/inc/defaults-en.php';
 require_once __DIR__ . '/inc/i18n.php';
 require_once __DIR__ . '/inc/helpers.php';
 require_once __DIR__ . '/inc/acf-fields.php';
@@ -37,6 +38,32 @@ add_action('wp_enqueue_scripts', function () {
 	wp_add_inline_style('vz-main', $css);
 	wp_localize_script('vz-main', 'vzData', ['ajax' => admin_url('admin-ajax.php'), 'lang' => vz_lang(), 'net' => vz_t('Ошибка сети. Повторите позже.')]);
 });
+
+/* ---------- Тема не зависит от Elementor и не пускает его стили/шаблоны ---------- */
+add_filter('template_include', function ($tpl) {
+	// Elementor подменяет шаблон страницы (header-footer / canvas) — возвращаем наши.
+	if (is_front_page() && !is_home() && file_exists(get_theme_file_path('front-page.php'))) {
+		return get_theme_file_path('front-page.php');
+	}
+	if (is_page() && strpos((string) get_page_template_slug(), 'elementor') !== false) {
+		return get_theme_file_path('page.php');
+	}
+	return $tpl;
+}, 9999);
+
+add_action('wp_enqueue_scripts', function () {
+	foreach ([wp_styles(), wp_scripts()] as $dep) {
+		foreach (array_keys($dep->registered) as $h) {
+			if (preg_match('/^(elementor|hello-elementor|e-|swiper|font-awesome)/', $h)) {
+				$dep instanceof WP_Styles ? wp_dequeue_style($h) : wp_dequeue_script($h);
+			}
+		}
+	}
+}, 9999);
+
+add_filter('body_class', function ($c) {
+	return array_values(array_filter($c, function ($x) { return !preg_match('/^(elementor|e--ua|wp-theme-hello)/', $x); }));
+}, 99);
 
 add_action('wp_head', function () {
 	$code = function_exists('get_field') ? get_field('head_code', 'option') : '';

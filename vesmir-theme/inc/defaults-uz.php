@@ -13,7 +13,8 @@ function vz_defaults_uz() {
 			['value' => '80–95%', 'label' => 'matodagi paxta ulushi'],
 			['value' => '100%', 'label' => 'to‘liq ishlab chiqarish sikli'],
 		],
-		'gallery_title' => 'Ishlarimiz galereyasi:',
+		'partners_title' => 'Bizga ishonishadi',
+		'mission_title' => 'Missiya, maqsadlar va qadriyatlar',
 		'about_title' => 'Kompaniya haqida:',
 		'about_items' => [
 			['icon' => '👶', 'title' => 'Bolalar trikotaj kiyimlarini ulgurji ishlab chiqarish', 'text' => 'Bizning kompaniya — O‘zbekiston va MDH mamlakatlari bozorida faoliyat yuritayotgan bolalar trikotaj kiyimlarining ishonchli ishlab chiqaruvchisi. Biz 0 yoshdan 12 yoshgacha bo‘lgan bolalar uchun qulay, amaliy va sifatli kiyimlar yaratishga ixtisoslashganmiz. Asosiy ustuvorlik — bolaning xavfsizligi va qulayligi, shuning uchun faqat sinovdan o‘tgan, asosan paxta ulushi yuqori (80–95%) matolardan hamda gipoallergen furnituradan foydalanamiz.'],
@@ -31,7 +32,7 @@ function vz_defaults_uz() {
 			['title' => 'Uzum Market sotuvchilari', 'text' => 'Uzum Market’da sotish uchun juda mos — bolalar trikotajini sizning brendingiz ostida yoki markasiz ommaviy tikishni taklif qilamiz.', 'btn_url' => '#sorov'],
 			['title' => 'Importyorlar uchun ulgurji', 'text' => 'Mahalliy ishlab chiqarish cheklangan yoki mavjud bo‘lmagan mamlakatlardagi importyorlar uchun bolalar trikotaj kiyimlarini ishonchli va barqaror ishlab chiqarishni taklif qilamiz.', 'btn_url' => '#sorov'],
 		],
-		'products_title' => 'Mahsulotlarimiz:', 'products_all' => 'Barcha katalog', 'products_empty' => 'Mahsulotlar tez orada paydo bo‘ladi.',
+		'products_title' => 'Mahsulotlarimiz:', 'products_all' => 'Ko‘proq ko‘rish', 'products_empty' => 'Mahsulotlar tez orada paydo bo‘ladi.',
 		'popup_title' => 'Ariza qoldirish', 'popup_text' => 'Aloqa ma’lumotlaringizni qoldiring — biz siz bilan bog‘lanib, shartlarni muhokama qilamiz.',
 		'product_btn' => 'Ariza to‘ldirish', 'catalog_title' => 'Mahsulotlar', 'catalog_all' => 'Barchasi',
 		'blog_title' => 'Blogimiz:', 'blog_more' => 'Batafsil',

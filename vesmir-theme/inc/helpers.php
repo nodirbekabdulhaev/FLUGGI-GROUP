@@ -3,20 +3,20 @@ defined('ABSPATH') || exit;
 
 function vz_empty($v) { return $v === null || $v === '' || $v === false || $v === []; }
 
-/** Значение поля с учётом языка: ACF (_uz) → ACF → значения по умолчанию. */
+/** Значение поля с учётом языка: ACF (_uz/_en) → ACF (рус.) → значения по умолчанию. */
 function vz_get($name, $post_id) {
-	$uz = function_exists('vz_is_uz') && vz_is_uz();
+	$l = vz_lang();
 	if (function_exists('get_field')) {
-		if ($uz) {
-			$u = get_field($name . '_uz', $post_id);
+		if ($l !== 'ru') {
+			$u = get_field($name . '_' . $l, $post_id);
 			if (!vz_empty($u)) return $u;
 		}
 		$v = get_field($name, $post_id);
 		if (!vz_empty($v)) return $v;
 	}
-	if ($uz) {
-		$du = vz_defaults_uz();
-		if (isset($du[$name])) return $du[$name];
+	if ($l !== 'ru') {
+		$d = $l === 'uz' ? vz_defaults_uz() : vz_defaults_en();
+		if (isset($d[$name])) return $d[$name];
 	}
 	return vz_defaults()[$name] ?? null;
 }
@@ -34,22 +34,24 @@ function vz_o($name) {
 
 /** Ячейка строки повторителя с учётом языка. */
 function vz_row($row, $key) {
-	if (vz_is_uz() && !empty($row[$key . '_uz'])) return $row[$key . '_uz'];
+	if (vz_lang() !== 'ru' && !empty($row[$key . '_' . vz_lang()])) return $row[$key . '_' . vz_lang()];
 	return $row[$key] ?? '';
 }
 
-/** Добавляет к текстовым ACF-полям пару «(UZ)». */
+/** Добавляет к текстовым ACF-полям пары «(UZ)» и «(EN)». */
 function vz_with_uz(array $fields) {
-	$skip = ['phone', 'tg_chat_ids', 'head_code', 'body_code', 'hero_btn_url', 'btn_url', 'header_cta_url', 'dev_url', 'map_url', 'email', 'form_recipient', 'tg_token', 'uz_title', 'uz_content', 'uz_excerpt', 'name_uz', 'title_uz'];
+	$skip = ['phone', 'tg_chat_ids', 'head_code', 'body_code', 'hero_btn_url', 'btn_url', 'header_cta_url', 'dev_url', 'map_url', 'email', 'form_recipient', 'tg_token', 'brand_name', 'url'];
 	$out = [];
 	foreach ($fields as $f) {
 		if (!empty($f['sub_fields'])) $f['sub_fields'] = vz_with_uz($f['sub_fields']);
 		$out[] = $f;
 		if (in_array($f['type'], ['text', 'textarea', 'wysiwyg'], true) && !in_array($f['name'], $skip, true)) {
-			$u = $f;
-			$u['key'] .= '_uz'; $u['name'] .= '_uz'; $u['label'] .= ' (UZ)'; $u['required'] = 0;
-			unset($u['default_value'], $u['instructions']);
-			$out[] = $u;
+			foreach (['uz', 'en'] as $l) {
+				$u = $f;
+				$u['key'] .= '_' . $l; $u['name'] .= '_' . $l; $u['label'] .= ' (' . strtoupper($l) . ')'; $u['required'] = 0;
+				unset($u['default_value'], $u['instructions']);
+				$out[] = $u;
+			}
 		}
 	}
 	return $out;

@@ -11,9 +11,9 @@ $email = vz_o('email');
 		<div class="footer__brand">
 			<a class="logo logo--light" href="<?php echo esc_url(home_url('/')); ?>">
 				<?php if ($logo) : ?>
-					<img src="<?php echo esc_url(vz_img($logo, 'medium')); ?>" alt="<?php bloginfo('name'); ?>" height="40">
+					<img src="<?php echo esc_url(vz_img($logo, 'medium')); ?>" alt="<?php echo esc_attr(vz_o('brand_name')); ?>" height="40">
 				<?php else : ?>
-					<span class="logo__text"><?php bloginfo('name'); ?></span>
+					<span class="logo__text"><?php echo esc_html(vz_o('brand_name')); ?></span>
 				<?php endif; ?>
 			</a>
 			<nav aria-label="<?php echo esc_attr(vz_t('Меню в футере')); ?>"><?php vz_menu('footer', 'footer__menu'); ?></nav>

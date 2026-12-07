@@ -15,8 +15,8 @@ add_action('wp_head', function () {
 	if (is_404() || is_search()) return;
 
 	// hreflang
-	foreach (['ru' => 'ru', 'uz' => 'uz'] as $code => $l) {
-		printf('<link rel="alternate" hreflang="%s" href="%s">' . "\n", esc_attr($code), esc_url(vz_switch_url($l)));
+	foreach (VZ_LANGS as $l) {
+		printf('<link rel="alternate" hreflang="%s" href="%s">' . "\n", esc_attr($l), esc_url(vz_switch_url($l)));
 	}
 	printf('<link rel="alternate" hreflang="x-default" href="%s">' . "\n", esc_url(vz_switch_url('ru')));
 
@@ -33,14 +33,14 @@ add_action('wp_head', function () {
 		$img = get_the_post_thumbnail_url(get_queried_object_id(), 'large') ?: '';
 	}
 	$desc = wp_trim_words((string) $desc, 30, '…');
-	$url = vz_is_uz() ? vz_switch_url('uz') : vz_switch_url('ru');
+	$url = vz_switch_url(vz_lang());
 
 	if ($desc) printf('<meta name="description" content="%s">' . "\n", esc_attr($desc));
 	printf('<meta property="og:type" content="%s">' . "\n", is_singular() && !is_front_page() ? 'article' : 'website');
 	printf('<meta property="og:title" content="%s">' . "\n", esc_attr($title));
 	if ($desc) printf('<meta property="og:description" content="%s">' . "\n", esc_attr($desc));
 	printf('<meta property="og:url" content="%s">' . "\n", esc_url($url));
-	printf('<meta property="og:locale" content="%s">' . "\n", vz_is_uz() ? 'uz_UZ' : 'ru_RU');
+	printf('<meta property="og:locale" content="%s">' . "\n", ['ru' => 'ru_RU', 'uz' => 'uz_UZ', 'en' => 'en_US'][vz_lang()]);
 	if ($img) printf('<meta property="og:image" content="%s">' . "\n", esc_url($img));
 	echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
 }, 5);
