@@ -45,7 +45,7 @@ add_action('acf/init', function () {
 	acf_add_local_field_group([
 		'key' => 'group_vz_product',
 		'title' => 'Информация о товаре',
-		'fields' => [
+		'fields' => vz_with_uz([
 			['key' => 'p_gallery', 'label' => 'Фотографии (первая — главная)', 'name' => 'p_gallery', 'type' => 'gallery', 'return_format' => 'array', 'preview_size' => 'medium', 'insert' => 'append', 'instructions' => 'Если пусто — берётся изображение записи.'],
 			['key' => 'p_short', 'label' => 'Краткое описание (для каталога)', 'name' => 'p_short', 'type' => 'textarea', 'rows' => 3, 'instructions' => 'Если пусто — берётся цитата записи.'],
 			$t('p_price', 'Цена', 'p_price', ['instructions' => 'Например: «от 45 000 сум» или «по запросу». Пусто — не показывать.']),
@@ -58,7 +58,7 @@ add_action('acf/init', function () {
 				$t('p_sp_value', 'Значение', 'value'),
 			]],
 			$t('p_btn', 'Текст кнопки заявки', 'p_btn', ['instructions' => 'Пусто — «Заполнить заявку».']),
-		],
+		]),
 		'location' => [[['param' => 'post_type', 'operator' => '==', 'value' => 'product']]],
 		'position' => 'acf_after_title',
 	]);
@@ -72,6 +72,6 @@ function vz_product_image($id, $size = 'medium_large') {
 }
 
 function vz_product_short($id) {
-	$s = function_exists('get_field') ? get_field('p_short', $id) : '';
+	$s = vz_fl('p_short', $id);
 	return $s ?: get_the_excerpt($id);
 }

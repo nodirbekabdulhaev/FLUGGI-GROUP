@@ -16,7 +16,7 @@ $email = vz_o('email');
 					<span class="logo__text"><?php bloginfo('name'); ?></span>
 				<?php endif; ?>
 			</a>
-			<nav aria-label="Меню в футере"><?php vz_menu('footer', 'footer__menu'); ?></nav>
+			<nav aria-label="<?php echo esc_attr(vz_t('Меню в футере')); ?>"><?php vz_menu('footer', 'footer__menu'); ?></nav>
 			<?php if ($s = vz_o('socials')) : ?>
 				<ul class="socials">
 					<?php foreach ($s as $item) : if (empty($item['name'])) continue; ?>
@@ -27,7 +27,7 @@ $email = vz_o('email');
 		</div>
 
 		<div class="footer__contacts">
-			<h4><?php echo esc_html(vz_f('contact_title') ?: 'Свяжитесь с нами:'); ?></h4>
+			<h4><?php echo esc_html(vz_f('contact_title')); ?></h4>
 			<ul>
 				<?php if ($email) : ?><li><a href="mailto:<?php echo esc_attr($email); ?>"><?php echo esc_html($email); ?></a></li><?php endif; ?>
 				<?php if ($phone) : ?><li><a href="<?php echo esc_attr(vz_tel($phone)); ?>"><?php echo esc_html($phone); ?></a></li><?php endif; ?>
@@ -37,6 +37,7 @@ $email = vz_o('email');
 
 		<form class="subscribe" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
 			<input type="hidden" name="action" value="vz_lead">
+			<input type="hidden" name="lang" value="<?php echo esc_attr(vz_lang()); ?>">
 			<input type="hidden" name="vz_type" value="subscribe">
 			<input class="hp" type="text" name="vz_website" tabindex="-1" autocomplete="off" aria-hidden="true">
 			<label class="sr" for="sub-email">Email</label>
@@ -53,24 +54,25 @@ $email = vz_o('email');
 
 <div class="modal" id="lead-modal" role="dialog" aria-modal="true" aria-labelledby="lead-title" hidden>
 	<div class="modal__box">
-		<button class="modal__close" type="button" aria-label="Закрыть" data-close>×</button>
+		<button class="modal__close" type="button" aria-label="<?php echo esc_attr(vz_t('Закрыть')); ?>" data-close>×</button>
 		<h3 id="lead-title"><?php echo esc_html(vz_f('popup_title')); ?></h3>
 		<p class="modal__product" hidden></p>
 		<p><?php echo esc_html(vz_f('popup_text')); ?></p>
 		<form class="form form--modal" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
 			<input type="hidden" name="action" value="vz_lead">
+			<input type="hidden" name="lang" value="<?php echo esc_attr(vz_lang()); ?>">
 			<input type="hidden" name="product" value="">
 			<input type="hidden" name="page_url" value="">
 			<input class="hp" type="text" name="vz_website" tabindex="-1" autocomplete="off" aria-hidden="true">
-			<label>Имя<input type="text" name="name" autocomplete="name" required></label>
-			<label>Телефон<input type="tel" name="phone" autocomplete="tel" required></label>
-			<label>Сообщение<textarea name="message" rows="3"></textarea></label>
+			<label><?php echo esc_html(vz_t('Имя')); ?><input type="text" name="name" autocomplete="name" required></label>
+			<label><?php echo esc_html(vz_t('Телефон')); ?><input type="tel" name="phone" autocomplete="tel" required></label>
+			<label><?php echo esc_html(vz_t('Сообщение')); ?><textarea name="message" rows="3"></textarea></label>
 			<p class="notice" hidden></p>
 			<button class="btn" type="submit"><?php echo esc_html(vz_f('form_btn')); ?></button>
 		</form>
 	</div>
 </div>
-<div class="lightbox" hidden><button class="lightbox__close" aria-label="Закрыть">×</button><img alt=""></div>
+<div class="lightbox" hidden><button class="lightbox__close" aria-label="<?php echo esc_attr(vz_t('Закрыть')); ?>">×</button><img alt=""></div>
 <?php wp_footer(); ?>
 </body>
 </html>

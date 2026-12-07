@@ -21,6 +21,7 @@ function vz_telegram_send($text) {
 
 /** Возвращает true, если заявка ушла хотя бы одним каналом. */
 function vz_process_lead() {
+	if (($_POST['lang'] ?? '') === 'uz') $GLOBALS['vz_lang'] = 'uz';
 	// Honeypot: боту отвечаем «успехом», ничего не отправляя.
 	if (!empty($_POST['vz_website'])) return true;
 
@@ -63,6 +64,7 @@ function vz_process_lead() {
 }
 
 function vz_lead_post() { // обычная отправка (без JS)
+	if (($_POST['lang'] ?? '') === 'uz') $GLOBALS['vz_lang'] = 'uz';
 	$back = remove_query_arg(['sent', 'err'], wp_get_referer() ?: home_url('/'));
 	wp_safe_redirect(add_query_arg(vz_process_lead() ? 'sent' : 'err', 1, $back) . '#sorov');
 	exit;
@@ -72,10 +74,9 @@ add_action('admin_post_vz_lead', 'vz_lead_post');
 
 function vz_lead_ajax() { // попап и формы через fetch
 	if (vz_process_lead()) {
-		$ok = function_exists('get_field') ? get_field('form_success', 'option') : '';
-		wp_send_json_success(['message' => $ok ?: 'Спасибо! Мы свяжемся с вами в ближайшее время.']);
+		wp_send_json_success(['message' => vz_o('form_success')]);
 	}
-	wp_send_json_error(['message' => 'Не удалось отправить. Проверьте поля и повторите.'], 400);
+	wp_send_json_error(['message' => vz_t('Не удалось отправить. Проверьте поля и повторите.')], 400);
 }
 add_action('wp_ajax_nopriv_vz_lead', 'vz_lead_ajax');
 add_action('wp_ajax_vz_lead', 'vz_lead_ajax');

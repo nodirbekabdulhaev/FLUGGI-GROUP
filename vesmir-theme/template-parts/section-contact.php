@@ -18,11 +18,12 @@ $phone = vz_o('phone'); $email = vz_o('email');
 			<h3><?php echo esc_html(vz_f('form_title')); ?></h3>
 			<?php vz_form_notice(); ?>
 			<input type="hidden" name="action" value="vz_lead">
+			<input type="hidden" name="lang" value="<?php echo esc_attr(vz_lang()); ?>">
 			<input class="hp" type="text" name="vz_website" tabindex="-1" autocomplete="off" aria-hidden="true">
-			<label>Имя<input type="text" name="name" autocomplete="name" required></label>
-			<label>Телефон<input type="tel" name="phone" autocomplete="tel" required></label>
+			<label><?php echo esc_html(vz_t('Имя')); ?><input type="text" name="name" autocomplete="name" required></label>
+			<label><?php echo esc_html(vz_t('Телефон')); ?><input type="tel" name="phone" autocomplete="tel" required></label>
 			<label>Email<input type="email" name="email" autocomplete="email"></label>
-			<label>Сообщение<textarea name="message" rows="4"></textarea></label>
+			<label><?php echo esc_html(vz_t('Сообщение')); ?><textarea name="message" rows="4"></textarea></label>
 			<button class="btn" type="submit"><?php echo esc_html(vz_f('form_btn')); ?></button>
 		</form>
 	</div>

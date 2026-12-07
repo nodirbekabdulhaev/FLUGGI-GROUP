@@ -12,7 +12,7 @@ function vz_front_id() {
 function vz_setup_site() {
 	// Постоянные ссылки
 	if (!get_option('permalink_structure')) {
-		update_option('permalink_structure', '/%postname%/');
+		update_option('permalink_structure', '/%year%/%monthnum%/%day%/%postname%/');
 	}
 
 	// Главная и страница блога

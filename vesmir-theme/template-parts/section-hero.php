@@ -15,7 +15,7 @@ $file = vz_file(vz_f('hero_file'));
 			<?php if ($stats = vz_f('hero_stats')) : ?>
 				<dl class="stats">
 					<?php foreach ($stats as $s) : ?>
-						<div><dt><?php echo esc_html($s['value']); ?></dt><dd><?php echo esc_html($s['label']); ?></dd></div>
+						<div><dt><?php echo esc_html(vz_row($s, 'value')); ?></dt><dd><?php echo esc_html(vz_row($s, 'label')); ?></dd></div>
 					<?php endforeach; ?>
 				</dl>
 			<?php endif; ?>

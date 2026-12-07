@@ -33,7 +33,7 @@ add_action('acf/init', function () {
 	acf_add_local_field_group([
 		'key' => 'group_vz_front',
 		'title' => 'Главная страница',
-		'fields' => [
+		'fields' => vz_with_uz([
 			$tab('f_tab_hero', 'Первый экран'),
 			$show('f_hero_show', 'show_hero'),
 			$t('f_hero_title', 'Заголовок', 'hero_title'),
@@ -93,7 +93,7 @@ add_action('acf/init', function () {
 			$t('f_contact_phone_label', 'Подпись «Контакты»', 'contact_phone_label'),
 			$t('f_form_title', 'Заголовок формы', 'form_title'),
 			$t('f_form_btn', 'Текст кнопки формы', 'form_btn'),
-		],
+		]),
 		'location' => [[['param' => 'page_type', 'operator' => '==', 'value' => 'front_page']]],
 		'menu_order' => 0,
 		'style' => 'seamless',
@@ -104,7 +104,7 @@ add_action('acf/init', function () {
 	acf_add_local_field_group([
 		'key' => 'group_vz_options',
 		'title' => 'Настройки сайта',
-		'fields' => [
+		'fields' => vz_with_uz([
 			$tab('o_tab_brand', 'Бренд'),
 			['key' => 'o_logo', 'label' => 'Логотип (шапка)', 'name' => 'logo', 'type' => 'image', 'return_format' => 'array', 'preview_size' => 'medium'],
 			['key' => 'o_logo_light', 'label' => 'Логотип (футер, светлый)', 'name' => 'logo_light', 'type' => 'image', 'return_format' => 'array', 'preview_size' => 'medium'],
@@ -138,10 +138,47 @@ add_action('acf/init', function () {
 			$t('o_dev_text', 'Текст «Разработка»', 'dev_text'),
 			['key' => 'o_dev_url', 'label' => 'Ссылка «Разработка»', 'name' => 'dev_url', 'type' => 'url'],
 
+			$tab('o_tab_seo', 'SEO (главная)'),
+			$t('o_seo_title', 'Заголовок страницы (title)', 'seo_title'),
+			['key' => 'o_seo_desc', 'label' => 'Описание (description)', 'name' => 'seo_description', 'type' => 'textarea', 'rows' => 3],
+			['key' => 'o_og_image', 'label' => 'Картинка для соцсетей (og:image)', 'name' => 'og_image', 'type' => 'image', 'return_format' => 'array', 'preview_size' => 'medium'],
+
 			$tab('o_tab_code', 'Код / аналитика'),
 			['key' => 'o_head_code', 'label' => 'Код в <head> (метрика, пиксели)', 'name' => 'head_code', 'type' => 'textarea', 'rows' => 4],
 			['key' => 'o_body_code', 'label' => 'Код перед </body>', 'name' => 'body_code', 'type' => 'textarea', 'rows' => 4],
-		],
+		]),
 		'location' => [[['param' => 'options_page', 'operator' => '==', 'value' => 'vesmir-settings']]],
+	]);
+
+	/* ---------- Узбекская версия записей, страниц, товаров, категорий, меню ---------- */
+	acf_add_local_field_group([
+		'key' => 'group_vz_uz_content',
+		'title' => 'Узбекская версия (UZ)',
+		'fields' => [
+			['key' => 'uz_title_f', 'label' => 'Заголовок (UZ)', 'name' => 'uz_title', 'type' => 'text'],
+			['key' => 'uz_excerpt_f', 'label' => 'Краткое описание (UZ)', 'name' => 'uz_excerpt', 'type' => 'textarea', 'rows' => 3],
+			['key' => 'uz_content_f', 'label' => 'Текст (UZ)', 'name' => 'uz_content', 'type' => 'wysiwyg', 'media_upload' => 1],
+		],
+		'location' => [
+			[['param' => 'post_type', 'operator' => '==', 'value' => 'post']],
+			[['param' => 'post_type', 'operator' => '==', 'value' => 'page']],
+			[['param' => 'post_type', 'operator' => '==', 'value' => 'product']],
+		],
+		'menu_order' => 20,
+	]);
+	acf_add_local_field_group([
+		'key' => 'group_vz_uz_term',
+		'title' => 'Узбекская версия (UZ)',
+		'fields' => [['key' => 'uz_term_name', 'label' => 'Название (UZ)', 'name' => 'name_uz', 'type' => 'text']],
+		'location' => [
+			[['param' => 'taxonomy', 'operator' => '==', 'value' => 'product_cat']],
+			[['param' => 'taxonomy', 'operator' => '==', 'value' => 'category']],
+		],
+	]);
+	acf_add_local_field_group([
+		'key' => 'group_vz_uz_menu',
+		'title' => 'Узбекская версия (UZ)',
+		'fields' => [['key' => 'uz_menu_title', 'label' => 'Название пункта (UZ)', 'name' => 'title_uz', 'type' => 'text']],
+		'location' => [[['param' => 'nav_menu_item', 'operator' => '==', 'value' => 'all']]],
 	]);
 });

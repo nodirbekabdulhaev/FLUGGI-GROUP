@@ -1,28 +1,58 @@
 <?php
 defined('ABSPATH') || exit;
 
-/** Значение поля главной страницы (ACF) или дефолт. */
-function vz_f($name) {
-	$d = vz_defaults();
-	$v = null;
+function vz_empty($v) { return $v === null || $v === '' || $v === false || $v === []; }
+
+/** Значение поля с учётом языка: ACF (_uz) → ACF → значения по умолчанию. */
+function vz_get($name, $post_id) {
+	$uz = function_exists('vz_is_uz') && vz_is_uz();
 	if (function_exists('get_field')) {
-		$id = (int) get_option('page_on_front') ?: get_queried_object_id();
-		$v = get_field($name, $id ?: false);
+		if ($uz) {
+			$u = get_field($name . '_uz', $post_id);
+			if (!vz_empty($u)) return $u;
+		}
+		$v = get_field($name, $post_id);
+		if (!vz_empty($v)) return $v;
 	}
-	if ($v === null || $v === '' || $v === false || $v === []) {
-		return $d[$name] ?? null;
+	if ($uz) {
+		$du = vz_defaults_uz();
+		if (isset($du[$name])) return $du[$name];
 	}
-	return $v;
+	return vz_defaults()[$name] ?? null;
 }
 
-/** Значение глобальной опции (страница «Настройки сайта») или дефолт. */
+/** Поле главной страницы. */
+function vz_f($name) {
+	$id = (int) get_option('page_on_front') ?: get_queried_object_id();
+	return vz_get($name, $id ?: false);
+}
+
+/** Глобальная опция («Настройки сайта»). */
 function vz_o($name) {
-	$d = vz_defaults();
-	$v = function_exists('get_field') ? get_field($name, 'option') : null;
-	if ($v === null || $v === '' || $v === false || $v === []) {
-		return $d[$name] ?? null;
+	return vz_get($name, 'option');
+}
+
+/** Ячейка строки повторителя с учётом языка. */
+function vz_row($row, $key) {
+	if (vz_is_uz() && !empty($row[$key . '_uz'])) return $row[$key . '_uz'];
+	return $row[$key] ?? '';
+}
+
+/** Добавляет к текстовым ACF-полям пару «(UZ)». */
+function vz_with_uz(array $fields) {
+	$skip = ['phone', 'tg_chat_ids', 'head_code', 'body_code', 'hero_btn_url', 'btn_url', 'header_cta_url', 'dev_url', 'map_url', 'email', 'form_recipient', 'tg_token', 'uz_title', 'uz_content', 'uz_excerpt', 'name_uz', 'title_uz'];
+	$out = [];
+	foreach ($fields as $f) {
+		if (!empty($f['sub_fields'])) $f['sub_fields'] = vz_with_uz($f['sub_fields']);
+		$out[] = $f;
+		if (in_array($f['type'], ['text', 'textarea', 'wysiwyg'], true) && !in_array($f['name'], $skip, true)) {
+			$u = $f;
+			$u['key'] .= '_uz'; $u['name'] .= '_uz'; $u['label'] .= ' (UZ)'; $u['required'] = 0;
+			unset($u['default_value'], $u['instructions']);
+			$out[] = $u;
+		}
 	}
-	return $v;
+	return $out;
 }
 
 /** Включена ли секция (ACF-переключатель, по умолчанию включена). */

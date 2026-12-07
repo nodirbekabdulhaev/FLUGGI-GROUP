@@ -5,19 +5,19 @@ while (have_posts()) : the_post();
 	$id = get_the_ID();
 	$gal = function_exists('get_field') ? get_field('p_gallery', $id) : [];
 	if (empty($gal) && has_post_thumbnail()) $gal = [get_post_thumbnail_id()];
-	$f = function ($k) use ($id) { return function_exists('get_field') ? get_field($k, $id) : ''; };
+	$f = function ($k) use ($id) { return vz_fl($k, $id); };
 	$facts = array_filter([
-		'Цена' => $f('p_price'), 'Минимальный заказ' => $f('p_min'), 'Возраст' => $f('p_age'),
-		'Состав' => $f('p_fabric'), 'Размеры' => $f('p_sizes'),
+		vz_t('Цена') => $f('p_price'), vz_t('Минимальный заказ') => $f('p_min'), vz_t('Возраст') => $f('p_age'),
+		vz_t('Состав') => $f('p_fabric'), vz_t('Размеры') => $f('p_sizes'),
 	]);
 	foreach ((array) $f('p_specs') as $sp) {
-		if (!empty($sp['name'])) $facts[$sp['name']] = $sp['value'] ?? '';
+		if (!empty($sp['name'])) $facts[vz_row($sp, 'name')] = vz_row($sp, 'value');
 	}
 	$btn = $f('p_btn') ?: vz_f('product_btn');
 ?>
 <article class="section page product-page">
 	<div class="container">
-		<p class="crumbs"><a href="<?php echo esc_url(home_url('/')); ?>">Главная</a> / <a href="<?php echo esc_url(get_post_type_archive_link('product')); ?>"><?php echo esc_html(vz_f('catalog_title')); ?></a></p>
+		<p class="crumbs"><a href="<?php echo esc_url(home_url('/')); ?>"><?php echo esc_html(vz_t('Главная')); ?></a> / <a href="<?php echo esc_url(get_post_type_archive_link('product')); ?>"><?php echo esc_html(vz_f('catalog_title')); ?></a></p>
 		<div class="pp">
 			<div class="pp__gallery">
 				<?php if ($gal) : ?>
@@ -34,7 +34,7 @@ while (have_posts()) : the_post();
 			<div class="pp__info">
 				<h1><?php the_title(); ?></h1>
 				<?php if ($cats = get_the_terms($id, 'product_cat')) : if (!is_wp_error($cats)) : ?>
-					<p class="post__cat"><?php echo esc_html($cats[0]->name); ?></p>
+					<p class="post__cat"><?php echo esc_html(vz_term_name($cats[0])); ?></p>
 				<?php endif; endif; ?>
 				<?php if ($facts) : ?>
 					<dl class="facts">

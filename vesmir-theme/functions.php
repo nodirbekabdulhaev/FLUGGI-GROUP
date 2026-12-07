@@ -4,11 +4,14 @@ defined('ABSPATH') || exit;
 define('VZ_VERSION', '1.0.0');
 
 require_once __DIR__ . '/inc/defaults.php';
+require_once __DIR__ . '/inc/defaults-uz.php';
+require_once __DIR__ . '/inc/i18n.php';
 require_once __DIR__ . '/inc/helpers.php';
 require_once __DIR__ . '/inc/acf-fields.php';
 require_once __DIR__ . '/inc/products.php';
 require_once __DIR__ . '/inc/leads.php';
 require_once __DIR__ . '/inc/setup.php';
+require_once __DIR__ . '/inc/seo.php';
 
 add_action('after_setup_theme', function () {
 	load_theme_textdomain('vesmir', get_template_directory() . '/languages');
@@ -32,7 +35,7 @@ add_action('wp_enqueue_scripts', function () {
 		esc_attr(vz_o('color_primary')), esc_attr(vz_o('color_accent')), esc_attr(vz_o('color_dark'))
 	);
 	wp_add_inline_style('vz-main', $css);
-	wp_localize_script('vz-main', 'vzData', ['ajax' => admin_url('admin-ajax.php')]);
+	wp_localize_script('vz-main', 'vzData', ['ajax' => admin_url('admin-ajax.php'), 'lang' => vz_lang(), 'net' => vz_t('Ошибка сети. Повторите позже.')]);
 });
 
 add_action('wp_head', function () {
@@ -48,18 +51,16 @@ add_action('wp_footer', function () {
 /** Меню по умолчанию, пока в админке не собрано своё. */
 function vz_menu_fallback() {
 	$items = [
-		'#gallery'  => 'Галерея работ',
-		'#about'    => 'О нас',
-		'#segment'  => 'Для кого?',
-		'#blog'     => 'Наш блог',
+		'__products' => 'Продукция',
+		'#gallery'   => 'Галерея работ',
+		'#about'     => 'О нас',
+		'#segment'   => 'Для кого?',
+		'#blog'      => 'Наш блог',
 	];
-	if (post_type_exists('product')) {
-		$items = ['__products' => 'Продукция'] + $items;
-	}
 	echo '<ul class="nav__list">';
 	foreach ($items as $hash => $label) {
 		$url = $hash === '__products' ? get_post_type_archive_link('product') : vz_anchor($hash);
-		printf('<li><a href="%s">%s</a></li>', esc_url($url), esc_html($label));
+		printf('<li><a href="%s">%s</a></li>', esc_url($url), esc_html(vz_t($label)));
 	}
 	echo '</ul>';
 }
@@ -76,9 +77,8 @@ function vz_menu($location, $class = 'nav__list') {
 
 function vz_form_notice() {
 	if (isset($_GET['sent'])) {
-		$ok = function_exists('get_field') ? get_field('form_success', 'option') : '';
-		echo '<p class="notice notice--ok">' . esc_html($ok ?: 'Спасибо! Мы свяжемся с вами в ближайшее время.') . '</p>';
+		echo '<p class="notice notice--ok">' . esc_html(vz_o('form_success')) . '</p>';
 	} elseif (isset($_GET['err'])) {
-		echo '<p class="notice notice--err">Не удалось отправить. Проверьте поля и повторите.</p>';
+		echo '<p class="notice notice--err">' . esc_html(vz_t('Не удалось отправить. Проверьте поля и повторите.')) . '</p>';
 	}
 }

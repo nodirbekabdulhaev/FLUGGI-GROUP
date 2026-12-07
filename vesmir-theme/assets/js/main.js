@@ -71,6 +71,7 @@
 		e.preventDefault();
 		var data = new FormData(form);
 		data.set('page_url', location.href.split('#')[0]);
+		data.set('lang', vzData.lang);
 		var btn = form.querySelector('button[type=submit]');
 		var note = form.querySelector('.notice');
 		if (!note) { note = d.createElement('p'); note.className = 'notice'; form.insertBefore(note, btn); }
@@ -86,7 +87,7 @@
 					if (modal && modal.contains(form)) setTimeout(close, 2500);
 				}
 			})
-			.catch(function () { note.hidden = false; note.className = 'notice notice--err'; note.textContent = 'Ошибка сети. Повторите позже.'; })
+			.catch(function () { note.hidden = false; note.className = 'notice notice--err'; note.textContent = vzData.net; })
 			.then(function () { btn.disabled = false; });
 	});
 })();

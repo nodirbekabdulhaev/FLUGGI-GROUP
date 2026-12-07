@@ -39,3 +39,55 @@
 		targets.forEach(function (t) { t.classList.add('reveal'); io.observe(t); });
 	}
 })();
+
+// Попап заявки и отправка форм без перезагрузки
+(function () {
+	var d = document;
+	var modal = d.getElementById('lead-modal');
+
+	function open(product) {
+		if (!modal) return;
+		modal.querySelector('[name=product]').value = product || '';
+		var tag = modal.querySelector('.modal__product');
+		tag.textContent = product || '';
+		tag.hidden = !product;
+		modal.hidden = false;
+		d.body.classList.add('modal-open');
+		var first = modal.querySelector('input[name=name]');
+		first && first.focus();
+	}
+	function close() { if (modal) { modal.hidden = true; d.body.classList.remove('modal-open'); } }
+
+	d.addEventListener('click', function (e) {
+		var t = e.target.closest('[data-popup="lead"]');
+		if (t) { e.preventDefault(); open(t.getAttribute('data-product')); return; }
+		if (modal && !modal.hidden && (e.target === modal || e.target.closest('[data-close]'))) close();
+	});
+	d.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+	d.addEventListener('submit', function (e) {
+		var form = e.target;
+		if (!form.matches || !form.querySelector('input[name=action][value=vz_lead]') || !window.fetch || !window.vzData) return;
+		e.preventDefault();
+		var data = new FormData(form);
+		data.set('page_url', location.href.split('#')[0]);
+		data.set('lang', vzData.lang);
+		var btn = form.querySelector('button[type=submit]');
+		var note = form.querySelector('.notice');
+		if (!note) { note = d.createElement('p'); note.className = 'notice'; form.insertBefore(note, btn); }
+		btn.disabled = true;
+		fetch(vzData.ajax, { method: 'POST', body: data, credentials: 'same-origin' })
+			.then(function (r) { return r.json(); })
+			.then(function (j) {
+				note.hidden = false;
+				note.className = 'notice ' + (j.success ? 'notice--ok' : 'notice--err');
+				note.textContent = (j.data && j.data.message) || '';
+				if (j.success) {
+					form.reset();
+					if (modal && modal.contains(form)) setTimeout(close, 2500);
+				}
+			})
+			.catch(function () { note.hidden = false; note.className = 'notice notice--err'; note.textContent = vzData.net; })
+			.then(function () { btn.disabled = false; });
+	});
+})();

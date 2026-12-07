@@ -14,8 +14,8 @@
 						<?php else : echo esc_html($it['icon'] ?? ''); endif; ?>
 					</div>
 					<div>
-						<h3><?php echo esc_html($it['title'] ?? ''); ?></h3>
-						<p><?php echo esc_html($it['text'] ?? ''); ?></p>
+						<h3><?php echo esc_html(vz_row($it, 'title')); ?></h3>
+						<p><?php echo esc_html(vz_row($it, 'text')); ?></p>
 					</div>
 				</article>
 			<?php endforeach; ?>
