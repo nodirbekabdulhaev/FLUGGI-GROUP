@@ -172,7 +172,7 @@ final class TaxPayrollService
     }
 
     /**
-     * «Рассчитать месяц»: черновики для каждого активного человека, оформленного в этом месяце
+     * «Рассчитать месяц»: черновики для каждого человека (активного или уволенного), работавшего в этом месяце
      * (оклад пропорционально календарным дням при приёме/увольнении в месяце). Утверждённые не меняются;
      * черновики тех, кто в месяце не работал, удаляются.
      *
@@ -187,7 +187,8 @@ final class TaxPayrollService
             $res = ['created' => 0, 'updated' => 0, 'removed' => 0, 'approved' => 0];
             $existing = AccPayroll::where('period', $period)->lockForUpdate()->get()->keyBy('person_id');
             $eligible = [];
-            $people = AccPerson::with('salaries')->where('is_active', true)
+            // Активные и уволенные (дата увольнения ограничивает месяцы, как в отчёте в налоговую); неактивные без даты увольнения — нет
+            $people = AccPerson::with('salaries')->where(fn ($q) => $q->where('is_active', true)->orWhereNotNull('fired_at'))
                 ->where(fn ($q) => $q->whereNull('hired_at')->orWhere('hired_at', '<', $b))
                 ->where(fn ($q) => $q->whereNull('fired_at')->orWhere('fired_at', '>=', $a))->get();
             foreach ($people as $p) {
