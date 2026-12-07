@@ -277,3 +277,4 @@ body.modal-open{overflow:hidden}
 	.burger[aria-expanded=true] span:nth-child(2){opacity:0}
 	.burger[aria-expanded=true] span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
 }
+.hero__in:not(:has(.hero__media)){grid-template-columns:1fr}

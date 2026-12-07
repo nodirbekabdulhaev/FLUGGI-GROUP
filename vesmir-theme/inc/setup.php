@@ -66,8 +66,8 @@ function vz_make_menu($name, $items) {
 
 function vz_import_list() {
 	$d = vz_defaults();
-	$list = [['hero_image', $d['hero_image']], ['about_image', $d['about_image']], ['hero_file', $d['hero_file']]];
-	return $list;
+	// Адрес картинки первого экрана приблизительный: импортёр сначала ищет файл photo_5… в медиабиблиотеке.
+	return [['hero_image', home_url('/wp-content/uploads/2025/05/photo_5_2025-05-28_18-04-30-819x1024.jpg')], ['about_image', $d['about_image']], ['hero_file', $d['hero_file']], ['partners', '']];
 }
 
 add_action('admin_menu', function () {
@@ -110,6 +110,20 @@ add_action('wp_ajax_vz_import_step', function () {
 	$i = (int) ($_POST['i'] ?? 0);
 	if (!isset($list[$i])) wp_send_json_success(['msg' => 'Конец списка', 'n' => 1]);
 	[$field, $url] = $list[$i];
+
+	if ($field === 'partners') { // логотипы партнёров: ищем в медиабиблиотеке по названию
+		global $wpdb;
+		$front = vz_front_id();
+		$rows = []; $log = [];
+		foreach (['Mittivoy' => 'mittivoy', 'Leylek Kids' => 'leylek', 'Koz Times In' => 'koz', 'Arzon Trikotaj' => 'arzon'] as $name => $needle) {
+			$like = '%' . $wpdb->esc_like($needle) . '%';
+			$aid = (int) $wpdb->get_var($wpdb->prepare("SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id=p.ID AND m.meta_key='_wp_attached_file' WHERE p.post_type='attachment' AND p.post_mime_type LIKE 'image/%%' AND (m.meta_value LIKE %s OR p.post_title LIKE %s) ORDER BY p.ID DESC LIMIT 1", $like, $like));
+			$rows[] = ['logo' => $aid ?: '', 'name' => $name, 'url' => ''];
+			$log[] = $aid ? "✓ $name → #$aid" : "✗ $name: логотип не найден";
+		}
+		if ($front && function_exists('update_field')) update_field('f_partners', $rows, $front);
+		wp_send_json_success(['msg' => "Партнёры:\n  " . implode("\n  ", $log) . "\n  Где логотипа нет — загрузите его вручную: Страницы → Главная → «Нам доверяют».", 'n' => 1]);
+	}
 
 	// уже загружали этот URL?
 	$found = get_posts(['post_type' => 'attachment', 'post_status' => 'inherit', 'posts_per_page' => 1, 'fields' => 'ids', 'meta_key' => '_vz_src', 'meta_value' => $url]);

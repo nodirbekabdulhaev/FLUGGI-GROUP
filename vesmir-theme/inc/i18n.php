@@ -104,7 +104,10 @@ add_filter('nav_menu_item_title', function ($title, $item) {
 }, 10, 2);
 // Пункты, ведущие на удалённую галерею, не показываем
 add_filter('wp_nav_menu_objects', function ($items) {
-	return array_filter($items, function ($i) { return !preg_match('~#(gallery|blog)$~', (string) $i->url); });
+	return array_filter($items, function ($i) {
+		$t = mb_strtolower(trim(wp_strip_all_tags((string) $i->title)));
+		return !preg_match('~(#(gallery|blog)$|/(blog|gallery)/?$)~', (string) $i->url) && !in_array($t, ['наш блог', 'блог', 'галерея', 'галерея работ', 'blog', 'gallery'], true);
+	});
 });
 
 /** Значение поля с учётом языка (без значений по умолчанию). */
