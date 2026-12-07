@@ -39,17 +39,30 @@ function vz_row($row, $key) {
 }
 
 /** Добавляет к текстовым ACF-полям пары «(UZ)» и «(EN)». */
-function vz_with_uz(array $fields) {
+function vz_with_uz(array $fields, $top = true) {
 	$skip = ['phone', 'tg_chat_ids', 'head_code', 'body_code', 'hero_btn_url', 'btn_url', 'header_cta_url', 'dev_url', 'map_url', 'email', 'form_recipient', 'tg_token', 'brand_name', 'url', 'ga_id', 'gtm_id', 'ym_id', 'fb_pixel', 'verify_google', 'verify_yandex', 'verify_bing', 'org_founded', 'org_price_range', 'robots_extra', 'seo_t_dummy'];
+	$generic = ['Заголовок', 'Текст', 'Описание', 'Подзаголовок'];
+	$dd = ['ru' => vz_defaults(), 'uz' => vz_defaults_uz(), 'en' => vz_defaults_en()];
+	$tab = '';
 	$out = [];
 	foreach ($fields as $f) {
-		if (!empty($f['sub_fields'])) $f['sub_fields'] = vz_with_uz($f['sub_fields']);
+		if (!empty($f['sub_fields'])) $f['sub_fields'] = vz_with_uz($f['sub_fields'], false);
+		if ($top && $f['type'] === 'tab') $tab = $f['label'];
+		// Одинаковые подписи «Заголовок» в разных вкладках путают: добавляем название раздела.
+		if ($top && $tab !== '' && in_array($f['label'], $generic, true)) $f['label'] = $tab . ': ' . $f['label'];
+		// Текст по умолчанию показываем серой подсказкой, чтобы было видно, что сейчас на сайте.
+		if ($top && in_array($f['type'], ['text', 'textarea'], true) && !isset($f['placeholder']) && isset($dd['ru'][$f['name']]) && is_string($dd['ru'][$f['name']]) && !in_array($f['name'], $skip, true)) {
+			$f['placeholder'] = wp_strip_all_tags($dd['ru'][$f['name']]);
+		}
 		$out[] = $f;
 		if (in_array($f['type'], ['text', 'textarea', 'wysiwyg'], true) && !in_array($f['name'], $skip, true)) {
 			foreach (['uz', 'en'] as $l) {
 				$u = $f;
 				$u['key'] .= '_' . $l; $u['name'] .= '_' . $l; $u['label'] .= ' (' . strtoupper($l) . ')'; $u['required'] = 0;
-				unset($u['default_value'], $u['instructions']);
+				unset($u['default_value'], $u['instructions'], $u['placeholder']);
+				if ($top && in_array($f['type'], ['text', 'textarea'], true) && isset($dd[$l][$f['name']]) && is_string($dd[$l][$f['name']])) {
+					$u['placeholder'] = wp_strip_all_tags($dd[$l][$f['name']]);
+				}
 				$out[] = $u;
 			}
 		}
