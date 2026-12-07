@@ -71,26 +71,25 @@ class TaxReportTest extends TestCase
 
         $r = TaxReport::build('2026-09');
         $this->assertSame(['40500000.00', '4500000.00', '3037500.00', '337500.00', '103848', '15187500.00', '1687500.00'], $this->cols($this->row($r, $a->id)));
+        $this->assertSame(['1300000.00', '0.00', '97500.00', '0.00', '103848', '487500.00', '0.00'], $this->cols($this->row($r, $b->id)));
         $this->assertSame(['5600000.00', '1400000.00', '420000.00', '105000.00', '103848', '2100000.00', '525000.00'], $this->cols($this->row($r, $c->id)));
         $this->assertSame(['3000000.00', '3000000.00', '225000.00', '225000.00', '103848', '1125000.00', '1125000.00'], $this->cols($this->row($r, $d->id)));
-        // Уволенный 31.03 виден в отчётах до марта включительно (статус «уволен»), с апреля в отчёт не попадает
-        $this->assertSame(['1300000.00', '1300000.00', '97500.00', '97500.00', '103848', '487500.00', '487500.00'], $this->cols($this->row(TaxReport::build('2026-03'), $b->id)));
-        $this->assertSame(2, $this->row(TaxReport::build('2026-03'), $b->id)['status']);
-        $this->assertNull($this->row(TaxReport::build('2026-04'), $b->id));
-        foreach ([$b, $old, $off, $future] as $p) {
+        foreach ([$old, $off, $future] as $p) {
             $this->assertNull($this->row($r, $p->id), $p->full_name);
         }
-        $this->assertCount(3, $r['rows']);
+        $this->assertCount(4, $r['rows']);
         // Кто не попал и почему (уволенный до начала года не показывается)
         $this->assertSame([[$future->id, 'hiredLater'], [$off->id, 'inactive']], collect($r['skipped'])->sortBy('reason')->map(fn ($x) => [$x['personId'], $x['reason']])->values()->all());
 
         // Остальные столбцы: имя как в паспорте, дата рабочего места, коды
         $ra = $this->row($r, $a->id);
         $this->assertSame(['TESTOV ALI VALIYEVICH', 'Директор', '10000000000001', '01.01.2026', 1, 1, 1, '1', 1], [$ra['name'], $ra['position'], $ra['pinfl'], $ra['workplaceDate'], $ra['resident'], $ra['status'], $ra['contract'], $ra['rate'], $ra['workplaceType']]);
+        $rb = $this->row($r, $b->id);
+        $this->assertSame(['01.03.2026', 2], [$rb['workplaceDate'], $rb['status']]);
         $this->assertSame(['01.06.2026', 3], [$this->row($r, $c->id)['workplaceDate'], $this->row($r, $c->id)['workplaceType']]);
         // Итоги
-        $this->assertSame(['49100000.00', '8900000.00', '3682500.00', '667500.00'], [$r['totals']['ytdIncome'], $r['totals']['monthIncome'], $r['totals']['ytdNdfl'], $r['totals']['monthNdfl']]);
-        $this->assertSame(['18412500.00', '3337500.00'], [$r['totals']['benefits'][0]['ytd'], $r['totals']['benefits'][0]['month']]);
+        $this->assertSame(['50400000.00', '8900000.00', '3780000.00', '667500.00'], [$r['totals']['ytdIncome'], $r['totals']['monthIncome'], $r['totals']['ytdNdfl'], $r['totals']['monthNdfl']]);
+        $this->assertSame(['18900000.00', '3337500.00'], [$r['totals']['benefits'][0]['ytd'], $r['totals']['benefits'][0]['month']]);
 
         // Зарплата и налоги считают так же: 12 % × (начислено − 37,5 %) = 7,5 %
         TaxPayrollService::calculate('2026-09');

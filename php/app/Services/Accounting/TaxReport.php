@@ -171,10 +171,6 @@ final class TaxReport
                     }
                 }
             }
-            // Уволенный в прошлых месяцах в отчёт не попадает: он виден по месяц увольнения включительно (если в этом месяце дохода нет)
-            if ($p->fired_at && $p->fired_at->toDateString() < $start->toDateString() && ! $sum['monthIncome']->isPositive()) {
-                continue;
-            }
             $employedNow = $bySalary && TaxPayrollService::employedDays($p->hired_at?->toDateString(), $p->fired_at?->toDateString(), $period) !== null;
             if (! $sum['ytdIncome']->isPositive() && ! $employedNow) {
                 // Подсказка, почему человека нет в отчёте: неактивен без даты увольнения или принят позже месяца
