@@ -8,6 +8,7 @@ require_once __DIR__ . '/inc/helpers.php';
 require_once __DIR__ . '/inc/acf-fields.php';
 require_once __DIR__ . '/inc/products.php';
 require_once __DIR__ . '/inc/leads.php';
+require_once __DIR__ . '/inc/setup.php';
 
 add_action('after_setup_theme', function () {
 	load_theme_textdomain('vesmir', get_template_directory() . '/languages');
