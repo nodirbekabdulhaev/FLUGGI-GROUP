@@ -245,3 +245,11 @@ add_action('acf/init', function () {
 		'location' => [[['param' => 'nav_menu_item', 'operator' => '==', 'value' => 'all']]],
 	]);
 });
+
+/** Подсказка, если стоит бесплатный ACF без повторителей/галереи/страницы настроек. */
+add_action('admin_notices', function () {
+	if (!current_user_can('manage_options')) return;
+	$missing = !function_exists('acf_add_local_field_group') ? 'не установлен ACF' : (!function_exists('acf_add_options_page') ? 'в установленной версии ACF нет страницы «Настройки сайта», повторителей и галереи (они есть только в ACF PRO)' : '');
+	if (!$missing) return;
+	echo '<div class="notice notice-error"><p><strong>Тема Vesmir:</strong> ' . esc_html($missing) . '. Установите <b>ACF PRO</b> или бесплатный <b>Secure Custom Fields</b> (там эти функции включены), а обычный ACF отключите.</p></div>';
+});
