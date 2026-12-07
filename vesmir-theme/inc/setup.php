@@ -113,11 +113,21 @@ add_action('wp_ajax_vz_import_step', function () {
 
 	// уже загружали этот URL?
 	$found = get_posts(['post_type' => 'attachment', 'post_status' => 'inherit', 'posts_per_page' => 1, 'fields' => 'ids', 'meta_key' => '_vz_src', 'meta_value' => $url]);
+	// уже есть в медиабиблиотеке под тем же именем файла (старый сайт — тот же WordPress)?
+	if (!$found) {
+		global $wpdb;
+		$base = preg_replace('/-\d+x\d+(?=\.\w+$)/', '', basename(parse_url($url, PHP_URL_PATH)));
+		$stem = pathinfo($base, PATHINFO_FILENAME);
+		$stem = preg_replace('/_\d{4}-\d{2}-\d{2}.*$/', '', $stem); // photo_5_2025-05-28_18-04-30 -> photo_5
+		$like = '%' . $wpdb->esc_like($stem) . '%';
+		$row = $wpdb->get_var($wpdb->prepare("SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id=p.ID AND m.meta_key='_wp_attached_file' WHERE p.post_type='attachment' AND m.meta_value LIKE %s ORDER BY p.ID DESC LIMIT 1", $like));
+		if ($row) $found = [(int) $row];
+	}
 	if ($found) {
-		$aid = (int) $found[0]; $msg = "= уже есть: $url";
+		$aid = (int) $found[0]; $msg = "= найдено в медиафайлах (#$aid): " . basename($url);
 	} else {
 		$tmp = download_url($url, 60);
-		if (is_wp_error($tmp)) wp_send_json_success(['msg' => "✗ не скачалось ($url): " . $tmp->get_error_message(), 'n' => 1]);
+		if (is_wp_error($tmp)) wp_send_json_success(['msg' => "✗ не нашлось ни в медиафайлах, ни по адресу ($url): " . $tmp->get_error_message() . ". Выберите картинку вручную: Страницы → Главная → вкладка «Первый экран» / «О компании».", 'n' => 1]);
 		$aid = media_handle_sideload(['name' => basename(parse_url($url, PHP_URL_PATH)), 'tmp_name' => $tmp], 0);
 		if (is_wp_error($aid)) { @unlink($tmp); wp_send_json_success(['msg' => "✗ ошибка ($url): " . $aid->get_error_message(), 'n' => 1]); }
 		update_post_meta($aid, '_vz_src', $url);
