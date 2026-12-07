@@ -14,6 +14,8 @@ function vz_is_uz() { return $GLOBALS['vz_lang'] === 'uz'; }
 /** Разбор адреса: /uz/... включает узбекский и «прячет» префикс от WordPress. */
 function vz_boot_lang() {
 	if (is_admin() || (defined('WP_CLI') && WP_CLI)) return;
+	// Пока активен TranslatePress / Polylang / WPML, языком управляют они (иначе будет петля редиректов).
+	if (defined('TRP_PLUGIN_VERSION') || class_exists('TRP_Translate_Press') || defined('POLYLANG_VERSION') || defined('ICL_SITEPRESS_VERSION')) return;
 	$uri = $_SERVER['REQUEST_URI'] ?? '/';
 	$path = (string) parse_url($uri, PHP_URL_PATH);
 	$qs = (string) parse_url($uri, PHP_URL_QUERY);
