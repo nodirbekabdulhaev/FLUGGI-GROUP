@@ -1,5 +1,6 @@
 <?php defined('ABSPATH') || exit;
 $file = vz_file(vz_f('hero_file'));
+$btn = vz_f('hero_btn_text');
 ?>
 <section class="hero">
 	<div class="container hero__in">
@@ -10,7 +11,9 @@ $file = vz_file(vz_f('hero_file'));
 				<?php if ($file) : ?>
 					<a class="btn" href="<?php echo esc_url($file); ?>" target="_blank" rel="noopener"><?php echo esc_html(vz_f('hero_file_text')); ?></a>
 				<?php endif; ?>
-				<a class="btn btn--ghost" href="<?php echo esc_url(vz_f('hero_btn_url')); ?>"><?php echo esc_html(vz_f('hero_btn_text')); ?></a>
+				<?php if ($btn) : ?>
+					<a class="btn btn--ghost" href="<?php echo esc_url(vz_f('hero_btn_url')); ?>"><?php echo esc_html($btn); ?></a>
+				<?php endif; ?>
 			</div>
 			<?php if ($stats = vz_f('hero_stats')) : ?>
 				<dl class="stats">

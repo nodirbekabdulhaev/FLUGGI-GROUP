@@ -5,19 +5,24 @@ defined('ABSPATH') || exit;
 function vz_defaults_uz() {
 	return [
 		'hero_title' => 'Bolalar trikotaj kiyimlarini ishlab chiqarish',
-		'hero_text' => '<p>Bizning kompaniya yangi tug‘ilgan chaqaloqlardan o‘smirlargacha bo‘lgan bolalar uchun yuqori sifatli trikotaj kiyimlar ishlab chiqarishga ixtisoslashgan.</p><p>Biz tabiiy matolardan tayyorlangan, sifat va qulaylikning barcha standartlariga javob beradigan qulay, xavfsiz va zamonaviy kiyimlarni taklif qilamiz. Ishlab chiqarish har bir bosqichda nazorat qilinadigan zamonaviy uskunalarda amalga oshiriladi.</p><p>Biz O‘zbekiston va MDH bo‘ylab brendlar, distribyutorlar va ulgurji xaridorlar bilan ishlaymiz.</p>',
+		'hero_text' => '<p>Bizning kompaniya 1 yoshdan 14 yoshgacha bo‘lgan bolalar uchun yuqori sifatli trikotaj kiyimlar ishlab chiqarishga ixtisoslashgan.</p><p>Biz tabiiy matolardan tayyorlangan, sifat va qulaylikning barcha standartlariga javob beradigan qulay, xavfsiz va zamonaviy kiyimlarni taklif qilamiz. Ishlab chiqarish har bir bosqichda nazorat qilinadigan zamonaviy uskunalarda amalga oshiriladi.</p><p>Biz O‘zbekiston va MDH bo‘ylab brendlar, distribyutorlar va ulgurji xaridorlar bilan ishlaymiz.</p>',
 		'hero_file_text' => 'Tijoriy taklifni yuklab olish',
-		'hero_btn_text' => 'Bog‘lanish',
-		'hero_stats' => [
-			['value' => '0–12', 'label' => 'yosh — xaridorlarimiz yoshi'],
-			['value' => '80–95%', 'label' => 'matodagi paxta ulushi'],
-			['value' => '100%', 'label' => 'to‘liq ishlab chiqarish sikli'],
-		],
 		'partners_title' => 'Bizga ishonishadi',
 		'mission_title' => 'Missiya, maqsadlar va qadriyatlar',
+		'mission_items' => [
+			['icon' => 'flag', 'label' => 'Missiya', 'text' => 'Ota-onalarga bolalar g‘amxo‘rligida xizmat qilamiz: sifatli tabiiy matolardan, chiroyli dizayn va sifat hamda narxning muvaffaqiyatli uyg‘unligi bilan bolalar kiyimlari kolleksiyalarini ishlab chiqaramiz va sotamiz.'],
+			['icon' => 'target', 'label' => 'Maqsad', 'text' => 'Butun dunyo aholisini bolalar kiyimi bilan ta’minlaydigan yetakchi kompaniyaga aylanish.'],
+		],
+		'values_label' => 'Qadriyatlar',
+		'values' => [
+			['icon' => 'shield', 'title' => 'Halollik', 'text' => 'Ochiq va to‘g‘ri bo‘lish.'],
+			['icon' => 'heart', 'title' => 'Samimiylik', 'text' => 'Har bir insonni ajratmasdan — uning insonligi va mehnati uchun qabul qilish.'],
+			['icon' => 'bulb', 'title' => 'Yangilikka ochiqlik', 'text' => 'O‘z ustida doimiy ishlash, bilimga chanqoq bo‘lish, qat’iyatli bo‘lish.'],
+		],
+		'form_ph_name' => 'Ismingiz', 'form_ph_phone' => 'Telefon raqamingiz', 'form_ph_email' => 'Email manzilingiz', 'form_ph_msg' => 'Xabaringiz',
 		'about_title' => 'Kompaniya haqida:',
 		'about_items' => [
-			['icon' => '👶', 'title' => 'Bolalar trikotaj kiyimlarini ulgurji ishlab chiqarish', 'text' => 'Bizning kompaniya — O‘zbekiston va MDH mamlakatlari bozorida faoliyat yuritayotgan bolalar trikotaj kiyimlarining ishonchli ishlab chiqaruvchisi. Biz 0 yoshdan 12 yoshgacha bo‘lgan bolalar uchun qulay, amaliy va sifatli kiyimlar yaratishga ixtisoslashganmiz. Asosiy ustuvorlik — bolaning xavfsizligi va qulayligi, shuning uchun faqat sinovdan o‘tgan, asosan paxta ulushi yuqori (80–95%) matolardan hamda gipoallergen furnituradan foydalanamiz.'],
+			['icon' => '👶', 'title' => 'Bolalar trikotaj kiyimlarini ulgurji ishlab chiqarish', 'text' => 'Bizning kompaniya — O‘zbekiston va MDH mamlakatlari bozorida faoliyat yuritayotgan bolalar trikotaj kiyimlarining ishonchli ishlab chiqaruvchisi. Biz 1 yoshdan 14 yoshgacha bo‘lgan bolalar uchun qulay, amaliy va sifatli kiyimlar yaratishga ixtisoslashganmiz. Asosiy ustuvorlik — bolaning xavfsizligi va qulayligi, shuning uchun faqat sinovdan o‘tgan, asosan paxta ulushi yuqori (80–95%) matolardan hamda gipoallergen furnituradan foydalanamiz.'],
 			['icon' => '🧵', 'title' => 'To‘liq ishlab chiqarish sikli', 'text' => 'Biz butun jarayonni nazorat qilamiz — dizayn ishlab chiqish va xomashyo xarididan tortib tikish va tayyor mahsulotni qadoqlashgacha. Ishlab chiqarish sexlari sifatni yo‘qotmasdan katta hajmlarda mahsulot chiqarish imkonini beradigan zamonaviy uskunalar bilan jihozlangan. O‘z fabrikalarimiz va tajribali mutaxassislar jamoasi tufayli barqaror muddatlar, moslashuvchan shartlar va raqobatbardosh narxlarni taklif qilamiz.'],
 		],
 		'segments_title' => 'Ishlab chiqarishimiz kimlarga mos:',
@@ -35,7 +40,6 @@ function vz_defaults_uz() {
 		'products_title' => 'Mahsulotlarimiz:', 'products_all' => 'Ko‘proq ko‘rish', 'products_empty' => 'Mahsulotlar tez orada paydo bo‘ladi.',
 		'popup_title' => 'Ariza qoldirish', 'popup_text' => 'Aloqa ma’lumotlaringizni qoldiring — biz siz bilan bog‘lanib, shartlarni muhokama qilamiz.',
 		'product_btn' => 'Ariza to‘ldirish', 'catalog_title' => 'Mahsulotlar', 'catalog_all' => 'Barchasi',
-		'blog_title' => 'Blogimiz:', 'blog_more' => 'Batafsil',
 		'contact_title' => 'Biz bilan bog‘laning:', 'contact_address_label' => 'Manzilimiz:', 'contact_phone_label' => 'Aloqa:',
 		'form_title' => 'Eng yaxshi taklifni olish uchun bugun bog‘laning!', 'form_btn' => 'Yuborish',
 		'form_success' => 'Rahmat! Tez orada siz bilan bog‘lanamiz.',

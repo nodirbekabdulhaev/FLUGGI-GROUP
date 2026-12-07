@@ -98,3 +98,17 @@ function vz_tel($phone) {
 function vz_anchor($hash) {
 	return (is_front_page() ? '' : home_url('/')) . $hash;
 }
+
+/** Линейные иконки (inline SVG). */
+function vz_icon($name) {
+	$p = [
+		'flag' => '<path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/>',
+		'target' => '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+		'shield' => '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+		'heart' => '<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/>',
+		'bulb' => '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 00-4-10z"/>',
+		'star' => '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+		'check' => '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+	];
+	return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($p[$name] ?? $p['star']) . '</svg>';
+}

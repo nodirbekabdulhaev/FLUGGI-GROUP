@@ -8,6 +8,6 @@
 		<h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
 		<time datetime="<?php echo esc_attr(get_the_date('c')); ?>"><?php echo esc_html(get_the_date('d.m.Y')); ?></time>
 		<p><?php echo esc_html(wp_trim_words(get_the_excerpt(), 24)); ?></p>
-		<a class="card__link" href="<?php the_permalink(); ?>"><?php echo esc_html(vz_f('blog_more') ?: 'Далее'); ?> →</a>
+		<a class="card__link" href="<?php the_permalink(); ?>"><?php echo esc_html(vz_t('Подробнее')); ?> →</a>
 	</div>
 </article>

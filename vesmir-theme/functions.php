@@ -27,14 +27,16 @@ add_action('after_setup_theme', function () {
 });
 
 add_action('wp_enqueue_scripts', function () {
-	wp_enqueue_style('vz-fonts', 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap', [], null);
+	wp_enqueue_style('vz-fonts', 'https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap', [], null);
 	wp_enqueue_style('vz-main', get_template_directory_uri() . '/assets/css/main.css', ['vz-fonts'], VZ_VERSION);
 	wp_enqueue_script('vz-main', get_template_directory_uri() . '/assets/js/main.js', [], VZ_VERSION, ['in_footer' => true, 'strategy' => 'defer']);
 
-	$css = sprintf(
-		':root{--primary:%s;--accent:%s;--dark:%s}',
-		esc_attr(vz_o('color_primary')), esc_attr(vz_o('color_accent')), esc_attr(vz_o('color_dark'))
-	);
+	$old = ['#1f4fd8', '#ff8a4c', '#0f1b3d']; // прежняя палитра темы — подменяем новой
+	$col = function ($k) use ($old) {
+		$v = strtolower((string) vz_o($k));
+		return in_array($v, $old, true) ? vz_defaults()[$k] : $v;
+	};
+	$css = sprintf(':root{--primary:%s;--accent:%s;--dark:%s}', esc_attr($col('color_primary')), esc_attr($col('color_accent')), esc_attr($col('color_dark')));
 	wp_add_inline_style('vz-main', $css);
 	wp_localize_script('vz-main', 'vzData', ['ajax' => admin_url('admin-ajax.php'), 'lang' => vz_lang(), 'net' => vz_t('Ошибка сети. Повторите позже.')]);
 });
@@ -79,10 +81,8 @@ add_action('wp_footer', function () {
 function vz_menu_fallback() {
 	$items = [
 		'__products' => 'Продукция',
-		'#gallery'   => 'Галерея работ',
 		'#about'     => 'О нас',
 		'#segment'   => 'Для кого?',
-		'#blog'      => 'Наш блог',
 	];
 	echo '<ul class="nav__list">';
 	foreach ($items as $hash => $label) {

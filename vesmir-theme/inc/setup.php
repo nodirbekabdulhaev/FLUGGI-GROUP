@@ -23,10 +23,6 @@ function vz_setup_site() {
 			update_option('page_on_front', $id);
 		}
 	}
-	if (!get_option('page_for_posts')) {
-		$id = wp_insert_post(['post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Блог', 'post_name' => 'blog']);
-		if ($id && !is_wp_error($id)) update_option('page_for_posts', $id);
-	}
 
 	// Меню
 	$loc = get_theme_mod('nav_menu_locations', []);
@@ -35,7 +31,6 @@ function vz_setup_site() {
 			['Продукция', get_post_type_archive_link('product') ?: home_url('/products/')],
 			['О нас', home_url('/#about')],
 			['Для кого?', home_url('/#segment')],
-			['Наш блог', get_permalink(get_option('page_for_posts')) ?: home_url('/#blog')],
 		];
 		$loc['primary'] = vz_make_menu('Главное меню', $items);
 	}

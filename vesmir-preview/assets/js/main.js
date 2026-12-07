@@ -31,7 +31,7 @@
 	}
 
 	// Плавное появление блоков
-	var targets = d.querySelectorAll('.section__title, .card, .feature, .post, .form, .hero__text, .hero__media');
+	var targets = d.querySelectorAll('.section__title, .seg, .feature, .product, .partner, .mission__card, .value, .form, .hero__text, .hero__media');
 	if ('IntersectionObserver' in window) {
 		var io = new IntersectionObserver(function (es) {
 			es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
@@ -95,6 +95,7 @@
 
 // Слайдер продукции
 (function () {
+	var d = document;
 	document.querySelectorAll('[data-slider]').forEach(function (box) {
 		var track = box.querySelector('.slider__track');
 		var prev = box.querySelector('.slider__btn--prev'), next = box.querySelector('.slider__btn--next');
@@ -108,5 +109,27 @@
 		track.addEventListener('scroll', upd, { passive: true });
 		window.addEventListener('resize', upd);
 		upd();
+
+		// Точки (для слайдера «Для кого»)
+		var dots = box.querySelector('.slider__dots');
+		if (dots && box.hasAttribute('data-dots')) {
+			var slides = Array.prototype.slice.call(track.children);
+			slides.forEach(function (sl, i) {
+				var b = d.createElement('button');
+				b.type = 'button'; b.setAttribute('aria-label', (i + 1) + '');
+				b.addEventListener('click', function () { track.scrollTo({ left: sl.offsetLeft - track.offsetLeft, behavior: 'smooth' }); });
+				dots.appendChild(b);
+			});
+			var mark = function () {
+				var cur = 0, best = 1e9;
+				slides.forEach(function (sl, i) {
+					var dist = Math.abs(sl.offsetLeft - track.offsetLeft - track.scrollLeft);
+					if (dist < best) { best = dist; cur = i; }
+				});
+				Array.prototype.forEach.call(dots.children, function (b, i) { b.classList.toggle('is-on', i === cur); });
+			};
+			track.addEventListener('scroll', mark, { passive: true });
+			mark();
+		}
 	});
 })();

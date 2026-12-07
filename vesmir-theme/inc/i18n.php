@@ -104,7 +104,7 @@ add_filter('nav_menu_item_title', function ($title, $item) {
 }, 10, 2);
 // Пункты, ведущие на удалённую галерею, не показываем
 add_filter('wp_nav_menu_objects', function ($items) {
-	return array_filter($items, function ($i) { return !preg_match('~#gallery$~', (string) $i->url); });
+	return array_filter($items, function ($i) { return !preg_match('~#(gallery|blog)$~', (string) $i->url); });
 });
 
 /** Значение поля с учётом языка (без значений по умолчанию). */

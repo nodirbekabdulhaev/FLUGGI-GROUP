@@ -25,6 +25,9 @@ add_action('acf/init', function () {
 	$tab = function ($key, $label) {
 		return ['key' => $key, 'label' => $label, 'name' => '', 'type' => 'tab', 'placement' => 'top'];
 	};
+	$icon = function ($key) {
+		return ['key' => $key, 'label' => 'Иконка', 'name' => 'icon', 'type' => 'select', 'choices' => ['flag' => 'Флаг', 'target' => 'Цель', 'shield' => 'Щит', 'heart' => 'Сердце', 'bulb' => 'Лампочка', 'star' => 'Звезда', 'check' => 'Галочка'], 'default_value' => 'star'];
+	};
 	$show = function ($key, $name) {
 		return ['key' => $key, 'label' => 'Показывать секцию', 'name' => $name, 'type' => 'true_false', 'ui' => 1, 'default_value' => 1];
 	};
@@ -71,9 +74,16 @@ add_action('acf/init', function () {
 			$tab('f_tab_mission', 'Миссия и ценности'),
 			$show('f_mission_show', 'show_mission'),
 			$t('f_mission_title', 'Заголовок', 'mission_title'),
-			['key' => 'f_mission_items', 'label' => 'Карточки (Миссия, Цель, Ценности…)', 'name' => 'mission_items', 'type' => 'repeater', 'layout' => 'block', 'button_label' => 'Добавить карточку', 'instructions' => 'Пока карточек нет, секция не показывается.', 'sub_fields' => [
+			['key' => 'f_mission_items', 'label' => 'Карточки (Миссия, Цель…)', 'name' => 'mission_items', 'type' => 'repeater', 'layout' => 'block', 'button_label' => 'Добавить карточку', 'sub_fields' => [
+				$icon('f_mi_icon'),
 				$t('f_mi_label', 'Метка (например, «Миссия»)', 'label'),
 				['key' => 'f_mi_text', 'label' => 'Текст', 'name' => 'text', 'type' => 'textarea', 'rows' => 4],
+			]],
+			$t('f_values_label', 'Подпись блока ценностей', 'values_label'),
+			['key' => 'f_values', 'label' => 'Ценности', 'name' => 'values', 'type' => 'repeater', 'layout' => 'block', 'button_label' => 'Добавить ценность', 'sub_fields' => [
+				$icon('f_va_icon'),
+				$t('f_va_title', 'Заголовок', 'title'),
+				['key' => 'f_va_text', 'label' => 'Текст', 'name' => 'text', 'type' => 'textarea', 'rows' => 3],
 			]],
 
 			$tab('f_tab_segments', 'Для кого'),
@@ -92,12 +102,6 @@ add_action('acf/init', function () {
 			['key' => 'f_products_count', 'label' => 'Сколько товаров в слайдере', 'name' => 'products_count', 'type' => 'number', 'min' => 1, 'max' => 24],
 			$t('f_products_all', 'Текст кнопки «Посмотреть больше»', 'products_all'),
 
-			$tab('f_tab_blog', 'Блог'),
-			$show('f_blog_show', 'show_blog'),
-			$t('f_blog_title', 'Заголовок', 'blog_title'),
-			['key' => 'f_blog_count', 'label' => 'Сколько записей показывать', 'name' => 'blog_count', 'type' => 'number', 'min' => 1, 'max' => 12],
-			$t('f_blog_more', 'Текст ссылки «Далее»', 'blog_more'),
-
 			$tab('f_tab_contact', 'Контакты и форма'),
 			$show('f_contact_show', 'show_contact'),
 			$t('f_contact_title', 'Заголовок', 'contact_title'),
@@ -105,6 +109,10 @@ add_action('acf/init', function () {
 			$t('f_contact_phone_label', 'Подпись «Контакты»', 'contact_phone_label'),
 			$t('f_form_title', 'Заголовок формы', 'form_title'),
 			$t('f_form_btn', 'Текст кнопки формы', 'form_btn'),
+			$t('f_ph_name', 'Подсказка: имя', 'form_ph_name'),
+			$t('f_ph_phone', 'Подсказка: телефон', 'form_ph_phone'),
+			$t('f_ph_email', 'Подсказка: e-mail', 'form_ph_email'),
+			$t('f_ph_msg', 'Подсказка: сообщение', 'form_ph_msg'),
 		]),
 		'location' => [[['param' => 'page_type', 'operator' => '==', 'value' => 'front_page']]],
 		'menu_order' => 0,
@@ -121,9 +129,9 @@ add_action('acf/init', function () {
 			$t('o_brand', 'Название бренда (если нет логотипа)', 'brand_name'),
 			['key' => 'o_logo', 'label' => 'Логотип (шапка)', 'name' => 'logo', 'type' => 'image', 'return_format' => 'array', 'preview_size' => 'medium'],
 			['key' => 'o_logo_light', 'label' => 'Логотип (футер, светлый)', 'name' => 'logo_light', 'type' => 'image', 'return_format' => 'array', 'preview_size' => 'medium'],
-			['key' => 'o_color_primary', 'label' => 'Основной цвет', 'name' => 'color_primary', 'type' => 'color_picker', 'default_value' => '#1f4fd8'],
-			['key' => 'o_color_accent', 'label' => 'Акцентный цвет', 'name' => 'color_accent', 'type' => 'color_picker', 'default_value' => '#ff8a4c'],
-			['key' => 'o_color_dark', 'label' => 'Тёмный цвет (футер, заголовки)', 'name' => 'color_dark', 'type' => 'color_picker', 'default_value' => '#0f1b3d'],
+			['key' => 'o_color_primary', 'label' => 'Основной цвет', 'name' => 'color_primary', 'type' => 'color_picker', 'default_value' => '#0b1f5c'],
+			['key' => 'o_color_accent', 'label' => 'Акцентный цвет (кнопка подписки, наведение)', 'name' => 'color_accent', 'type' => 'color_picker', 'default_value' => '#159a45'],
+			['key' => 'o_color_dark', 'label' => 'Тёмный цвет (футер, заголовки)', 'name' => 'color_dark', 'type' => 'color_picker', 'default_value' => '#0b1f5c'],
 
 			$tab('o_tab_header', 'Шапка'),
 			$t('o_header_cta_text', 'Текст кнопки', 'header_cta_text'),

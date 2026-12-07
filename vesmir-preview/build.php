@@ -13,7 +13,7 @@ function is_front_page(){return true;} function is_404(){return false;} function
 function home_url($p=''){return './';} function admin_url($p=''){return '#';} function get_post_type_archive_link(){return '#products';}
 function bloginfo($k){echo $k==='name'?'Vesmir':($k==='charset'?'UTF-8':'');}
 function language_attributes(){echo 'lang="'.(['ru'=>'ru-RU','uz'=>'uz-UZ','en'=>'en-US'][$GLOBALS['vz_lang']]).'"';} function body_class(){echo 'class="home"';}
-function wp_head(){echo '<title>Vesmir</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="'.($GLOBALS['vz_lang']==='ru'?'':'../').'assets/css/main.css">';}
+function wp_head(){echo '<title>Vesmir</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="'.($GLOBALS['vz_lang']==='ru'?'':'../').'assets/css/main.css">';}
 function wp_footer(){echo '<script>window.vzData={ajax:"#",lang:"'.$GLOBALS['vz_lang'].'",net:"x"}</script><script src="'.($GLOBALS['vz_lang']==='ru'?'':'../').'assets/js/main.js" defer></script>';} function wp_body_open(){}
 function has_custom_logo(){return false;} function wp_nonce_field(){}
 function get_template_part($s,$n=null){global $T; include "$T/$s-$n.php";}
@@ -24,7 +24,7 @@ class WP_Query{function have_posts(){return false;}}
 require "$T/inc/defaults.php"; require "$T/inc/defaults-uz.php"; require "$T/inc/defaults-en.php"; require "$T/inc/i18n.php"; require "$T/inc/helpers.php";
 function vz_form_notice(){}
 function vz_menu($l,$c='nav__list'){vz_menu_fallback();}
-function vz_menu_fallback(){echo '<ul class="nav__list">';foreach(['#about'=>'О нас','#segment'=>'Для кого?','#blog'=>'Наш блог'] as $h=>$l)echo '<li><a href="'.$h.'">'.vz_t($l).'</a></li>';echo '</ul>';}
+function vz_menu_fallback(){echo '<ul class="nav__list">';foreach(['#about'=>'О нас','#segment'=>'Для кого?'] as $h=>$l)echo '<li><a href="'.$h.'">'.vz_t($l).'</a></li>';echo '</ul>';}
 ob_start(); include "$T/front-page.php"; $html = ob_get_clean();
 $out = $lang === 'ru' ? __DIR__.'/index.html' : __DIR__."/$lang/index.html";
 @mkdir(dirname($out)); file_put_contents($out,$html); echo "$lang: ".strlen($html)." bytes\n";
