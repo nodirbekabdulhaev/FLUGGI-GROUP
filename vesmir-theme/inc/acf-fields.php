@@ -74,6 +74,12 @@ add_action('acf/init', function () {
 				$t('f_sg_url', 'Ссылка кнопки', 'btn_url', ['default_value' => '#sorov']),
 			]],
 
+			$tab('f_tab_products', 'Продукция'),
+			$show('f_products_show', 'show_products'),
+			$t('f_products_title', 'Заголовок', 'products_title'),
+			['key' => 'f_products_count', 'label' => 'Сколько товаров показывать', 'name' => 'products_count', 'type' => 'number', 'min' => 1, 'max' => 12],
+			$t('f_products_all', 'Текст ссылки «Весь каталог»', 'products_all'),
+
 			$tab('f_tab_blog', 'Блог'),
 			$show('f_blog_show', 'show_blog'),
 			$t('f_blog_title', 'Заголовок', 'blog_title'),
@@ -122,6 +128,8 @@ add_action('acf/init', function () {
 
 			$tab('o_tab_forms', 'Формы'),
 			['key' => 'o_form_to', 'label' => 'Куда отправлять заявки (e-mail)', 'name' => 'form_recipient', 'type' => 'email', 'instructions' => 'Если пусто — на e-mail администратора WordPress.'],
+			['key' => 'o_tg_token', 'label' => 'Telegram: токен бота', 'name' => 'tg_token', 'type' => 'password', 'instructions' => 'Создайте бота у @BotFather и вставьте токен. Пусто — Telegram отключён.'],
+			$t('o_tg_chats', 'Telegram: Chat ID', 'tg_chat_ids', ['instructions' => 'ID личного чата или группы, куда слать заявки. Несколько — через запятую. Бота нужно добавить в группу / написать ему /start.']),
 			$t('o_subscribe_title', 'Кнопка подписки в футере', 'subscribe_title'),
 			['key' => 'o_form_ok', 'label' => 'Сообщение после отправки', 'name' => 'form_success', 'type' => 'text', 'default_value' => 'Спасибо! Мы свяжемся с вами в ближайшее время.'],
 

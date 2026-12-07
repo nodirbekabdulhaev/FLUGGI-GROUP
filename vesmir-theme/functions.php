@@ -6,6 +6,8 @@ define('VZ_VERSION', '1.0.0');
 require_once __DIR__ . '/inc/defaults.php';
 require_once __DIR__ . '/inc/helpers.php';
 require_once __DIR__ . '/inc/acf-fields.php';
+require_once __DIR__ . '/inc/products.php';
+require_once __DIR__ . '/inc/leads.php';
 
 add_action('after_setup_theme', function () {
 	load_theme_textdomain('vesmir', get_template_directory() . '/languages');
@@ -29,6 +31,7 @@ add_action('wp_enqueue_scripts', function () {
 		esc_attr(vz_o('color_primary')), esc_attr(vz_o('color_accent')), esc_attr(vz_o('color_dark'))
 	);
 	wp_add_inline_style('vz-main', $css);
+	wp_localize_script('vz-main', 'vzData', ['ajax' => admin_url('admin-ajax.php')]);
 });
 
 add_action('wp_head', function () {
@@ -49,9 +52,13 @@ function vz_menu_fallback() {
 		'#segment'  => 'Для кого?',
 		'#blog'     => 'Наш блог',
 	];
+	if (post_type_exists('product')) {
+		$items = ['__products' => 'Продукция'] + $items;
+	}
 	echo '<ul class="nav__list">';
 	foreach ($items as $hash => $label) {
-		printf('<li><a href="%s">%s</a></li>', esc_url(vz_anchor($hash)), esc_html($label));
+		$url = $hash === '__products' ? get_post_type_archive_link('product') : vz_anchor($hash);
+		printf('<li><a href="%s">%s</a></li>', esc_url($url), esc_html($label));
 	}
 	echo '</ul>';
 }
@@ -65,41 +72,6 @@ function vz_menu($location, $class = 'nav__list') {
 		'depth'          => 1,
 	]);
 }
-
-/** Обработка форм (заявка + подписка). */
-function vz_handle_lead() {
-	$back = wp_get_referer() ?: home_url('/');
-	$back = remove_query_arg(['sent', 'err'], $back);
-
-	if (!isset($_POST['vz_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['vz_nonce'])), 'vz_lead')) {
-		wp_safe_redirect(add_query_arg('err', 1, $back) . '#sorov'); exit;
-	}
-	if (!empty($_POST['vz_website'])) { // honeypot
-		wp_safe_redirect(add_query_arg('sent', 1, $back)); exit;
-	}
-
-	$type  = (isset($_POST['vz_type']) && $_POST['vz_type'] === 'subscribe') ? 'subscribe' : 'lead';
-	$name  = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
-	$phone = sanitize_text_field(wp_unslash($_POST['phone'] ?? ''));
-	$email = sanitize_email(wp_unslash($_POST['email'] ?? ''));
-	$msg   = sanitize_textarea_field(wp_unslash($_POST['message'] ?? ''));
-
-	if (($type === 'subscribe' && !is_email($email)) || ($type === 'lead' && $phone === '' && !is_email($email))) {
-		wp_safe_redirect(add_query_arg('err', 1, $back) . '#sorov'); exit;
-	}
-
-	$to = function_exists('get_field') ? get_field('form_recipient', 'option') : '';
-	$to = is_email($to) ? $to : get_option('admin_email');
-
-	$subject = ($type === 'subscribe' ? 'Подписка на новости' : 'Новая заявка') . ' — ' . get_bloginfo('name');
-	$body = "Имя: $name\nТелефон: $phone\nE-mail: $email\n\nСообщение:\n$msg\n\nСтраница: $back";
-	$headers = is_email($email) ? ['Reply-To: ' . $email] : [];
-	wp_mail($to, $subject, $body, $headers);
-
-	wp_safe_redirect(add_query_arg('sent', 1, $back) . '#sorov'); exit;
-}
-add_action('admin_post_nopriv_vz_lead', 'vz_handle_lead');
-add_action('admin_post_vz_lead', 'vz_handle_lead');
 
 function vz_form_notice() {
 	if (isset($_GET['sent'])) {

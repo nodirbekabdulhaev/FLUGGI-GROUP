@@ -38,7 +38,6 @@ $email = vz_o('email');
 		<form class="subscribe" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
 			<input type="hidden" name="action" value="vz_lead">
 			<input type="hidden" name="vz_type" value="subscribe">
-			<?php wp_nonce_field('vz_lead', 'vz_nonce'); ?>
 			<input class="hp" type="text" name="vz_website" tabindex="-1" autocomplete="off" aria-hidden="true">
 			<label class="sr" for="sub-email">Email</label>
 			<input id="sub-email" type="email" name="email" placeholder="Email" required>
@@ -52,6 +51,25 @@ $email = vz_o('email');
 	</div>
 </footer>
 
+<div class="modal" id="lead-modal" role="dialog" aria-modal="true" aria-labelledby="lead-title" hidden>
+	<div class="modal__box">
+		<button class="modal__close" type="button" aria-label="Закрыть" data-close>×</button>
+		<h3 id="lead-title"><?php echo esc_html(vz_f('popup_title')); ?></h3>
+		<p class="modal__product" hidden></p>
+		<p><?php echo esc_html(vz_f('popup_text')); ?></p>
+		<form class="form form--modal" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+			<input type="hidden" name="action" value="vz_lead">
+			<input type="hidden" name="product" value="">
+			<input type="hidden" name="page_url" value="">
+			<input class="hp" type="text" name="vz_website" tabindex="-1" autocomplete="off" aria-hidden="true">
+			<label>Имя<input type="text" name="name" autocomplete="name" required></label>
+			<label>Телефон<input type="tel" name="phone" autocomplete="tel" required></label>
+			<label>Сообщение<textarea name="message" rows="3"></textarea></label>
+			<p class="notice" hidden></p>
+			<button class="btn" type="submit"><?php echo esc_html(vz_f('form_btn')); ?></button>
+		</form>
+	</div>
+</div>
 <div class="lightbox" hidden><button class="lightbox__close" aria-label="Закрыть">×</button><img alt=""></div>
 <?php wp_footer(); ?>
 </body>

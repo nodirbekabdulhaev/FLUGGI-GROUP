@@ -18,7 +18,6 @@ $phone = vz_o('phone'); $email = vz_o('email');
 			<h3><?php echo esc_html(vz_f('form_title')); ?></h3>
 			<?php vz_form_notice(); ?>
 			<input type="hidden" name="action" value="vz_lead">
-			<?php wp_nonce_field('vz_lead', 'vz_nonce'); ?>
 			<input class="hp" type="text" name="vz_website" tabindex="-1" autocomplete="off" aria-hidden="true">
 			<label>Имя<input type="text" name="name" autocomplete="name" required></label>
 			<label>Телефон<input type="tel" name="phone" autocomplete="tel" required></label>
