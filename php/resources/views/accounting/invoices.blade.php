@@ -42,7 +42,7 @@
                     <tr @class(['opacity-60' => $i->state === 'CANCELLED'])>
                         <td class="whitespace-nowrap">{{ $i->invoice_date ? d($i->invoice_date) : '—' }}</td>
                         <td class="whitespace-nowrap font-medium">{{ $i->number }}@if ($i->kind)<span class="block text-xs font-normal text-muted-foreground">{{ $i->kind }}</span>@endif</td>
-                        <td class="max-w-xs">{{ $i->buyer_name ?: '—' }}@if ($i->buyer_inn)<span class="block text-xs text-muted-foreground">{{ $i->buyer_inn }}</span>@endif</td>
+                        <td class="max-w-xs">{{ $i->buyer_name ?: '—' }}@if ($i->buyer_inn)<span class="block text-xs text-muted-foreground">@include('crm.partials.inn', ['inn' => $i->buyer_inn])</span>@endif</td>
                         <td class="whitespace-nowrap text-right tabular-nums">{{ money($i->amount) }}</td>
                         <td><x-badge :color="['ACCEPTED' => 'green', 'PENDING' => 'yellow', 'CANCELLED' => 'red'][$i->state] ?? 'gray'">{{ $i->status }}</x-badge></td>
                         @php
@@ -54,7 +54,20 @@
                                 @if ($i->links->isNotEmpty())<span class="block text-muted-foreground">{{ t('accounting.einvoice.payments', ['n' => $i->links->count()]) }}</span>@endif
                             @else —@endif
                         </td>
-                        @if ($canManage)<td class="text-right">@if ($i->state === 'ACCEPTED')<button type="button" class="btn btn-ghost btn-sm" x-data @click="$dispatch('open-link', { mode: 'inv', id: @js($i->id) })">{{ t('accounting.einvoice.attach') }}</button>@endif</td>@endif
+                        @if ($canManage)
+                            <td class="whitespace-nowrap text-right">
+                                @if ($i->state === 'ACCEPTED')<button type="button" class="btn btn-ghost btn-sm" x-data @click="$dispatch('open-link', { mode: 'inv', id: @js($i->id) })">{{ t('accounting.einvoice.attach') }}</button>@endif
+                                @if (str_starts_with($i->external_id, 'manual:'))
+                                    <form method="POST" action="/accounting/invoices/{{ $i->id }}" class="inline" onsubmit="return confirm(@js(t('accounting.einvoice.deleteConfirm')))">@csrf @method('DELETE')
+                                        <button class="btn btn-ghost btn-icon" aria-label="{{ t('common.delete') }}"><x-icon name="trash" /></button></form>
+                                @else
+                                    <form method="POST" action="/accounting/invoices/{{ $i->id }}/state" class="inline">@csrf
+                                        <select name="state" class="input h-8 w-auto py-0 text-xs" aria-label="{{ t('accounting.einvoice.setState') }}" onchange="this.form.submit()">
+                                            @foreach (['ACCEPTED' => 'accepted', 'PENDING' => 'pending', 'CANCELLED' => 'cancelled'] as $st => $k)<option value="{{ $st }}" @selected($i->state === $st)>{{ t('accounting.einvoice.state.'.$k) }}</option>@endforeach
+                                        </select></form>
+                                @endif
+                            </td>
+                        @endif
                     </tr>
                 @endforeach
                 </tbody>

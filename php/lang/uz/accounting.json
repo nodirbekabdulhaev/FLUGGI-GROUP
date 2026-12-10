@@ -1073,7 +1073,14 @@
     "unpaid": "Toʻlanmagan",
     "paid": "toʻlangan",
     "payments": "toʻlovlar: {n}",
-    "attach": "Toʻlov"
+    "attach": "Toʻlov",
+    "setState": "Hisob-faktura holati",
+    "stateChanged": "Holat yangilandi",
+    "deleted": "Hisob-faktura o'chirildi",
+    "deleteConfirm": "Qo'lda kiritilgan hisob-fakturani o'chirasizmi? To'lovlarga bog'lanishlar olib tashlanadi.",
+    "onlyManual": "Faqat qo'lda kiritilgan hisob-fakturalarni o'chirish mumkin; platformadan yuklanganlari import paytida qaytadi — ularni bekor qilingan deb belgilang",
+    "manualState": "Qo'lda kiritilgan hisob-faktura holati o'zgarmaydi — uni o'chiring yoki yuklamani import qiling",
+    "badState": "Noma'lum holat"
   },
   "debtors": {
     "title": "Debitorlik va solishtirma dalolatnoma",

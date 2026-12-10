@@ -25,7 +25,7 @@
             <tbody>
             @foreach ($rows as $r)
                 <tr>
-                    <td class="max-w-xs font-medium">{{ $r['name'] }}<span class="block text-xs font-normal text-muted-foreground">{{ $r['inn'] ?: '—' }} · {{ t('accounting.einvoice.count', ['n' => $r['count']]) }}</span></td>
+                    <td class="max-w-xs font-medium">{{ $r['name'] }}<span class="block text-xs font-normal text-muted-foreground">@include('crm.partials.inn', ['inn' => $r['inn']]) · {{ t('accounting.einvoice.count', ['n' => $r['count']]) }}</span></td>
                     <td class="whitespace-nowrap text-right tabular-nums">{{ money((string) $r['invoiced']->toScale(2)) }}</td>
                     <td class="whitespace-nowrap text-right tabular-nums">{{ money((string) $r['paid']->toScale(2)) }}</td>
                     <td @class(['whitespace-nowrap text-right font-semibold tabular-nums', 'text-danger' => $r['balance']->isPositive(), 'text-success' => $r['balance']->isNegative()])>{{ money((string) $r['balance']->toScale(2)) }}</td>

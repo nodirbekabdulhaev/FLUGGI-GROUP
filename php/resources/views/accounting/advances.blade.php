@@ -30,6 +30,7 @@
                 <tr>
                     <td class="whitespace-nowrap">{{ d($op->date) }}</td>
                     <td class="max-w-xs">{{ $op->counterparty ?: '—' }}
+                        <span class="block text-xs text-muted-foreground">@include('crm.partials.inn', ['inn' => \App\Services\Accounting\PartyInn::for($op->counterparty, $op->description), 'quiet' => true])</span>
                         @if ($op->description)<span class="block truncate text-xs text-muted-foreground" title="{{ $op->description }}">{{ $op->description }}</span>@endif</td>
                     <td class="whitespace-nowrap">{{ $op->account?->name }}</td>
                     <td class="whitespace-nowrap text-right tabular-nums">{{ money((string) $r['total']) }}</td>

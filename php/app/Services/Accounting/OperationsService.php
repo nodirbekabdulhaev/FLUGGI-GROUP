@@ -53,8 +53,15 @@ final class OperationsService
         }
         if (! empty($f['q'])) {
             $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $f['q']).'%';
-            $q->where(fn ($w) => $w->where('counterparty', 'like', $like)->orWhere('description', 'like', $like)
-                ->orWhereHas('person', fn ($p) => $p->where('full_name', 'like', $like)));
+            // Цифры (ИНН): ищем и в назначении платежа, и по названиям клиентов с таким ИНН (счёт-фактуры и карточки CRM)
+            $names = preg_match('/^\d{6,14}$/', preg_replace('/\s+/', '', $f['q'])) ? PartyInn::namesByInn(preg_replace('/\s+/', '', $f['q'])) : [];
+            $q->where(function ($w) use ($like, $names) {
+                $w->where('counterparty', 'like', $like)->orWhere('description', 'like', $like)
+                    ->orWhereHas('person', fn ($p) => $p->where('full_name', 'like', $like));
+                foreach ($names as $n) {
+                    $w->orWhere('counterparty', 'like', '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $n).'%');
+                }
+            });
         }
 
         return $q->orderByDesc('date')->orderByDesc('created_at');

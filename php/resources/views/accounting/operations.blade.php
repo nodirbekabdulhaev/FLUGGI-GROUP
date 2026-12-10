@@ -92,6 +92,7 @@
                                 @if ($op->source === 'BANK_IMPORT')<span class="block"><x-badge>{{ t('accounting.operations.fromBank') }}</x-badge></span>@endif
                             </td>
                             <td class="max-w-xs">{{ ($op->person ?? $op->employee)?->full_name ?? $op->counterparty ?? '—' }}
+                                @unless ($op->person ?? $op->employee)<span class="block text-xs text-muted-foreground">@include('crm.partials.inn', ['inn' => \App\Services\Accounting\PartyInn::for($op->counterparty, $op->description), 'quiet' => true])</span>@endunless
                                 @if ($op->description)<span class="block truncate text-xs text-muted-foreground" title="{{ $op->description }}">{{ $op->description }}</span>@endif
                             </td>
                             <td class="whitespace-nowrap">{{ $op->account?->name }}</td>
@@ -118,6 +119,7 @@
                         <div class="min-w-0">
                             <p class="font-medium">{{ $op->article?->name ?? t('accounting.category.'.$op->category) }}@if ($op->payment_id) <x-badge color="blue">{{ t('accounting.operations.fromCrm') }}</x-badge>@endif</p>
                             <p class="truncate text-muted-foreground">{{ ($op->person ?? $op->employee)?->full_name ?? $op->counterparty ?? '—' }}</p>
+                            @unless ($op->person ?? $op->employee)<p class="text-xs text-muted-foreground">@include('crm.partials.inn', ['inn' => \App\Services\Accounting\PartyInn::for($op->counterparty, $op->description), 'quiet' => true])</p>@endunless
                             @if ($op->article)<p class="text-xs text-muted-foreground">{{ t('accounting.category.'.$op->category) }}</p>@endif
                             <p class="text-xs text-muted-foreground">{{ d($op->date) }} · {{ $op->account?->name }}@if ($op->period) · {{ $op->period }}@endif</p>
                         </div>

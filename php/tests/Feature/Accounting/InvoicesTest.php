@@ -7,6 +7,7 @@ use App\Models\AccAccount;
 use App\Models\AccInvoice;
 use App\Models\AccInvoiceLink;
 use App\Models\AccTransaction;
+use App\Models\AuditLog;
 use App\Services\Accounting\Accounting;
 use App\Services\Accounting\AnnualReport;
 use App\Services\Accounting\Debtors;
@@ -262,5 +263,37 @@ class InvoicesTest extends TestCase
         $tx->delete();
         $this->assertSame('5000000.00', $this->n(InvoicesService::remainingInvoice($inv)));
         $this->actingAsUser($this->user('ACCOUNTANT'))->getJson('/accounting/invoices/'.$inv->id.'/panel')->assertOk()->assertJsonPath('links', []);
+    }
+
+    public function test_status_can_be_set_by_hand_and_manual_invoice_deleted(): void
+    {
+        $acc = $this->user('ACCOUNTANT');
+        $this->as($acc);
+        $bank = $this->bank();
+        $real = $this->inv('FK-12/26-3', '2026-12-10', '8992500', 'Heat Ansor MChJ', 'PENDING');
+        $tx = $this->pay($bank, '8992500', '2026-12-10', 'Heat Ansor MChJ');
+        $link = InvoicesService::manual($tx->id, 'FK-12/26-3', '2026-12-10', '8992500');
+        $manual = AccInvoice::find($link->invoice_id);
+        $this->assertSame(2, AccInvoice::count());
+
+        $this->actingAsUser($acc);
+        // Подтверждаем настоящую — ручная копия сливается с ней, оплата переходит на неё
+        $this->post('/accounting/invoices/'.$real->id.'/state', ['state' => 'ACCEPTED'])->assertRedirect();
+        $this->assertSame(1, AccInvoice::count());
+        $this->assertSame('ACCEPTED', $real->fresh()->state);
+        $this->assertSame('0.00', $this->n(InvoicesService::remainingInvoice($real)));
+        // Отмена снимает оплаты
+        $this->post('/accounting/invoices/'.$real->id.'/state', ['state' => 'CANCELLED'])->assertRedirect();
+        $this->assertSame(0, AccInvoiceLink::count());
+        $this->assertTrue(AuditLog::where('action', 'accounting.invoice.state')->exists());
+
+        // Ручную удалить можно, выгруженную — нет
+        $other = $this->pay($bank, '1000000', '2026-12-11');
+        $m2 = AccInvoice::find(InvoicesService::manual($other->id, 'FK-X', '2026-12-11', '1000000')->invoice_id);
+        $this->delete('/accounting/invoices/'.$real->id)->assertSessionHas('error');
+        $this->delete('/accounting/invoices/'.$m2->id)->assertSessionHas('ok');
+        $this->assertNull(AccInvoice::find($m2->id));
+        $this->actingAsUser($this->user('ROP'))->post('/accounting/invoices/'.$real->id.'/state', ['state' => 'ACCEPTED'])->assertForbidden();
+        unset($manual);
     }
 }

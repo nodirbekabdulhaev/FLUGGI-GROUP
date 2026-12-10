@@ -38,6 +38,8 @@ Route::prefix('/accounting')->name('accounting.')->group(function () use ($read,
     Route::get('/invoices/{id}/panel', [InvoicesController::class, 'invoicePanel'])->whereUuid('id')->middleware($read)->name('invoices.panel');
     Route::get('/invoices', [InvoicesController::class, 'index'])->middleware($read)->name('invoices');
     Route::post('/invoices/import', [InvoicesController::class, 'import'])->middleware($manage)->name('invoices.import');
+    Route::post('/invoices/{id}/state', [InvoicesController::class, 'state'])->whereUuid('id')->middleware($manage)->name('invoices.state');
+    Route::delete('/invoices/{id}', [InvoicesController::class, 'destroy'])->whereUuid('id')->middleware($manage)->name('invoices.destroy');
     Route::post('/invoices/match', [InvoicesController::class, 'match'])->middleware($manage)->name('invoices.match');
     Route::get('/debtors', [InvoicesController::class, 'debtors'])->middleware($read)->name('debtors');
     Route::get('/debtors/act', [InvoicesController::class, 'act'])->middleware($read)->name('debtors.act');

@@ -122,6 +122,21 @@ class InvoicesController extends Controller
         return back()->with('ok', t('accounting.einvoice.imported', $r));
     }
 
+    public function state(Request $request, string $id): RedirectResponse
+    {
+        $data = $request->validate(['state' => ['required', 'in:ACCEPTED,PENDING,CANCELLED']]);
+        InvoicesService::setState($id, $data['state']);
+
+        return back()->with('ok', t('accounting.einvoice.stateChanged'));
+    }
+
+    public function destroy(string $id): RedirectResponse
+    {
+        InvoicesService::destroyManual($id);
+
+        return back()->with('ok', t('accounting.einvoice.deleted'));
+    }
+
     public function match(): RedirectResponse
     {
         return back()->with('ok', t('accounting.einvoice.matched', ['n' => EInvoices::match()]));

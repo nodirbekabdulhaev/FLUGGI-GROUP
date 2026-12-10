@@ -1073,7 +1073,14 @@
     "unpaid": "Unpaid",
     "paid": "paid",
     "payments": "payments: {n}",
-    "attach": "Payment"
+    "attach": "Payment",
+    "setState": "Invoice status",
+    "stateChanged": "Status updated",
+    "deleted": "Invoice deleted",
+    "deleteConfirm": "Delete the manually entered invoice? Payment links will be removed.",
+    "onlyManual": "Only manually entered invoices can be deleted; ones from the platform return on import — mark them cancelled instead",
+    "manualState": "A manually entered invoice has no status to change — delete it or import the export",
+    "badState": "Unknown status"
   },
   "debtors": {
     "title": "Receivables and reconciliation",

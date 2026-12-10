@@ -133,6 +133,46 @@ final class InvoicesService
         });
     }
 
+    /** Вручную отметить статус выгруженной счёт-фактуры (следующий импорт выгрузки уточнит его). Не подтверждённая — без оплат; ручная копия объединяется с настоящей. */
+    public static function setState(string $id, string $state): AccInvoice
+    {
+        return DB::transaction(function () use ($id, $state) {
+            $inv = AccInvoice::lockForUpdate()->findOrFail($id);
+            if (str_starts_with($inv->external_id, 'manual:')) {
+                throw new BusinessRule(t('accounting.einvoice.manualState'));
+            }
+            if (! in_array($state, [AccInvoice::ACCEPTED, AccInvoice::PENDING, AccInvoice::CANCELLED], true)) {
+                throw new BusinessRule(t('accounting.einvoice.badState'));
+            }
+            $old = $inv->state;
+            $label = ['ACCEPTED' => 'Подтверждён', 'PENDING' => 'Ожидает подписи', 'CANCELLED' => 'Отменён'][$state];
+            $inv->update(['state' => $state, 'status' => $label]);
+            if ($state !== AccInvoice::ACCEPTED) {
+                AccInvoiceLink::where('invoice_id', $inv->id)->delete();
+            }
+            Audit::log('accounting.invoice.state', 'acc_invoice', $inv->id, ['state' => ['old' => $old, 'new' => $state]]);
+            if ($state === AccInvoice::ACCEPTED) {
+                self::mergeManual();
+            }
+
+            return $inv;
+        });
+    }
+
+    /** Удалить счёт-фактуру, введённую вручную (выгруженные из платформы не удаляются — они вернутся при импорте). */
+    public static function destroyManual(string $id): void
+    {
+        DB::transaction(function () use ($id) {
+            $inv = AccInvoice::lockForUpdate()->findOrFail($id);
+            if (! str_starts_with($inv->external_id, 'manual:')) {
+                throw new BusinessRule(t('accounting.einvoice.onlyManual'));
+            }
+            Audit::log('accounting.invoice.delete', 'acc_invoice', $inv->id, ['invoice' => ['old' => $inv->number.' · '.$inv->amount, 'new' => null]]);
+            AccInvoiceLink::withoutGlobalScopes()->where('invoice_id', $inv->id)->delete();
+            $inv->delete();
+        });
+    }
+
     /** Счёт-фактура, которой нет в выгрузке: вводится по номеру, дате и сумме; сразу покрывается этой оплатой. */
     public static function manual(string $txId, string $number, string $date, ?string $amount): AccInvoiceLink
     {
