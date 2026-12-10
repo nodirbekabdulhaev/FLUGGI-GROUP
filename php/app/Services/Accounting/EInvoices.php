@@ -169,7 +169,7 @@ final class EInvoices
         }
         $ops = AccTransaction::query()->with(['account', 'payment:id,amount_uzs'])->where('direction', 'IN')->where('category', 'CLIENT_PAYMENT')
             ->whereHas('account', fn ($a) => $a->where('kind', 'BANK'))->whereNotIn('id', AccInvoiceLink::query()->select('transaction_id'))->get()
-            ->map(fn ($o) => ['row' => $o, 'key' => self::nameKey($o->counterparty), 'amount' => ($u = InvoicesService::uzs($o)) ? (string) $u->toScale(2) : null]);
+            ->map(fn ($o) => ['row' => $o, 'key' => self::nameKey($o->counterparty), 'inn' => InvoicesService::txInn($o), 'amount' => ($u = InvoicesService::uzs($o)) ? (string) $u->toScale(2) : null]);
         $used = [];
         $n = 0;
         foreach ($invoices as $inv) {
@@ -177,7 +177,7 @@ final class EInvoices
             $best = null;
             $bestDiff = PHP_INT_MAX;
             foreach ($ops as $i => $o) {
-                if (isset($used[$i]) || $o['amount'] !== (string) $inv->amount || ! InvoicesService::sameName($key, $o['key'])) {
+                if (isset($used[$i]) || $o['amount'] !== (string) $inv->amount || ! InvoicesService::sameParty($inv->buyer_inn, $key, $o['inn'], $o['key'])) {
                     continue;
                 }
                 $diff = abs($o['row']->date->diffInDays($inv->invoice_date));

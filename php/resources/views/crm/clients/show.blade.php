@@ -13,6 +13,7 @@
     <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
             <p class="text-xs text-muted-foreground">{{ \App\Support\Format::code('C', $client->number) }} · {{ t('crm.clientType.'.$client->type) }}</p>
+            @if (! empty($client->requisites['inn']))<p class="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">{{ t('clients.inn') }}: @include('crm.partials.inn', ['inn' => $client->requisites['inn']])</p>@endif
             <h1 class="break-words text-xl font-semibold tracking-tight sm:text-2xl">{{ $client->name }}</h1>
             <p class="mt-1 text-sm text-muted-foreground">{{ t('clients.dealsCount', ['count' => $dealsCount, 'open' => $openDealsCount]) }} · {{ $client->owner?->full_name }}</p>
         </div>

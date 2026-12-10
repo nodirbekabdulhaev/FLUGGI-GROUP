@@ -25,12 +25,13 @@
         @else
             <div class="hidden overflow-x-auto md:block">
                 <table class="table">
-                    <thead><tr><th>{{ t('crm.fields.client') }}</th><th>{{ t('crm.fields.phone') }}</th><th>{{ t('clients.deals') }}</th><th>{{ t('crm.fields.owner') }}</th><th>{{ t('crm.fields.createdAt') }}</th></tr></thead>
+                    <thead><tr><th>{{ t('crm.fields.client') }}</th><th>{{ t('clients.inn') }}</th><th>{{ t('crm.fields.phone') }}</th><th>{{ t('clients.deals') }}</th><th>{{ t('crm.fields.owner') }}</th><th>{{ t('crm.fields.createdAt') }}</th></tr></thead>
                     <tbody>
                     @foreach ($clients as $c)
                         <tr>
                             <td><a href="{{ route('crm.clients.show', $c->id) }}" class="block"><span class="font-medium hover:underline">{{ $c->name }}</span>
                                 <span class="block text-xs text-muted-foreground">{{ \App\Support\Format::code('C', $c->number) }} · {{ t('crm.clientType.'.$c->type) }}@if ($c->city) · {{ $c->city }}@endif</span></a></td>
+                            <td class="whitespace-nowrap">@include('crm.partials.inn', ['inn' => $c->requisites['inn'] ?? null])</td>
                             <td class="text-muted-foreground">{{ $c->phone ?? '—' }}</td>
                             <td>{{ t('clients.dealsCount', ['count' => $c->deals_count, 'open' => $c->open_deals_count]) }}</td>
                             <td class="text-muted-foreground">{{ $c->owner?->full_name }}</td>
@@ -43,7 +44,7 @@
             <ul class="divide-y md:hidden">
                 @foreach ($clients as $c)
                     <li><a href="{{ route('crm.clients.show', $c->id) }}" class="grid gap-1 p-4 active:bg-muted/50">
-                        <p class="font-medium">{{ $c->name }}</p>
+                        <p class="font-medium">{{ $c->name }}@if (! empty($c->requisites['inn'])) <span class="text-xs font-normal text-muted-foreground">· {{ $c->requisites['inn'] }}</span>@endif</p>
                         <p class="text-sm text-muted-foreground">{{ t('clients.dealsCount', ['count' => $c->deals_count, 'open' => $c->open_deals_count]) }} · {{ $c->owner?->full_name }}</p>
                     </a></li>
                 @endforeach

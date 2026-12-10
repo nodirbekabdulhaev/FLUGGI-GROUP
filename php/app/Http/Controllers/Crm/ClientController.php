@@ -34,7 +34,7 @@ class ClientController extends CrmController
             ->withCount(['deals', 'deals as open_deals_count' => fn ($d) => $d->where('status', 'OPEN')]);
         if ($s = $f['q'] ?? null) {
             $like = '%'.$s.'%';
-            $q->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('phone', 'like', $like)->orWhere('telegram', 'like', $like)
+            $q->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('phone', 'like', $like)->orWhere('telegram', 'like', $like)->orWhere('requisites->inn', 'like', $like)
                 ->orWhereHas('contacts', fn ($c) => $c->where('full_name', 'like', $like)->orWhere('phone', 'like', $like)));
         }
         $q->when($f['owner_id'] ?? null, fn ($q, $v) => $q->where('owner_id', $v))

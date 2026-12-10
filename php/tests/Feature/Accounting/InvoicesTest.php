@@ -10,6 +10,7 @@ use App\Models\AccTransaction;
 use App\Services\Accounting\Accounting;
 use App\Services\Accounting\AnnualReport;
 use App\Services\Accounting\Debtors;
+use App\Services\Accounting\EInvoices;
 use App\Services\Accounting\InvoicesService;
 use App\Services\Accounting\Statements;
 use App\Services\Accounting\TaxesService;
@@ -232,5 +233,20 @@ class InvoicesTest extends TestCase
         $this->assertSame('16000000.00', $this->n($rows[0]['invoiced']));                           // 7,5 + 8,5, отменённая 8,5 не считается
         $this->assertSame('0.00', $this->n($rows[0]['balance']));
         $this->assertSame('16000000.00', $this->n(AnnualReport::components(2023)['revenueIn']));
+    }
+
+    public function test_inn_in_payment_purpose_links_client_despite_different_names(): void
+    {
+        $this->as($this->user('ACCOUNTANT'));
+        $bank = $this->bank();
+        $inv = $this->inv('N-1', '2026-05-01', '4000000', '"ZAMONDOSH POLIGRAF SERVIS" XK');
+        $inv->forceFill(['buyer_inn' => '304205286'])->save();
+        $p = AccTransaction::create(['account_id' => $bank->id, 'direction' => 'IN', 'category' => 'CLIENT_PAYMENT', 'amount' => '4000000', 'date' => '2026-05-02',
+            'counterparty' => 'Zamondosh Poligraf Servis PC', 'description' => 'Шартнома (ИНН: 304205286, счёт: 2020)']);
+
+        $this->assertSame('304205286', InvoicesService::txInn($p));
+        $this->assertSame(1, EInvoices::match());
+        $this->assertSame('0.00', $this->n(InvoicesService::remainingTx($p)));
+        $this->assertSame('4000000.00', $this->n(Debtors::list('2026-12-31')[0]['paid']));
     }
 }

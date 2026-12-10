@@ -30,8 +30,15 @@ final class Debtors
         return $clients;
     }
 
-    private static function clientOf(string $paymentKey, array $clients): ?string
+    private static function clientOf(string $paymentKey, array $clients, ?string $inn = null): ?string
     {
+        if ($inn) {
+            foreach ($clients as $k => $c) {
+                if ($c['inn'] && preg_replace('/\D+/', '', (string) $c['inn']) === $inn) {
+                    return $k;
+                }
+            }
+        }
         if (isset($clients[$paymentKey])) {
             return $paymentKey;
         }
@@ -62,7 +69,7 @@ final class Debtors
         $txs = AccTransaction::query()->with(['account', 'payment:id,amount_uzs'])->where(fn ($w) => $w->where(fn ($i) => $i->where('direction', 'IN')->where('category', 'CLIENT_PAYMENT'))->orWhere(fn ($o) => InvoicesService::refunds($o)))
             ->whereDate('date', '<=', $date)->whereHas('account', fn ($a) => $a->where('kind', 'BANK'))->orderBy('date')->get();
         foreach ($txs as $t) {
-            $k = $linkedClient[$t->id] ?? self::clientOf(EInvoices::nameKey($t->counterparty), $clients);
+            $k = $linkedClient[$t->id] ?? self::clientOf(EInvoices::nameKey($t->counterparty), $clients, InvoicesService::txInn($t));
             $uzs = InvoicesService::uzs($t);
             if ($k === null || $uzs === null) {
                 continue;

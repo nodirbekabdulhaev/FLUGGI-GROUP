@@ -5,7 +5,7 @@
   "emptyTitle": "No clients yet",
   "emptyText": "Clients are created when a lead is qualified, or manually.",
   "emptyFiltered": "No clients found",
-  "search": "Name, phone, contact",
+  "search": "Name, tax ID, phone, contact",
   "createTitle": "New client",
   "editTitle": "Edit client",
   "deals": "Client deals",
@@ -27,5 +27,6 @@
     "nameRequired": "Enter a name"
   },
   "deleteConfirm": "Delete client “{name}”? Their leads ({leads}), deals ({deals}) and projects ({projects}) will also be deleted. Payments, contracts and history will be kept.",
-  "allMeetings": "All meetings"
+  "allMeetings": "All meetings",
+  "inn": "Tax ID"
 }

@@ -175,7 +175,7 @@ final class InvoicesService
             $left = $total ? BigDecimal::max($total->minus($covered[$t->id] ?? BigDecimal::zero()), BigDecimal::zero()) : BigDecimal::zero();
 
             return ['id' => $t->id, 'date' => $t->date->format('d.m.Y'), 'who' => (string) $t->counterparty, 'account' => $t->account?->name, 'total' => $total ? (string) $total->toScale(2) : null, 'left' => (string) $left->toScale(2),
-                'match' => self::sameName($key, EInvoices::nameKey($t->counterparty)), 'diff' => $inv->invoice_date ? abs($t->date->diffInDays($inv->invoice_date)) : 9999];
+                'match' => self::sameParty($inv->buyer_inn, $key, self::txInn($t), EInvoices::nameKey($t->counterparty)), 'diff' => $inv->invoice_date ? abs($t->date->diffInDays($inv->invoice_date)) : 9999];
         })->filter(fn ($c) => BigDecimal::of($c['left'])->isPositive())
             ->sortBy([['match', 'desc'], ['diff', 'asc']])->take(60)->values();
     }
@@ -191,9 +191,24 @@ final class InvoicesService
             $left = BigDecimal::max(self::dec((string) $i->amount)->minus($paid[$i->id] ?? BigDecimal::zero()), BigDecimal::zero());
 
             return ['id' => $i->id, 'date' => $i->invoice_date?->format('d.m.Y'), 'number' => $i->number, 'who' => (string) $i->buyer_name, 'total' => (string) $i->amount, 'left' => (string) $left->toScale(2),
-                'match' => self::sameName($key, EInvoices::nameKey($i->buyer_name)), 'diff' => $i->invoice_date ? abs($t->date->diffInDays($i->invoice_date)) : 9999];
+                'match' => self::sameParty(self::txInn($t), $key, $i->buyer_inn, EInvoices::nameKey($i->buyer_name)), 'diff' => $i->invoice_date ? abs($t->date->diffInDays($i->invoice_date)) : 9999];
         })->filter(fn ($c) => BigDecimal::of($c['left'])->isPositive())
             ->sortBy([['match', 'desc'], ['diff', 'asc']])->take(60)->values();
+    }
+
+    /** ИНН контрагента из назначения платежа банковской выписки («ИНН: 206727144»). */
+    public static function txInn(AccTransaction $t): ?string
+    {
+        return preg_match('/(?:ИНН|INN|STIR)\s*[:№]?\s*(\d{9}|\d{14})/ui', (string) $t->description, $m) ? $m[1] : null;
+    }
+
+    /** Тот же клиент: если ИНН известны с обеих сторон — по ИНН, иначе по названию. */
+    public static function sameParty(?string $innA, string $keyA, ?string $innB, string $keyB): bool
+    {
+        $a = preg_replace('/\D+/', '', (string) $innA);
+        $b = preg_replace('/\D+/', '', (string) $innB);
+
+        return $a !== '' && $b !== '' ? $a === $b : self::sameName($keyA, $keyB);
     }
 
     public static function sameName(string $a, string $b): bool
