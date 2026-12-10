@@ -52,7 +52,7 @@ function vz_setup_site() {
 		$loc['footer'] = vz_make_menu('Меню в футере', [
 			['Продукция', get_post_type_archive_link('product') ?: home_url('/products/')],
 			['О нас', home_url('/#about')],
-			['Контакты', home_url('/#sorov')],
+			['Контакты', home_url('/#contacts')],
 		]);
 	}
 	set_theme_mod('nav_menu_locations', $loc);

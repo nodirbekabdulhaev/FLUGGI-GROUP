@@ -105,6 +105,10 @@ add_filter('nav_menu_item_title', function ($title, $item) {
 // Пункты, ведущие на удалённую галерею, не показываем
 add_filter('wp_nav_menu_objects', function ($items) {
 	// «О нас» ведёт на отдельную страницу «О нас», а не на якорь главной
+	// Якорные пункты меню (#contacts и т.п.) работают с любой страницы
+	foreach ($items as $i) {
+		if (preg_match('~^#.+~', (string) $i->url) && !is_front_page() && !is_page_template('page-about.php')) $i->url = home_url('/') . $i->url;
+	}
 	if ($about = vz_about_url()) foreach ($items as $i) if (preg_match('~#about$~', (string) $i->url)) $i->url = $about;
 	return array_filter($items, function ($i) {
 		$t = mb_strtolower(trim(wp_strip_all_tags((string) $i->title)));

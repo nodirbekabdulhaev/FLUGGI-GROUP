@@ -1,7 +1,8 @@
 <?php defined('ABSPATH') || exit;
 $phone = vz_o('phone'); $email = vz_o('email');
 ?>
-<section class="section contact" id="sorov">
+<span id="sorov" class="anchor"></span>
+<section class="section contact" id="contacts">
 	<div class="container contact__in">
 		<div class="contact__info">
 			<h2><?php echo esc_html(vz_f('contact_title')); ?></h2>
