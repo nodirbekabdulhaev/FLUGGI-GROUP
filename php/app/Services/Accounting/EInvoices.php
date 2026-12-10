@@ -147,6 +147,7 @@ final class EInvoices
                     $released++;   // отменённая или ожидающая счёт-фактура ничего не покрывает: оплаты снова авансы
                 }
             }
+            InvoicesService::mergeManual();
             $matched = self::match();
             Audit::log('accounting.invoice.import', 'acc_invoice', null, ['added' => ['old' => null, 'new' => $added], 'updated' => ['old' => null, 'new' => $updated], 'matched' => ['old' => null, 'new' => $matched]]);
 

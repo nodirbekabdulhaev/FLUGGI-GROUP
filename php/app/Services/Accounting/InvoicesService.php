@@ -19,6 +19,19 @@ use Illuminate\Support\Str;
  */
 final class InvoicesService
 {
+    /**
+     * Условие «возврат клиенту»: расход со статьёй «Оплата клиента» либо прочий расход, в назначении которого сказано «возврат/қайтариш»
+     * (так выписка часто попадает в «Прочий расход»).
+     */
+    public static function refunds($q)
+    {
+        return $q->where('direction', 'OUT')->where(fn ($w) => $w->where('category', 'CLIENT_PAYMENT')->orWhere(fn ($o) => $o->where('category', 'OTHER')->where(function ($d) {
+            foreach (BankRules::REFUND as $word) {
+                $d->orWhereRaw('LOWER(description) LIKE ?', ['%'.mb_strtolower($word).'%']);
+            }
+        })));
+    }
+
     /** Приход от клиента на банковский счёт: единственный вид операций, к которым привязываются счёт-фактуры. */
     public static function eligible(AccTransaction $t): bool
     {
@@ -133,6 +146,15 @@ final class InvoicesService
             if (! $sum->isPositive() || $sum->isGreaterThan($left)) {
                 throw new BusinessRule(t('accounting.invoice.overPayment', ['left' => money((string) $left->toScale(2))]));
             }
+            $twin = self::realTwin(new AccInvoice(['number' => $number, 'buyer_name' => $tx->counterparty]));
+            if ($twin) {   // такая счёт-фактура уже есть в выгрузке — прикрепляем к ней, сколько она ещё не оплачена
+                $take = BigDecimal::min($sum, self::remainingInvoice($twin));
+                if (! $take->isPositive()) {
+                    throw new BusinessRule(t('accounting.invoice.overInvoice', ['left' => money('0')]));
+                }
+
+                return self::allocate($twin->id, $tx->id, (string) $take->toScale(2));
+            }
             $inv = AccInvoice::create(['external_id' => 'manual:'.Str::uuid(), 'number' => $number, 'invoice_date' => $date, 'status' => t('accounting.einvoice.manual'), 'state' => AccInvoice::ACCEPTED,
                 'buyer_name' => $tx->counterparty, 'amount' => (string) $sum]);
 
@@ -188,6 +210,7 @@ final class InvoicesService
     {
         $txs = AccTransaction::query()->with(['account', 'payment:id,amount_uzs', 'invoiceLinks'])->where('direction', 'IN')->where('category', 'CLIENT_PAYMENT')
             ->whereDate('date', '<=', $date)->whereHas('account', fn ($a) => $a->where('kind', 'BANK'))->orderBy('date')->orderBy('created_at')->get();
+        $refunds = self::refunds(AccTransaction::query()->with(['account', 'payment:id,amount_uzs']))->whereDate('date', '<=', $date)->whereHas('account', fn ($a) => $a->where('kind', 'BANK'))->get();
         $out = [];
         foreach ($txs as $t) {
             $total = self::uzs($t);
@@ -205,8 +228,21 @@ final class InvoicesService
                 $out[] = ['tx' => $t, 'total' => $total, 'covered' => $covered, 'remaining' => $rest];
             }
         }
+        // Возврат клиенту уменьшает его авансы — сначала самые поздние оплаты (ошибочная оплата обычно последняя)
+        foreach ($refunds as $r) {
+            $left = self::uzs($r) ?? BigDecimal::zero();
+            $key = EInvoices::nameKey($r->counterparty);
+            for ($i = count($out) - 1; $i >= 0 && $left->isPositive(); $i--) {
+                if (! self::sameName($key, EInvoices::nameKey($out[$i]['tx']->counterparty))) {
+                    continue;
+                }
+                $cut = BigDecimal::min($left, $out[$i]['remaining']);
+                $out[$i]['remaining'] = $out[$i]['remaining']->minus($cut);
+                $left = $left->minus($cut);
+            }
+        }
 
-        return $out;
+        return array_values(array_filter($out, fn ($r) => $r['remaining']->isPositive()));
     }
 
     public static function advances(int $year): array
@@ -218,5 +254,50 @@ final class InvoicesService
     public static function advanceTotal(string $date): BigDecimal
     {
         return array_reduce(self::advanceRows($date), fn (BigDecimal $s, $r) => $s->plus($r['remaining']), BigDecimal::zero());
+    }
+
+    /** Реальная (из выгрузки) подтверждённая счёт-фактура с тем же номером и клиентом, что у введённой вручную. */
+    private static function realTwin(AccInvoice $manual): ?AccInvoice
+    {
+        $key = EInvoices::nameKey($manual->buyer_name);
+        $best = null;
+        foreach (AccInvoice::where('state', AccInvoice::ACCEPTED)->where('number', $manual->number)->where('external_id', 'not like', 'manual:%')->orderBy('invoice_date')->get() as $i) {
+            if (self::sameName($key, EInvoices::nameKey($i->buyer_name)) && (! $best || (self::remainingInvoice($i)->isPositive() && ! self::remainingInvoice($best)->isPositive()))) {
+                $best = $i;
+            }
+        }
+
+        return $best;
+    }
+
+    /**
+     * Введённые вручную счёт-фактуры, которые на самом деле есть в выгрузке (тот же номер и клиент): оплаты переносятся на настоящую счёт-фактуру
+     * по порядку дат, но не больше её суммы — лишнее остаётся авансом; ручная запись удаляется. Возвращает число объединённых.
+     */
+    public static function mergeManual(): int
+    {
+        $n = 0;
+        DB::transaction(function () use (&$n) {
+            foreach (AccInvoice::where('external_id', 'like', 'manual:%')->where('state', AccInvoice::ACCEPTED)->get() as $m) {
+                $real = self::realTwin($m);
+                if (! $real) {
+                    continue;
+                }
+                $links = AccInvoiceLink::with('transaction')->where('invoice_id', $m->id)->get()->sortBy(fn ($l) => $l->transaction?->date?->toDateString().$l->created_at)->values();
+                $m->links()->delete();
+                $m->delete();
+                foreach ($links as $l) {
+                    $take = BigDecimal::min(self::dec((string) $l->amount), self::remainingInvoice($real));
+                    if ($take->isPositive()) {
+                        $existing = AccInvoiceLink::where('invoice_id', $real->id)->where('transaction_id', $l->transaction_id)->first();
+                        $existing ? $existing->forceFill(['amount' => (string) self::dec((string) $existing->amount)->plus($take)->toScale(2)])->save()
+                            : AccInvoiceLink::create(['invoice_id' => $real->id, 'transaction_id' => $l->transaction_id, 'amount' => (string) $take->toScale(2)]);
+                    }
+                }
+                $n++;
+            }
+        });
+
+        return $n;
     }
 }

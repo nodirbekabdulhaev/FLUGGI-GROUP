@@ -31,7 +31,7 @@ class InvoicesTest extends TestCase
 
     private function inv(string $number, string $date, string $amount, string $buyer = 'Test MChJ', string $state = 'ACCEPTED'): AccInvoice
     {
-        return AccInvoice::create(['external_id' => 'x-'.$number, 'number' => $number, 'invoice_date' => $date, 'status' => 'Подтверждён', 'state' => $state, 'buyer_name' => $buyer, 'amount' => $amount]);
+        return AccInvoice::create(['external_id' => 'x-'.$number.'-'.$state.'-'.$amount, 'number' => $number, 'invoice_date' => $date, 'status' => 'Подтверждён', 'state' => $state, 'buyer_name' => $buyer, 'amount' => $amount]);
     }
 
     private function n(mixed $v): string
@@ -177,5 +177,60 @@ class InvoicesTest extends TestCase
         $this->actingAsUser($user)->get('/accounting/debtors')->assertOk()->assertSee('BETA TRADE');
         $this->actingAsUser($user)->get('/accounting/debtors/act?c='.urlencode($rows[0]['key']).'&to=2026-12-31')->assertOk()->assertSee('D-2');
         $this->actingAsUser($user)->get('/accounting/debtors/act?c=unknown')->assertNotFound();
+    }
+
+    public function test_manual_duplicates_merge_into_real_invoice_and_refund_reduces_advance(): void
+    {
+        $this->as($this->user('ACCOUNTANT'));
+        $bank = $this->bank();
+        $who = 'OOO FOREVER QUALITY';
+        $pays = [$this->pay($bank, '20839225', '2023-07-18', $who), $this->pay($bank, '20000000.95', '2023-07-25', $who), $this->pay($bank, '21000000', '2023-08-22', $who),
+            $this->pay($bank, '21000000', '2023-08-29', $who), $this->pay($bank, '20500000', '2023-08-29', $who)];
+        foreach ($pays as $p) {
+            InvoicesService::manual($p->id, 'FK-01-09', $p->date->toDateString(), null);       // раньше вводили номер на каждой оплате
+        }
+        $this->assertSame(5, AccInvoice::count());
+        $real = $this->inv('FK-01-09', '2023-09-08', '82339225.95', '"FOREVER QUALITY" MCHJ');
+
+        $this->assertSame(5, InvoicesService::mergeManual());
+        $this->assertSame(1, AccInvoice::count());                                               // остался настоящий
+        $this->assertSame('0.00', $this->n(InvoicesService::remainingInvoice($real)));
+        $this->assertSame('21000000.00', $this->n(AnnualReport::advancesAt('2023-12-31')));      // переплата — ошибочная оплата
+        $this->assertSame('82339225.95', $this->n(AnnualReport::components(2023)['revenueIn']));
+
+        // возврат лишнего попал в «Прочий расход» с пояснением в назначении — всё равно считается возвратом клиенту
+        AccTransaction::create(['account_id' => $bank->id, 'direction' => 'OUT', 'category' => 'OTHER', 'amount' => '20500000', 'date' => '2023-08-29', 'counterparty' => $who, 'description' => 'Куп юборилган суммани қайтариш']);
+        AccTransaction::create(['account_id' => $bank->id, 'direction' => 'OUT', 'category' => 'CLIENT_PAYMENT', 'amount' => '500000', 'date' => '2023-08-29', 'counterparty' => $who]);
+        $this->assertSame('0.00', $this->n(AnnualReport::advancesAt('2023-12-31')));
+        $rows = Debtors::list('2026-12-31');
+        $this->assertSame('0.00', $this->n($rows[0]['balance']));
+        $this->assertSame('0.00', $this->n(Debtors::act($rows[0]['key'], null, '2026-12-31')['closing']));
+    }
+
+    public function test_cancelled_corrected_invoice_is_never_counted(): void
+    {
+        $this->as($this->user('ACCOUNTANT'));
+        $bank = $this->bank();
+        $who = 'МЧЖ UNIKUM EDULAND';
+        $first = [$this->pay($bank, '3250000', '2023-11-27', $who), $this->pay($bank, '3250000', '2023-11-29', $who), $this->pay($bank, '1000000', '2023-11-30', $who)];
+        $second = [$this->pay($bank, '2550000', '2023-12-21', $who), $this->pay($bank, '5950000', '2023-12-29', $who)];
+        foreach ($first as $p) {
+            InvoicesService::manual($p->id, 'FK-01/11', $p->date->toDateString(), null);
+        }
+        foreach ($second as $p) {
+            InvoicesService::manual($p->id, 'FK-01/11 20.12.2023', $p->date->toDateString(), null);
+        }
+        $this->inv('FK-01/11', '2023-12-20', '8500000', '"UNIKUM EDULAND" MCHJ', 'CANCELLED');     // отменена, исправлена на 7,5 млн
+        $fixed = $this->inv('FK-01/11', '2023-12-20', '7500000', '"UNIKUM EDULAND" MCHJ');
+        $other = $this->inv('FK-01/11 20.12.2023', '2023-12-30', '8500000', '"UNIKUM EDULAND" MCHJ');
+        InvoicesService::mergeManual();
+
+        $this->assertSame(2, AccInvoice::where('state', 'ACCEPTED')->count());
+        $this->assertSame('0.00', $this->n(InvoicesService::remainingInvoice($fixed)));
+        $this->assertSame('0.00', $this->n(InvoicesService::remainingInvoice($other)));
+        $rows = Debtors::list('2026-12-31');
+        $this->assertSame('16000000.00', $this->n($rows[0]['invoiced']));                           // 7,5 + 8,5, отменённая 8,5 не считается
+        $this->assertSame('0.00', $this->n($rows[0]['balance']));
+        $this->assertSame('16000000.00', $this->n(AnnualReport::components(2023)['revenueIn']));
     }
 }

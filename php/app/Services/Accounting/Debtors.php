@@ -59,7 +59,7 @@ final class Debtors
             }
         }
         $out = [];
-        $txs = AccTransaction::query()->with(['account', 'payment:id,amount_uzs'])->where('category', 'CLIENT_PAYMENT')->whereIn('direction', ['IN', 'OUT'])
+        $txs = AccTransaction::query()->with(['account', 'payment:id,amount_uzs'])->where(fn ($w) => $w->where(fn ($i) => $i->where('direction', 'IN')->where('category', 'CLIENT_PAYMENT'))->orWhere(fn ($o) => InvoicesService::refunds($o)))
             ->whereDate('date', '<=', $date)->whereHas('account', fn ($a) => $a->where('kind', 'BANK'))->orderBy('date')->get();
         foreach ($txs as $t) {
             $k = $linkedClient[$t->id] ?? self::clientOf(EInvoices::nameKey($t->counterparty), $clients);

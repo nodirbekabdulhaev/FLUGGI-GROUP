@@ -54,6 +54,9 @@ final class BankRules
 
     private const CONTRACT = ['договор', 'шартнома', 'shartnoma', 'за услуги', 'хизматлари учун', 'xizmatlari uchun', 'хизмат учун', 'xizmat uchun', 'оплата за', 'счет-фактур', 'счёт-фактур', 'invoice', 'hisob-faktura'];
 
+    /** Возврат ошибочно полученной суммы клиенту (расход со статьёй «Оплата клиента» — уменьшает его оплаты). */
+    public const REFUND = ['қайтариш', 'кайтариш', 'qaytarish', 'qaytarildi', 'возврат', 'vozvrat'];
+
     private const OWN_TOPUP = ['пополнение счета', 'пополнение счёта', 'toldirish', 'to\'ldirish', 'тўлдириш', 'толдириш'];
 
     /** Пеня, но не «втч пеня: 0» в назначении налогового платежа. */
@@ -110,6 +113,9 @@ final class BankRules
         $own = preg_replace('/\D+/', '', (string) $companyInn);
         if (($own !== '' && $inn === $own) || $has(self::OWN_TOPUP)) {
             return $pick($dir === 'IN' ? 'TRANSFER_IN' : 'TRANSFER_OUT', 'own');
+        }
+        if ($dir === 'OUT' && $has(self::REFUND)) {
+            return $pick('CLIENT_PAYMENT', 'refund');
         }
         if ($has(self::CONTRACT)) {
             return $pick($dir === 'IN' ? 'CLIENT_PAYMENT' : 'SUPPLIER', 'contract');
