@@ -166,6 +166,7 @@ class InvoicesTest extends TestCase
         $this->inv('D-2', '2026-03-01', '50000000', '"BETA TRADE" MCHJ');
         $this->inv('D-9', '2026-03-02', '7000000', '"GAMMA" MCHJ', 'CANCELLED');                 // отменённая не в долгах
         $this->pay($bank, '60000000', '2026-02-20', 'Beta Trade');
+        $this->pay($this->bank('CARD'), '1000000', '2026-02-21', 'Beta Trade');                    // карта в акт не входит
 
         $rows = Debtors::list('2026-12-31');
         $this->assertCount(1, $rows);

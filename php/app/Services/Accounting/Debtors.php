@@ -8,7 +8,7 @@ use App\Models\AccTransaction;
 use Brick\Math\BigDecimal;
 
 /**
- * Дебиторка и акт сверки с клиентами: подтверждённые счёт-фактуры (долг клиента) минус оплаты клиента (любым способом, возвраты вычитаются).
+ * Дебиторка и акт сверки с клиентами: подтверждённые счёт-фактуры (долг клиента) минус оплаты клиента на банковские счета (наличные и карты не учитываются, возвраты вычитаются).
  * Клиент определяется по названию покупателя в счёт-фактуре; оплата относится к нему по совпадению названия контрагента или по привязке к его счёт-фактуре.
  * Положительное сальдо — клиент должен нам (счёт-фактура выставлена, оплаты ещё нет), отрицательное — наш долг (аванс клиента).
  */
@@ -60,7 +60,7 @@ final class Debtors
         }
         $out = [];
         $txs = AccTransaction::query()->with(['account', 'payment:id,amount_uzs'])->where('category', 'CLIENT_PAYMENT')->whereIn('direction', ['IN', 'OUT'])
-            ->whereDate('date', '<=', $date)->orderBy('date')->get();
+            ->whereDate('date', '<=', $date)->whereHas('account', fn ($a) => $a->where('kind', 'BANK'))->orderBy('date')->get();
         foreach ($txs as $t) {
             $k = $linkedClient[$t->id] ?? self::clientOf(EInvoices::nameKey($t->counterparty), $clients);
             $uzs = InvoicesService::uzs($t);
