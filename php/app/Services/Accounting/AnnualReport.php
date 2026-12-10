@@ -105,11 +105,12 @@ final class AnnualReport
     private static function periodsWithBankIncome(string $lastPeriod): array
     {
         [, $end] = Accounting::monthDates($lastPeriod);
+        $base = fn (string $col, string $cat) => AccTransaction::query()->join('acc_accounts as a', 'a.id', '=', 'acc_transactions.account_id')
+            ->where('a.kind', 'BANK')->where('acc_transactions.direction', 'IN')->where('acc_transactions.category', $cat)
+            ->where('acc_transactions.'.$col, '<', $end)->whereNotNull('acc_transactions.'.$col)
+            ->selectRaw("DISTINCT DATE_FORMAT(acc_transactions.{$col}, '%Y-%m') AS p")->pluck('p');
 
-        return AccTransaction::query()->join('acc_accounts as a', 'a.id', '=', 'acc_transactions.account_id')
-            ->where('a.kind', 'BANK')->where('acc_transactions.direction', 'IN')->whereIn('acc_transactions.category', Accounting::ITPARK_BASE)
-            ->where('acc_transactions.date', '<', $end)
-            ->selectRaw("DISTINCT DATE_FORMAT(acc_transactions.date, '%Y-%m') AS p")->pluck('p')->all();
+        return $base('invoice_date', 'CLIENT_PAYMENT')->merge($base('date', 'OTHER_INCOME'))->unique()->values()->all();
     }
 
     /**

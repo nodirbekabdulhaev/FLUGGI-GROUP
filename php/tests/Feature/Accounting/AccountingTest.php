@@ -49,7 +49,10 @@ class AccountingTest extends TestCase
 
     private function op(AccAccount $acc, string $dir, string $cat, string $amount, string $date, array $extra = []): AccTransaction
     {
-        return AccTransaction::create($extra + ['account_id' => $acc->id, 'direction' => $dir, 'category' => $cat, 'amount' => $amount, 'date' => $date]);
+        // Приход от клиента по умолчанию принят по счёт-фактуре в день поступления (иначе это аванс и в налоговую базу не входит)
+        $invoice = $dir === 'IN' && $cat === 'CLIENT_PAYMENT' ? ['invoice_number' => '1', 'invoice_date' => $date] : [];
+
+        return AccTransaction::create($extra + $invoice + ['account_id' => $acc->id, 'direction' => $dir, 'category' => $cat, 'amount' => $amount, 'date' => $date]);
     }
 
     private function payment(array $attrs = []): Payment

@@ -442,8 +442,8 @@ final class TaxesService
         }
         [$a] = Accounting::monthDates($from);
         [, $b] = Accounting::monthDates($to);
-        foreach (self::rows(fn ($q) => self::bankIncomeWhere($q)->where('acc_transactions.date', '>=', $a)->where('acc_transactions.date', '<', $b)) as $r) {
-            $k = $r->date->format('Y-m');
+        foreach (self::rows(fn ($q) => self::bankIncomeWhere($q, $a, $b)) as $r) {
+            $k = self::incomeMonth($r);
             $out[$k]['missingRate'] = $out[$k]['missingRate'] || $r->uzs === null;
             $out[$k]['bank'] = $out[$k]['bank']->plus($r->uzs ?? $zero);
         }
@@ -484,7 +484,7 @@ final class TaxesService
     public static function bankIncome(string $period): array
     {
         [$a, $b] = Accounting::monthDates($period);
-        $rows = self::rows(fn ($q) => self::bankIncomeWhere($q)->where('acc_transactions.date', '>=', $a)->where('acc_transactions.date', '<', $b));
+        $rows = self::rows(fn ($q) => self::bankIncomeWhere($q, $a, $b));
         $total = BigDecimal::zero();
         $missing = false;
         foreach ($rows as $r) {
@@ -495,9 +495,21 @@ final class TaxesService
         return ['total' => $total, 'missingRate' => $missing, 'rows' => $rows];
     }
 
-    private static function bankIncomeWhere($q)
+    /**
+     * База IT Park и налога с оборота: оплаты клиентов — в месяц счёт-фактуры (без неё остаются на следующий месяц, пока её не примут),
+     * прочие доходы — в месяц поступления.
+     */
+    public static function bankIncomeWhere($q, string $from, string $to)
     {
-        return $q->where('acc_transactions.direction', 'IN')->whereIn('acc_transactions.category', Accounting::ITPARK_BASE)->where('a.kind', 'BANK');
+        return $q->where('acc_transactions.direction', 'IN')->where('a.kind', 'BANK')->where(fn ($w) => $w
+            ->where(fn ($c) => $c->where('acc_transactions.category', 'OTHER_INCOME')->where('acc_transactions.date', '>=', $from)->where('acc_transactions.date', '<', $to))
+            ->orWhere(fn ($c) => $c->where('acc_transactions.category', 'CLIENT_PAYMENT')->where('acc_transactions.invoice_date', '>=', $from)->where('acc_transactions.invoice_date', '<', $to)));
+    }
+
+    /** Месяц, в который поступление входит в базу налогов. */
+    public static function incomeMonth(AccTransaction $r): string
+    {
+        return ($r->category === 'CLIENT_PAYMENT' && $r->invoice_date ? $r->invoice_date : $r->date)->format('Y-m');
     }
 
     /** Операции с суммой в UZS (поле uzs; null — нет курса USD). */

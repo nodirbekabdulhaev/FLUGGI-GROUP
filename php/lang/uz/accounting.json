@@ -402,7 +402,7 @@
     "totalDue": "Hisoblangan soliqlar",
     "totalPaid": "Toʻlangan",
     "bankIncome": "Bankka tushumlar",
-    "bankIncomeHint": "IT Park ajratmasi bazasi",
+    "bankIncomeHint": "IT Park va aylanma soligʻi bazasi: hisob-fakturali mijoz toʻlovlari — hisob-faktura oyida, hisob-fakturasizlari keyingi oyga oʻtadi",
     "amountUzs": "Summa, UZS",
     "draftsWarning": "Oyning ish haqi tasdiqlanmagan (qoralamalar: {count}) — summalar oʻzgarishi mumkin.",
     "noPayroll": "Oy uchun ish haqi hali hisoblanmagan:",

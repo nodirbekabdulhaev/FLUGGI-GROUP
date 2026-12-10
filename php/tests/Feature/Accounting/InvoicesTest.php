@@ -4,9 +4,12 @@ namespace Tests\Feature\Accounting;
 
 use App\Models\AccAccount;
 use App\Models\AccTransaction;
+use App\Services\Accounting\Accounting;
 use App\Services\Accounting\AnnualReport;
 use App\Services\Accounting\InvoicesService;
 use App\Services\Accounting\Statements;
+use App\Services\Accounting\TaxesService;
+use App\Services\Accounting\TaxPayrollService;
 use Tests\TestCase;
 
 /** Счёт-фактуры: выручка года — по дате счёт-фактуры, приход без неё — аванс. */
@@ -72,5 +75,27 @@ class InvoicesTest extends TestCase
     {
         $row = $this->pay($this->bank(), '500000', '2026-04-01');
         $this->actingAsUser($this->user('MANAGER'))->patch('/accounting/operations/'.$row->id.'/invoice', ['invoice_number' => '1', 'invoice_date' => '2026-04-05'])->assertForbidden();
+    }
+
+    public function test_it_park_base_follows_invoice_month(): void
+    {
+        $this->as($this->user('ACCOUNTANT'));
+        Accounting::saveSettings(['ndflBaseRate' => '7.5', 'benefitCode' => '', 'inpsRate' => '0.1', 'inpsWithinNdfl' => false, 'itparkRate' => '1']);
+        foreach (['2026-08', '2026-09', '2026-10'] as $m) {
+            TaxPayrollService::calculate($m);
+        }
+        $bank = $this->bank();
+        $a = $this->pay($bank, '10000000', '2026-08-28');
+        $b = $this->pay($bank, '5000000', '2026-08-30');   // без счёт-фактуры — в базу августа не входит
+        InvoicesService::set($a->id, '1', '2026-08-31');
+
+        $this->assertSame('10000000.00', (string) TaxesService::bankIncome('2026-08')['total']->toScale(2));
+        $this->assertSame('0.00', (string) TaxesService::bankIncome('2026-09')['total']->toScale(2));
+        $this->assertSame('100000.00', (string) TaxesService::forPeriod('2026-09')['taxes']['TAX_ITPARK']['due']);
+
+        InvoicesService::set($b->id, '2', '2026-09-02');   // принята в сентябре — налог в сентябре
+        $this->assertSame('5000000.00', (string) TaxesService::bankIncome('2026-09')['total']->toScale(2));
+        $this->assertSame('10000000.00', (string) TaxesService::bankIncome('2026-08')['total']->toScale(2));
+        $this->assertSame('50000.00', (string) TaxesService::forPeriod('2026-10')['taxes']['TAX_ITPARK']['due']);   // IT Park платится в следующем месяце
     }
 }

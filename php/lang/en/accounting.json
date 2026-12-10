@@ -402,7 +402,7 @@
     "totalDue": "Taxes accrued",
     "totalPaid": "Paid",
     "bankIncome": "Bank receipts",
-    "bankIncomeHint": "IT Park fee base",
+    "bankIncomeHint": "IT Park and turnover-tax base: client payments with an invoice count in the invoice month; those without roll over to the next month",
     "amountUzs": "Amount, UZS",
     "draftsWarning": "The month’s payroll is not approved (drafts: {count}) — amounts may change.",
     "noPayroll": "Payroll for the month is not calculated yet:",
