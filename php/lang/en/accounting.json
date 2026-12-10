@@ -15,7 +15,8 @@
     "filed": "Filed reports",
     "statements": "Balance and results",
     "loans": "Loans",
-    "advances": "Advances"
+    "advances": "Advances",
+    "invoices": "Tax invoices"
   },
   "kind": {
     "BANK": "Bank account",
@@ -1011,5 +1012,36 @@
     "hint": "The bank-account amount goes to the balance sheet (form 1, “Advances received” line).",
     "later": "Inv. {number} of {date}",
     "open": "Accept invoice"
+  },
+  "einvoice": {
+    "title": "Tax invoices",
+    "subtitle": "Export from the e-document platform. Only confirmed invoices count; those awaiting a signature are not accepted until confirmed.",
+    "import": "Upload export",
+    "match": "Match payments",
+    "file": "CSV file from the platform",
+    "importHint": "Safe to repeat: existing invoices are updated by ID (statuses change), new ones are added. Confirmed invoices attach themselves to client payments by amount, client name and date; if one becomes cancelled the link is removed.",
+    "imported": "Added: {added}, updated: {updated}, attached to payments: {matched}, detached (cancelled): {released}",
+    "matched": "Attached to payments: {n}",
+    "badFile": "Columns ID, STATUS, INVOICE, AMOUNT not found — this is not an invoice export",
+    "empty": "No invoices",
+    "emptyText": "Upload an export from the e-document platform.",
+    "status": "Status",
+    "date": "Date",
+    "number": "Number",
+    "buyer": "Buyer",
+    "operation": "Payment",
+    "noOperation": "no payment found",
+    "searchPh": "Number, client, tax ID",
+    "count": "{n} pcs",
+    "state": {
+      "accepted": "Confirmed",
+      "pending": "Awaiting confirmation",
+      "cancelled": "Cancelled and rejected"
+    },
+    "hint": {
+      "accepted": "counted as revenue",
+      "pending": "not counted yet",
+      "cancelled": "not counted"
+    }
   }
 }

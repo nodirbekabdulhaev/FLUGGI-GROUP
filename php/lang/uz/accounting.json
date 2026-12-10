@@ -15,7 +15,8 @@
     "filed": "Topshirilgan hisobotlar",
     "statements": "Balans va natijalar",
     "loans": "Kreditlar",
-    "advances": "Avanslar"
+    "advances": "Avanslar",
+    "invoices": "Hisob-fakturalar"
   },
   "kind": {
     "BANK": "Bank hisobi",
@@ -1011,5 +1012,36 @@
     "hint": "Bank hisoblaridagi summa balansga (1-shakl, «Olingan avanslar» qatori) kiradi.",
     "later": "HF № {number}, {date}",
     "open": "Hisob-fakturani qabul qilish"
+  },
+  "einvoice": {
+    "title": "Hisob-fakturalar",
+    "subtitle": "Elektron hujjatlar platformasidan yuklama. Faqat tasdiqlanganlar hisobga olinadi; imzo kutayotganlar tasdiqlanmaguncha qabul qilinmaydi.",
+    "import": "Yuklamani yuklash",
+    "match": "Juftliklarni tanlash",
+    "file": "Platformadan CSV fayl",
+    "importHint": "Takroran yuklash xavfsiz: mavjud hisob-fakturalar ID boʻyicha yangilanadi (holati oʻzgaradi), yangilari qoʻshiladi. Tasdiqlanganlar summa, mijoz nomi va sana boʻyicha mijoz tushumlariga oʻzi bogʻlanadi; holati «bekor qilingan» boʻlsa, bogʻlanish olib tashlanadi.",
+    "imported": "Qoʻshildi: {added}, yangilandi: {updated}, tushumlarga bogʻlandi: {matched}, uzildi (bekor): {released}",
+    "matched": "Tushumlarga bogʻlandi: {n}",
+    "badFile": "ID, STATUS, SCHYOT-FAKTURA, SUMMA ustunlari topilmadi — bu hisob-fakturalar yuklamasi emas",
+    "empty": "Hisob-fakturalar yoʻq",
+    "emptyText": "Elektron hujjatlar platformasidan yuklamani yuklang.",
+    "status": "Holati",
+    "date": "Sana",
+    "number": "Raqam",
+    "buyer": "Xaridor",
+    "operation": "Tushum",
+    "noOperation": "tushum topilmadi",
+    "searchPh": "Raqam, mijoz, STIR",
+    "count": "{n} ta",
+    "state": {
+      "accepted": "Tasdiqlanganlar",
+      "pending": "Tasdiq kutayotganlar",
+      "cancelled": "Bekor qilingan va rad etilgan"
+    },
+    "hint": {
+      "accepted": "daromadga kiradi",
+      "pending": "hozircha hisobga olinmaydi",
+      "cancelled": "hisobga olinmaydi"
+    }
   }
 }

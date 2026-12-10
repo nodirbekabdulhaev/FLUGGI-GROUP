@@ -33,6 +33,9 @@ Route::prefix('/accounting')->name('accounting.')->group(function () use ($read,
     Route::patch('/operations/{id}/category', [OperationsController::class, 'recategorize'])->whereUuid('id')->middleware($manage)->name('operations.recategorize');
     Route::patch('/operations/{id}/invoice', [InvoicesController::class, 'set'])->whereUuid('id')->middleware($manage)->name('operations.invoice');
     Route::delete('/operations/{id}/invoice', [InvoicesController::class, 'clear'])->whereUuid('id')->middleware($manage)->name('operations.invoice.clear');
+    Route::get('/invoices', [InvoicesController::class, 'index'])->middleware($read)->name('invoices');
+    Route::post('/invoices/import', [InvoicesController::class, 'import'])->middleware($manage)->name('invoices.import');
+    Route::post('/invoices/match', [InvoicesController::class, 'match'])->middleware($manage)->name('invoices.match');
     Route::get('/advances', [InvoicesController::class, 'advances'])->middleware($read)->name('advances');
     Route::delete('/operations/{id}', [OperationsController::class, 'destroy'])->whereUuid('id')->middleware($manage)->name('operations.destroy');
     Route::post('/import-crm', [OperationsController::class, 'importCrm'])->middleware($manage)->name('import');

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Accounting;
 
 use App\Http\Controllers\Controller;
+use App\Services\Accounting\EInvoices;
 use App\Services\Accounting\InvoicesService;
 use App\Support\Format;
 use Illuminate\Http\RedirectResponse;
@@ -37,5 +38,29 @@ class InvoicesController extends Controller
         $rows = InvoicesService::advances($year);
 
         return view('accounting.advances', ['year' => $year, 'rows' => $rows, 'totals' => InvoicesService::totals($rows), 'canManage' => access()->can('accounting.manage')]);
+    }
+
+    public function index(Request $request): View
+    {
+        $f = ['state' => (string) $request->query('state', ''), 'year' => (int) $request->query('year', 0) ?: null, 'q' => trim((string) $request->query('q', ''))];
+        $items = EInvoices::query($f)->paginate(50)->withQueryString();
+
+        return view('accounting.invoices', ['items' => $items, 'f' => $f, 'stats' => EInvoices::stats($f['year']), 'canManage' => access()->can('accounting.manage')]);
+    }
+
+    public function import(Request $request): RedirectResponse
+    {
+        $request->validate(['file' => ['required', 'file', 'max:5120', 'extensions:csv,txt']], [
+            'file.required' => t('import.errors.fileRequired'), 'file.file' => t('import.errors.fileRequired'),
+            'file.max' => t('import.errors.fileSize', ['mb' => 5]), 'file.extensions' => t('import.errors.fileType'),
+        ]);
+        $r = EInvoices::import($request->file('file'));
+
+        return back()->with('ok', t('accounting.einvoice.imported', $r));
+    }
+
+    public function match(): RedirectResponse
+    {
+        return back()->with('ok', t('accounting.einvoice.matched', ['n' => EInvoices::match()]));
     }
 }

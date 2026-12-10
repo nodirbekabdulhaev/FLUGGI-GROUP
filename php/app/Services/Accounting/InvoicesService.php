@@ -3,6 +3,7 @@
 namespace App\Services\Accounting;
 
 use App\Exceptions\BusinessRule;
+use App\Models\AccInvoice;
 use App\Models\AccTransaction;
 use App\Support\Audit;
 use Brick\Math\BigDecimal;
@@ -21,6 +22,10 @@ final class InvoicesService
             $row = self::row($id);
             $before = ['invoice_number' => $row->invoice_number, 'invoice_date' => $row->invoice_date?->toDateString()];
             $row->forceFill(['invoice_number' => $number, 'invoice_date' => $date])->save();
+            // Та же принятая счёт-фактура из загруженной выгрузки — связываем с этим приходом
+            if (! AccInvoice::where('transaction_id', $row->id)->exists()) {
+                AccInvoice::where('state', AccInvoice::ACCEPTED)->whereNull('transaction_id')->where('number', $number)->whereDate('invoice_date', $date)->limit(1)->update(['transaction_id' => $row->id]);
+            }
             Audit::log('accounting.operation.invoice', 'acc_transaction', $row->id, Audit::diff($before, ['invoice_number' => $number, 'invoice_date' => $date], ['invoice_number', 'invoice_date']));
 
             return $row;
@@ -33,6 +38,7 @@ final class InvoicesService
             $row = self::row($id);
             $before = ['invoice_number' => $row->invoice_number, 'invoice_date' => $row->invoice_date?->toDateString()];
             $row->forceFill(['invoice_number' => null, 'invoice_date' => null])->save();
+            AccInvoice::where('transaction_id', $row->id)->update(['transaction_id' => null]);
             Audit::log('accounting.operation.invoice', 'acc_transaction', $row->id, Audit::diff($before, ['invoice_number' => null, 'invoice_date' => null], ['invoice_number', 'invoice_date']));
 
             return $row;
