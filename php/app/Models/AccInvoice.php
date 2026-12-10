@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** Бухгалтерия: электронная счёт-фактура из выгрузки; принятая привязывается к приходу от клиента. */
 class AccInvoice extends Model
@@ -22,8 +22,8 @@ class AccInvoice extends Model
         'updated_at' => 'datetime',
     ];
 
-    public function transaction(): BelongsTo
+    public function links(): HasMany
     {
-        return $this->belongsTo(AccTransaction::class, 'transaction_id')->with('account');
+        return $this->hasMany(AccInvoiceLink::class, 'invoice_id')->with('transaction');
     }
 }

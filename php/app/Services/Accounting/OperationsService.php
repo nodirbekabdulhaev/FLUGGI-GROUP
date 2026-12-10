@@ -27,7 +27,7 @@ final class OperationsService
      */
     public static function query(array $f): Builder
     {
-        $q = AccTransaction::query()->with(['account', 'article', 'person', 'payment:id,number', 'createdBy:id,full_name']);
+        $q = AccTransaction::query()->with(['account', 'article', 'person', 'payment:id,number', 'createdBy:id,full_name', 'invoiceLinks']);
         if (! empty($f['account'])) {
             $q->where('account_id', $f['account']);
         }

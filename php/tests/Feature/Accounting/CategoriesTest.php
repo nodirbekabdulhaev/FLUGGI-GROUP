@@ -183,7 +183,7 @@ class CategoriesTest extends TestCase
         $deposit = $this->article('IN', 'Depozit foizlari', 'OTHER_INCOME');
         $warehouse = $this->article('OUT', 'Ombor ijarasi', 'RENT');
         $make = fn (array $d) => AccTransaction::create($d + ['account_id' => $bank->id]);
-        $make(['direction' => 'IN', 'category' => 'CLIENT_PAYMENT', 'amount' => '40000000', 'date' => '2026-01-10', 'invoice_number' => '1', 'invoice_date' => '2026-01-10']);
+        $this->invoiced($make(['direction' => 'IN', 'category' => 'CLIENT_PAYMENT', 'amount' => '40000000', 'date' => '2026-01-10']));
         $make(['direction' => 'IN', 'category' => 'OTHER_INCOME', 'amount' => '1000000', 'date' => '2026-01-15']);
         $make(['direction' => 'IN', 'category' => 'OTHER_INCOME', 'category_id' => $deposit->id, 'amount' => '500000', 'date' => '2026-01-20']);
         $make(['direction' => 'OUT', 'category' => 'RENT', 'category_id' => $warehouse->id, 'amount' => '2000000', 'date' => '2026-01-25']);

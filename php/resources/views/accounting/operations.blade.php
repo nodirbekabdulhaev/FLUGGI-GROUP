@@ -18,7 +18,7 @@
         // Своя статья → базовая категория (для полей формы, зависящих от категории)
         $articleBases = collect($articles)->flatMap(fn ($groups) => collect($groups)->flatten(1)->mapWithKeys(fn ($a) => [$a->id => $a->base]))->all();
     @endphp
-    <div x-data="{ delId: null, delText: '', delCrm: false, recId: null, recText: '', recDir: 'OUT', recCat: '', recPeriod: '', recPerson: '', recBase: '', invId: null, invNumber: '', invDate: '', invText: '', invSet: false }">
+    <div x-data="{ delId: null, delText: '', delCrm: false, recId: null, recText: '', recDir: 'OUT', recCat: '', recPeriod: '', recPerson: '', recBase: '' }">
     <x-page-header :title="t('accounting.operations.title')" :subtitle="t('accounting.operations.subtitle')">
         @if ($canExport)
             <a href="/accounting/operations/export{{ $exportQs ? '?'.$exportQs : '' }}" class="btn btn-outline"><x-icon name="download" /> {{ t('accounting.export') }}</a>
@@ -88,7 +88,7 @@
                             <td>@if ($op->article){{ $op->article->name }}<span class="block text-xs text-muted-foreground">{{ t('accounting.category.'.$op->category) }}</span>@else{{ t('accounting.category.'.$op->category) }}@endif
                                 @if ($op->period)<span class="block text-xs text-muted-foreground">{{ t('accounting.fields.period') }}: {{ $op->period }}</span>@endif
                                 @if ($op->payment_id)<span class="block"><x-badge color="blue">{{ t('accounting.operations.fromCrm') }}</x-badge></span>@endif
-                                @if ($op->invoice_date)<span class="block"><x-badge color="green">{{ t('accounting.invoice.badge', ['number' => $op->invoice_number, 'date' => d($op->invoice_date)]) }}</x-badge></span>@endif
+                                @foreach ($op->invoiceLinks as $lk)<span class="block"><x-badge color="green">{{ t('accounting.invoice.badge', ['number' => $lk->invoice?->number, 'date' => $lk->invoice?->invoice_date ? d($lk->invoice->invoice_date) : '—']) }}</x-badge></span>@endforeach
                                 @if ($op->source === 'BANK_IMPORT')<span class="block"><x-badge>{{ t('accounting.operations.fromBank') }}</x-badge></span>@endif
                             </td>
                             <td class="max-w-xs">{{ ($op->person ?? $op->employee)?->full_name ?? $op->counterparty ?? '—' }}

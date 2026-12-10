@@ -49,10 +49,10 @@ class AccountingTest extends TestCase
 
     private function op(AccAccount $acc, string $dir, string $cat, string $amount, string $date, array $extra = []): AccTransaction
     {
-        // Приход от клиента по умолчанию принят по счёт-фактуре в день поступления (иначе это аванс и в налоговую базу не входит)
-        $invoice = $dir === 'IN' && $cat === 'CLIENT_PAYMENT' ? ['invoice_number' => '1', 'invoice_date' => $date] : [];
+        $t = AccTransaction::create($extra + ['account_id' => $acc->id, 'direction' => $dir, 'category' => $cat, 'amount' => $amount, 'date' => $date]);
 
-        return AccTransaction::create($extra + $invoice + ['account_id' => $acc->id, 'direction' => $dir, 'category' => $cat, 'amount' => $amount, 'date' => $date]);
+        // Приход от клиента на банк по умолчанию принят по счёт-фактуре в день поступления (иначе это аванс и в налоговую базу не входит)
+        return $dir === 'IN' && $cat === 'CLIENT_PAYMENT' && $acc->kind === 'BANK' && $acc->currency === 'UZS' ? $this->invoiced($t) : $t;
     }
 
     private function payment(array $attrs = []): Payment
@@ -627,6 +627,7 @@ class AccountingTest extends TestCase
 
     public function test_overview_shows_income_year_to_date(): void
     {
+        $this->as($this->accountant);
         $bank = $this->account();
         $cash = $this->account(['kind' => 'CASH']);
         $this->op($bank, 'IN', 'CLIENT_PAYMENT', '5000000', '2026-02-10');

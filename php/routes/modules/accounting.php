@@ -31,11 +31,16 @@ Route::prefix('/accounting')->name('accounting.')->group(function () use ($read,
     Route::post('/operations', [OperationsController::class, 'store'])->middleware($manage)->name('operations.store');
     Route::post('/operations/transfer', [OperationsController::class, 'transfer'])->middleware($manage)->name('operations.transfer');
     Route::patch('/operations/{id}/category', [OperationsController::class, 'recategorize'])->whereUuid('id')->middleware($manage)->name('operations.recategorize');
-    Route::patch('/operations/{id}/invoice', [InvoicesController::class, 'set'])->whereUuid('id')->middleware($manage)->name('operations.invoice');
-    Route::delete('/operations/{id}/invoice', [InvoicesController::class, 'clear'])->whereUuid('id')->middleware($manage)->name('operations.invoice.clear');
+    Route::get('/operations/{id}/invoice-panel', [InvoicesController::class, 'txPanel'])->whereUuid('id')->middleware($read)->name('operations.invoice.panel');
+    Route::post('/operations/{id}/invoice-manual', [InvoicesController::class, 'manual'])->whereUuid('id')->middleware($manage)->name('operations.invoice.manual');
+    Route::post('/invoice-links', [InvoicesController::class, 'link'])->middleware($manage)->name('invoice.link');
+    Route::delete('/invoice-links/{id}', [InvoicesController::class, 'unlink'])->whereUuid('id')->middleware($manage)->name('invoice.unlink');
+    Route::get('/invoices/{id}/panel', [InvoicesController::class, 'invoicePanel'])->whereUuid('id')->middleware($read)->name('invoices.panel');
     Route::get('/invoices', [InvoicesController::class, 'index'])->middleware($read)->name('invoices');
     Route::post('/invoices/import', [InvoicesController::class, 'import'])->middleware($manage)->name('invoices.import');
     Route::post('/invoices/match', [InvoicesController::class, 'match'])->middleware($manage)->name('invoices.match');
+    Route::get('/debtors', [InvoicesController::class, 'debtors'])->middleware($read)->name('debtors');
+    Route::get('/debtors/act', [InvoicesController::class, 'act'])->middleware($read)->name('debtors.act');
     Route::get('/advances', [InvoicesController::class, 'advances'])->middleware($read)->name('advances');
     Route::delete('/operations/{id}', [OperationsController::class, 'destroy'])->whereUuid('id')->middleware($manage)->name('operations.destroy');
     Route::post('/import-crm', [OperationsController::class, 'importCrm'])->middleware($manage)->name('import');

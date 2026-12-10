@@ -191,8 +191,81 @@ if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 
+// После действия (форма POST/PATCH/DELETE → возврат на ту же страницу) остаёмся там, где были, а не в начале страницы
+const SCROLL_KEY = 'fluggi.scroll';
+document.addEventListener('submit', (e) => {
+    const form = e.target;
+    if (!(form instanceof HTMLFormElement) || (form.getAttribute('method') || 'get').toLowerCase() === 'get') return;
+    try {
+        sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ u: location.pathname + location.search, y: window.scrollY, t: Date.now() }));
+    } catch (err) {
+        // хранилище недоступно — страница просто откроется сверху
+    }
+});
+(() => {
+    try {
+        const saved = JSON.parse(sessionStorage.getItem(SCROLL_KEY) || 'null');
+        sessionStorage.removeItem(SCROLL_KEY);
+        if (saved && saved.u === location.pathname + location.search && Date.now() - saved.t < 20000) {
+            const go = () => window.scrollTo(0, saved.y);
+            history.scrollRestoration = 'manual';
+            go();
+            window.addEventListener('load', go, { once: true });
+            requestAnimationFrame(() => requestAnimationFrame(go));
+        }
+    } catch (err) {
+        // ничего не восстанавливаем
+    }
+})();
+
 window.Alpine = Alpine;
 Alpine.plugin(collapse);
+// Окно связи «счёт-фактура ↔ оплата»: открывается событием open-link {mode: 'tx'|'inv', id}; подгружает данные и подходящие варианты
+Alpine.data('invLinker', () => ({
+    d: null,
+    loading: false,
+    err: '',
+    amounts: {},
+    async open({ mode, id }) {
+        this.d = null;
+        this.err = '';
+        this.amounts = {};
+        this.loading = true;
+        this.$dispatch('open-modal', 'acc-link');
+        try {
+            const d = await window.api(mode === 'tx' ? `/accounting/operations/${id}/invoice-panel` : `/accounting/invoices/${id}/panel`);
+            const best = d.candidates.find((c) => c.match);
+            if (best) this.amounts[best.id] = String(Math.min(Number(best.left), Number(d.left)).toFixed(2));
+            this.d = d;
+        } catch (e) {
+            this.err = e.message;
+        }
+        this.loading = false;
+    },
+    fmt(v) {
+        return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(Number(v));
+    },
+}));
+// Вкладки: стрелки «влево/вправо», когда не все помещаются; активная вкладка всегда видна
+Alpine.data('tabsNav', () => ({
+    left: false,
+    right: false,
+    init() {
+        const nav = this.$refs.nav;
+        const update = () => {
+            this.left = nav.scrollLeft > 2;
+            this.right = nav.scrollLeft < nav.scrollWidth - nav.clientWidth - 2;
+        };
+        nav.addEventListener('scroll', update, { passive: true });
+        new ResizeObserver(update).observe(nav);
+        const active = nav.querySelector('[aria-current="page"]');
+        if (active) nav.scrollLeft = Math.max(0, active.offsetLeft - nav.clientWidth / 2 + active.offsetWidth / 2);
+        update();
+    },
+    go(dir) {
+        this.$refs.nav.scrollBy({ left: dir * Math.max(160, this.$refs.nav.clientWidth * 0.6), behavior: 'smooth' });
+    },
+}));
 Alpine.data('meetingPlanner', meetingPlanner);
 window.pipelineBoard = pipelineBoard;
 registerNotify(Alpine);

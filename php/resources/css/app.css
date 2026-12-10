@@ -80,6 +80,11 @@
     /* Вкладки-«таблетки» (<x-tabs>, вкладки карточек) */
     .tabs { @apply mb-4 flex max-w-full gap-1 overflow-x-auto rounded-full border border-white/80 bg-white/60 p-1 shadow-soft; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
+    .tabs-wrap { @apply relative mb-4 max-w-full; width: fit-content; }
+    .tabs-wrap > .tabs { @apply mb-0; }
+    .tabs-arrow { @apply absolute top-1/2 z-10 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/80 bg-white text-foreground shadow-soft; }
+    .tabs-arrow-left { @apply left-1; }
+    .tabs-arrow-right { @apply right-1; }
     .tab { @apply whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground; }
     .tab-active { @apply bg-white text-foreground shadow-soft; }
     @supports (width: fit-content) { .tabs { width: fit-content; } }

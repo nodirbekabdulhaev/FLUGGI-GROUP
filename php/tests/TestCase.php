@@ -6,10 +6,12 @@ use App\Auth\Access;
 use App\Auth\Passwords;
 use App\Auth\Sessions;
 use App\Http\Middleware\Authenticate;
+use App\Models\AccTransaction;
 use App\Models\Employee;
 use App\Models\Role;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\Accounting\InvoicesService;
 use App\Support\Outbox;
 use App\Support\Settings;
 use Database\Seeders\DatabaseSeeder;
@@ -84,5 +86,13 @@ abstract class TestCase extends BaseTestCase
         app()->instance(Access::class, $access);
 
         return $access;
+    }
+
+    /** Приход от клиента на банковский счёт принят по счёт-фактуре на всю сумму в день поступления (иначе это аванс и в выручку/налоговую базу не входит). */
+    protected function invoiced(AccTransaction $t, ?string $date = null): AccTransaction
+    {
+        InvoicesService::manual($t->id, 'T-'.substr($t->id, 0, 6), $date ?? $t->date->toDateString(), null);
+
+        return $t;
     }
 }

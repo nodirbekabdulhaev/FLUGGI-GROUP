@@ -35,7 +35,7 @@
             <x-table>
                 <thead><tr>
                     <th>{{ t('accounting.einvoice.date') }}</th><th>{{ t('accounting.einvoice.number') }}</th><th>{{ t('accounting.einvoice.buyer') }}</th>
-                    <th class="text-right">{{ t('accounting.fields.amount') }}</th><th>{{ t('accounting.einvoice.status') }}</th><th>{{ t('accounting.einvoice.operation') }}</th>
+                    <th class="text-right">{{ t('accounting.fields.amount') }}</th><th>{{ t('accounting.einvoice.status') }}</th><th class="text-right">{{ t('accounting.einvoice.unpaid') }}</th>@if ($canManage)<th></th>@endif
                 </tr></thead>
                 <tbody>
                 @foreach ($items as $i)
@@ -45,11 +45,16 @@
                         <td class="max-w-xs">{{ $i->buyer_name ?: '—' }}@if ($i->buyer_inn)<span class="block text-xs text-muted-foreground">{{ $i->buyer_inn }}</span>@endif</td>
                         <td class="whitespace-nowrap text-right tabular-nums">{{ money($i->amount) }}</td>
                         <td><x-badge :color="['ACCEPTED' => 'green', 'PENDING' => 'yellow', 'CANCELLED' => 'red'][$i->state] ?? 'gray'">{{ $i->status }}</x-badge></td>
-                        <td class="whitespace-nowrap text-xs">
-                            @if ($i->transaction)<a class="link" href="/accounting/operations?q={{ urlencode((string) $i->transaction->counterparty) }}">{{ d($i->transaction->date) }} · {{ $i->transaction->account?->name }}</a>
-                            @elseif ($i->state === 'ACCEPTED')<span class="text-muted-foreground">{{ t('accounting.einvoice.noOperation') }}</span>
+                        @php
+                            $left = max(0, (float) $i->amount - (float) $i->links->sum('amount'));
+                        @endphp
+                        <td class="whitespace-nowrap text-right text-xs tabular-nums">
+                            @if ($i->state === 'ACCEPTED')
+                                @if ($left > 0.004)<span class="text-warning">{{ money((string) round($left, 2)) }}</span>@else<span class="text-success">{{ t('accounting.einvoice.paid') }}</span>@endif
+                                @if ($i->links->isNotEmpty())<span class="block text-muted-foreground">{{ t('accounting.einvoice.payments', ['n' => $i->links->count()]) }}</span>@endif
                             @else —@endif
                         </td>
+                        @if ($canManage)<td class="text-right">@if ($i->state === 'ACCEPTED')<button type="button" class="btn btn-ghost btn-sm" x-data @click="$dispatch('open-link', { mode: 'inv', id: @js($i->id) })">{{ t('accounting.einvoice.attach') }}</button>@endif</td>@endif
                     </tr>
                 @endforeach
                 </tbody>
@@ -59,6 +64,7 @@
     </div>
 
     @if ($canManage)
+        @include('accounting.partials.invoice-modal')
         <x-modal name="inv-import" :title="t('accounting.einvoice.import')">
             <form method="POST" action="/accounting/invoices/import" enctype="multipart/form-data" class="space-y-4">
                 @csrf

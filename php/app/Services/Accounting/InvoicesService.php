@@ -4,81 +4,219 @@ namespace App\Services\Accounting;
 
 use App\Exceptions\BusinessRule;
 use App\Models\AccInvoice;
+use App\Models\AccInvoiceLink;
 use App\Models\AccTransaction;
 use App\Support\Audit;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
- * Счёт-фактуры по приходам от клиентов. Налоговая принимает выручку только по счёт-фактуре: в годовой отчёт приход попадает
- * по дате счёт-фактуры, а приход без неё (или со счёт-фактурой следующего года) — аванс.
+ * Связь счёт-фактур с приходами от клиентов. Налоговая принимает выручку только по счёт-фактуре: приход попадает в годовой отчёт и в базу
+ * IT Park по дате счёт-фактуры, которой он покрыт. Одна оплата может покрывать несколько счёт-фактур (сумма в UZS), одна счёт-фактура — оплачиваться
+ * частями. Часть оплаты, не покрытая счёт-фактурами, — аванс. Только банковские счета: у наличных и карт счёт-фактур нет.
  */
 final class InvoicesService
 {
-    public static function set(string $id, string $number, string $date): AccTransaction
+    /** Приход от клиента на банковский счёт: единственный вид операций, к которым привязываются счёт-фактуры. */
+    public static function eligible(AccTransaction $t): bool
     {
-        return DB::transaction(function () use ($id, $number, $date) {
-            $row = self::row($id);
-            $before = ['invoice_number' => $row->invoice_number, 'invoice_date' => $row->invoice_date?->toDateString()];
-            $row->forceFill(['invoice_number' => $number, 'invoice_date' => $date])->save();
-            // Та же принятая счёт-фактура из загруженной выгрузки — связываем с этим приходом
-            if (! AccInvoice::where('transaction_id', $row->id)->exists()) {
-                AccInvoice::where('state', AccInvoice::ACCEPTED)->whereNull('transaction_id')->where('number', $number)->whereDate('invoice_date', $date)->limit(1)->update(['transaction_id' => $row->id]);
-            }
-            Audit::log('accounting.operation.invoice', 'acc_transaction', $row->id, Audit::diff($before, ['invoice_number' => $number, 'invoice_date' => $date], ['invoice_number', 'invoice_date']));
+        return $t->direction === 'IN' && $t->category === 'CLIENT_PAYMENT' && $t->account && $t->account->kind === 'BANK';
+    }
 
-            return $row;
+    /** Сумма операции в UZS (null — нет курса). */
+    public static function uzs(AccTransaction $t): ?BigDecimal
+    {
+        $t->loadMissing(['account', 'payment:id,amount_uzs']);
+
+        return Accounting::toUzs((string) $t->amount, $t->account?->currency ?? 'UZS', $t->date->toDateString(), $t->payment?->amount_uzs === null ? null : (string) $t->payment->amount_uzs);
+    }
+
+    private static function dec(string $v): BigDecimal
+    {
+        return BigDecimal::of($v);
+    }
+
+    /** Покрыто счёт-фактурами по операциям: [id операции => сумма]. */
+    private static function coveredByTx(array $txIds): array
+    {
+        if (! $txIds) {
+            return [];
+        }
+
+        return AccInvoiceLink::query()->whereIn('transaction_id', $txIds)->selectRaw('transaction_id, SUM(amount) AS s')->groupBy('transaction_id')->pluck('s', 'transaction_id')->map(fn ($v) => self::dec((string) $v))->all();
+    }
+
+    private static function paidByInvoice(array $invIds): array
+    {
+        if (! $invIds) {
+            return [];
+        }
+
+        return AccInvoiceLink::query()->whereIn('invoice_id', $invIds)->selectRaw('invoice_id, SUM(amount) AS s')->groupBy('invoice_id')->pluck('s', 'invoice_id')->map(fn ($v) => self::dec((string) $v))->all();
+    }
+
+    public static function remainingTx(AccTransaction $t): BigDecimal
+    {
+        $total = self::uzs($t) ?? BigDecimal::zero();
+
+        return BigDecimal::max($total->minus(self::coveredByTx([$t->id])[$t->id] ?? BigDecimal::zero()), BigDecimal::zero());
+    }
+
+    public static function remainingInvoice(AccInvoice $i): BigDecimal
+    {
+        return BigDecimal::max(self::dec((string) $i->amount)->minus(self::paidByInvoice([$i->id])[$i->id] ?? BigDecimal::zero()), BigDecimal::zero());
+    }
+
+    /** Покрыть часть счёт-фактуры оплатой: сумма в UZS не больше остатка ни у оплаты, ни у счёт-фактуры. */
+    public static function allocate(string $invoiceId, string $txId, string $amount): AccInvoiceLink
+    {
+        return DB::transaction(function () use ($invoiceId, $txId, $amount) {
+            $inv = AccInvoice::lockForUpdate()->findOrFail($invoiceId);
+            $tx = AccTransaction::lockForUpdate()->findOrFail($txId);
+            $amount = self::dec($amount)->toScale(2);
+            if (! $amount->isPositive()) {
+                throw new BusinessRule(t('accounting.invoice.amountRequired'));
+            }
+            if ($inv->state !== AccInvoice::ACCEPTED) {
+                throw new BusinessRule(t('accounting.invoice.notAccepted'));
+            }
+            if (! self::eligible($tx)) {
+                throw new BusinessRule(t('accounting.invoice.onlyClientPayment'));
+            }
+            if (self::uzs($tx) === null) {
+                throw new BusinessRule(t('accounting.invoice.noRate'));
+            }
+            if ($amount->isGreaterThan(self::remainingTx($tx))) {
+                throw new BusinessRule(t('accounting.invoice.overPayment', ['left' => money((string) self::remainingTx($tx)->toScale(2))]));
+            }
+            if ($amount->isGreaterThan(self::remainingInvoice($inv))) {
+                throw new BusinessRule(t('accounting.invoice.overInvoice', ['left' => money((string) self::remainingInvoice($inv)->toScale(2))]));
+            }
+            $link = AccInvoiceLink::where('invoice_id', $inv->id)->where('transaction_id', $tx->id)->first();
+            $old = $link ? (string) $link->amount : null;
+            if ($link) {
+                $link->forceFill(['amount' => (string) self::dec((string) $link->amount)->plus($amount)->toScale(2)])->save();
+            } else {
+                $link = AccInvoiceLink::create(['invoice_id' => $inv->id, 'transaction_id' => $tx->id, 'amount' => (string) $amount, 'created_by_id' => access()->id()]);
+            }
+            Audit::log('accounting.invoice.link', 'acc_transaction', $tx->id, ['invoice' => ['old' => $old, 'new' => $inv->number.' · '.$link->amount]]);
+
+            return $link;
         });
     }
 
-    public static function clear(string $id): AccTransaction
+    public static function unlink(string $linkId): void
     {
-        return DB::transaction(function () use ($id) {
-            $row = self::row($id);
-            $before = ['invoice_number' => $row->invoice_number, 'invoice_date' => $row->invoice_date?->toDateString()];
-            $row->forceFill(['invoice_number' => null, 'invoice_date' => null])->save();
-            AccInvoice::where('transaction_id', $row->id)->update(['transaction_id' => null]);
-            Audit::log('accounting.operation.invoice', 'acc_transaction', $row->id, Audit::diff($before, ['invoice_number' => null, 'invoice_date' => null], ['invoice_number', 'invoice_date']));
-
-            return $row;
+        DB::transaction(function () use ($linkId) {
+            $link = AccInvoiceLink::lockForUpdate()->findOrFail($linkId);
+            $inv = AccInvoice::find($link->invoice_id);
+            Audit::log('accounting.invoice.unlink', 'acc_transaction', $link->transaction_id, ['invoice' => ['old' => ($inv?->number ?? '').' · '.$link->amount, 'new' => null]]);
+            $link->delete();
+            if ($inv && str_starts_with($inv->external_id, 'manual:')) {
+                $inv->delete();   // введённая вручную счёт-фактура без оплат не нужна
+            }
         });
+    }
+
+    /** Счёт-фактура, которой нет в выгрузке: вводится по номеру, дате и сумме; сразу покрывается этой оплатой. */
+    public static function manual(string $txId, string $number, string $date, ?string $amount): AccInvoiceLink
+    {
+        return DB::transaction(function () use ($txId, $number, $date, $amount) {
+            $tx = AccTransaction::with('account')->lockForUpdate()->findOrFail($txId);
+            if (! self::eligible($tx)) {
+                throw new BusinessRule(t('accounting.invoice.onlyClientPayment'));
+            }
+            $left = self::remainingTx($tx);
+            $sum = $amount === null || trim($amount) === '' ? $left : self::dec($amount)->toScale(2);
+            if (! $sum->isPositive() || $sum->isGreaterThan($left)) {
+                throw new BusinessRule(t('accounting.invoice.overPayment', ['left' => money((string) $left->toScale(2))]));
+            }
+            $inv = AccInvoice::create(['external_id' => 'manual:'.Str::uuid(), 'number' => $number, 'invoice_date' => $date, 'status' => t('accounting.einvoice.manual'), 'state' => AccInvoice::ACCEPTED,
+                'buyer_name' => $tx->counterparty, 'amount' => (string) $sum]);
+
+            return self::allocate($inv->id, $tx->id, (string) $sum);
+        });
+    }
+
+    /** Оплаты, куда можно отнести счёт-фактуру, ближайшие по названию клиента и дате первыми. */
+    public static function candidatesForInvoice(AccInvoice $inv): Collection
+    {
+        $key = EInvoices::nameKey($inv->buyer_name);
+        $txs = AccTransaction::query()->with(['account', 'payment:id,amount_uzs'])->where('direction', 'IN')->where('category', 'CLIENT_PAYMENT')
+            ->whereHas('account', fn ($a) => $a->where('kind', 'BANK'))->orderByDesc('date')->limit(500)->get();
+        $covered = self::coveredByTx($txs->pluck('id')->all());
+
+        return $txs->map(function ($t) use ($covered, $key, $inv) {
+            $total = self::uzs($t);
+            $left = $total ? BigDecimal::max($total->minus($covered[$t->id] ?? BigDecimal::zero()), BigDecimal::zero()) : BigDecimal::zero();
+
+            return ['id' => $t->id, 'date' => $t->date->format('d.m.Y'), 'who' => (string) $t->counterparty, 'account' => $t->account?->name, 'total' => $total ? (string) $total->toScale(2) : null, 'left' => (string) $left->toScale(2),
+                'match' => self::sameName($key, EInvoices::nameKey($t->counterparty)), 'diff' => $inv->invoice_date ? abs($t->date->diffInDays($inv->invoice_date)) : 9999];
+        })->filter(fn ($c) => BigDecimal::of($c['left'])->isPositive())
+            ->sortBy([['match', 'desc'], ['diff', 'asc']])->take(60)->values();
+    }
+
+    /** Принятые счёт-фактуры с остатком, куда можно отнести оплату. */
+    public static function candidatesForTx(AccTransaction $t): Collection
+    {
+        $key = EInvoices::nameKey($t->counterparty);
+        $invs = AccInvoice::query()->where('state', AccInvoice::ACCEPTED)->orderByDesc('invoice_date')->limit(500)->get();
+        $paid = self::paidByInvoice($invs->pluck('id')->all());
+
+        return $invs->map(function ($i) use ($paid, $key, $t) {
+            $left = BigDecimal::max(self::dec((string) $i->amount)->minus($paid[$i->id] ?? BigDecimal::zero()), BigDecimal::zero());
+
+            return ['id' => $i->id, 'date' => $i->invoice_date?->format('d.m.Y'), 'number' => $i->number, 'who' => (string) $i->buyer_name, 'total' => (string) $i->amount, 'left' => (string) $left->toScale(2),
+                'match' => self::sameName($key, EInvoices::nameKey($i->buyer_name)), 'diff' => $i->invoice_date ? abs($t->date->diffInDays($i->invoice_date)) : 9999];
+        })->filter(fn ($c) => BigDecimal::of($c['left'])->isPositive())
+            ->sortBy([['match', 'desc'], ['diff', 'asc']])->take(60)->values();
+    }
+
+    public static function sameName(string $a, string $b): bool
+    {
+        return strlen($a) >= 3 && strlen($b) >= 3 && ($a === $b || str_contains($a, $b) || str_contains($b, $a));
     }
 
     /**
-     * Авансы на конец года: приходы от клиентов до конца года включительно без счёт-фактуры или со счёт-фактурой позже.
+     * Авансы на конец дня $date: банковские приходы от клиентов до даты включительно и часть, не покрытая счёт-фактурами, датированными до даты включительно.
      *
-     * @return Collection<int,AccTransaction>
+     * @return list<array{tx:AccTransaction,total:BigDecimal,covered:BigDecimal,remaining:BigDecimal}>
      */
-    public static function advances(int $year): Collection
+    public static function advanceRows(string $date): array
     {
-        $end = $year.'-12-31';
-
-        return AccTransaction::query()->with(['account', 'payment:id,number'])
-            ->where('direction', 'IN')->where('category', 'CLIENT_PAYMENT')->whereDate('date', '<=', $end)
-            ->where(fn ($w) => $w->whereNull('invoice_date')->orWhereDate('invoice_date', '>', $end))
-            ->orderBy('date')->orderBy('created_at')->get();
-    }
-
-    /** Итог по валютам счетов. @return array<string,string> */
-    public static function totals(Collection $rows): array
-    {
-        $sum = [];
-        foreach ($rows as $r) {
-            $cur = $r->account?->currency ?? 'UZS';
-            $sum[$cur] = ($sum[$cur] ?? BigDecimal::zero())->plus((string) $r->amount);
+        $txs = AccTransaction::query()->with(['account', 'payment:id,amount_uzs', 'invoiceLinks'])->where('direction', 'IN')->where('category', 'CLIENT_PAYMENT')
+            ->whereDate('date', '<=', $date)->whereHas('account', fn ($a) => $a->where('kind', 'BANK'))->orderBy('date')->orderBy('created_at')->get();
+        $out = [];
+        foreach ($txs as $t) {
+            $total = self::uzs($t);
+            if ($total === null) {
+                continue;
+            }
+            $covered = BigDecimal::zero();
+            foreach ($t->invoiceLinks as $l) {
+                if ($l->invoice && $l->invoice->state === AccInvoice::ACCEPTED && $l->invoice->invoice_date && $l->invoice->invoice_date->toDateString() <= $date) {
+                    $covered = $covered->plus((string) $l->amount);
+                }
+            }
+            $rest = BigDecimal::max($total->minus($covered), BigDecimal::zero());
+            if ($rest->isPositive()) {
+                $out[] = ['tx' => $t, 'total' => $total, 'covered' => $covered, 'remaining' => $rest];
+            }
         }
 
-        return array_map(fn ($v) => (string) $v->toScale(2), $sum);
+        return $out;
     }
 
-    private static function row(string $id): AccTransaction
+    public static function advances(int $year): array
     {
-        $row = AccTransaction::lockForUpdate()->findOrFail($id);
-        if ($row->direction !== 'IN' || $row->category !== 'CLIENT_PAYMENT') {
-            throw new BusinessRule(t('accounting.invoice.onlyClientPayment'));
-        }
+        return self::advanceRows($year.'-12-31');
+    }
 
-        return $row;
+    /** Итог авансов, UZS. */
+    public static function advanceTotal(string $date): BigDecimal
+    {
+        return array_reduce(self::advanceRows($date), fn (BigDecimal $s, $r) => $s->plus($r['remaining']), BigDecimal::zero());
     }
 }

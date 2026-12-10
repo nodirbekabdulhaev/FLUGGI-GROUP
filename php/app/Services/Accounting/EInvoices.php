@@ -4,6 +4,7 @@ namespace App\Services\Accounting;
 
 use App\Exceptions\BusinessRule;
 use App\Models\AccInvoice;
+use App\Models\AccInvoiceLink;
 use App\Models\AccTransaction;
 use App\Support\Audit;
 use Brick\Math\BigDecimal;
@@ -142,9 +143,8 @@ final class EInvoices
                     $updated++;
                 }
                 $inv->save();
-                if ($inv->state !== AccInvoice::ACCEPTED && $inv->transaction_id) {
-                    self::release($inv);
-                    $released++;
+                if ($inv->state !== AccInvoice::ACCEPTED && AccInvoiceLink::where('invoice_id', $inv->id)->delete() > 0) {
+                    $released++;   // отменённая или ожидающая счёт-фактура ничего не покрывает: оплаты снова авансы
                 }
             }
             $matched = self::match();
@@ -154,44 +154,29 @@ final class EInvoices
         });
     }
 
-    /** Снимает привязку: у прихода очищается счёт-фактура (если она именно эта). */
-    private static function release(AccInvoice $inv): void
-    {
-        $tx = AccTransaction::lockForUpdate()->find($inv->transaction_id);
-        if ($tx && $tx->invoice_number === $inv->number) {
-            $tx->forceFill(['invoice_number' => null, 'invoice_date' => null])->save();
-            Audit::log('accounting.operation.invoice', 'acc_transaction', $tx->id, ['invoice_number' => ['old' => $inv->number, 'new' => null]]);
-        }
-        $inv->forceFill(['transaction_id' => null])->save();
-    }
-
     /**
-     * Принятые счёт-фактуры без пары → приходы от клиентов без счёт-фактуры: та же сумма, то же название клиента, дата в пределах года.
+     * Принятые счёт-фактуры без оплат → банковские приходы от клиентов без счёт-фактур: та же сумма (UZS), то же название клиента, дата в пределах года.
      * Каждый приход и каждая счёт-фактура используются один раз; при нескольких подходящих берётся ближайший по дате.
+     * Остальное (частичные оплаты, одна оплата на несколько счёт-фактур) прикрепляется вручную.
      */
     public static function match(): int
     {
-        $invoices = AccInvoice::where('state', AccInvoice::ACCEPTED)->whereNull('transaction_id')->whereNotNull('invoice_date')->orderBy('invoice_date')->get();
+        $covered = AccInvoiceLink::query()->pluck('invoice_id')->unique()->all();
+        $invoices = AccInvoice::where('state', AccInvoice::ACCEPTED)->whereNotIn('id', $covered)->whereNotNull('invoice_date')->where('amount', '>', 0)->orderBy('invoice_date')->get();
         if ($invoices->isEmpty()) {
             return 0;
         }
-        $ops = AccTransaction::query()->where('direction', 'IN')->where('category', 'CLIENT_PAYMENT')->whereNull('invoice_date')
-            ->whereNotIn('id', AccInvoice::whereNotNull('transaction_id')->select('transaction_id'))->get()
-            ->map(fn ($o) => ['row' => $o, 'key' => self::nameKey($o->counterparty), 'amount' => (string) BigDecimal::of((string) $o->amount)->toScale(2)]);
+        $ops = AccTransaction::query()->with(['account', 'payment:id,amount_uzs'])->where('direction', 'IN')->where('category', 'CLIENT_PAYMENT')
+            ->whereHas('account', fn ($a) => $a->where('kind', 'BANK'))->whereNotIn('id', AccInvoiceLink::query()->select('transaction_id'))->get()
+            ->map(fn ($o) => ['row' => $o, 'key' => self::nameKey($o->counterparty), 'amount' => ($u = InvoicesService::uzs($o)) ? (string) $u->toScale(2) : null]);
         $used = [];
         $n = 0;
         foreach ($invoices as $inv) {
             $key = self::nameKey($inv->buyer_name);
-            if (strlen($key) < 3) {
-                continue;
-            }
             $best = null;
             $bestDiff = PHP_INT_MAX;
             foreach ($ops as $i => $o) {
-                if (isset($used[$i]) || $o['amount'] !== (string) $inv->amount || strlen($o['key']) < 3) {
-                    continue;
-                }
-                if ($o['key'] !== $key && ! str_contains($o['key'], $key) && ! str_contains($key, $o['key'])) {
+                if (isset($used[$i]) || $o['amount'] !== (string) $inv->amount || ! InvoicesService::sameName($key, $o['key'])) {
                     continue;
                 }
                 $diff = abs($o['row']->date->diffInDays($inv->invoice_date));
@@ -204,10 +189,7 @@ final class EInvoices
                 continue;
             }
             $used[$best] = true;
-            $tx = $ops[$best]['row'];
-            $tx->forceFill(['invoice_number' => $inv->number, 'invoice_date' => $inv->invoice_date->toDateString()])->save();
-            $inv->forceFill(['transaction_id' => $tx->id])->save();
-            Audit::log('accounting.operation.invoice', 'acc_transaction', $tx->id, ['invoice_number' => ['old' => null, 'new' => $inv->number], 'invoice_date' => ['old' => null, 'new' => $inv->invoice_date->toDateString()]]);
+            InvoicesService::allocate($inv->id, $ops[$best]['row']->id, (string) $inv->amount);
             $n++;
         }
 
@@ -217,7 +199,7 @@ final class EInvoices
     /** Фильтр списка: state, year, q. */
     public static function query(array $f)
     {
-        $q = AccInvoice::query()->with('transaction');
+        $q = AccInvoice::query()->with('links');
         if (in_array($f['state'] ?? '', [AccInvoice::ACCEPTED, AccInvoice::PENDING, AccInvoice::CANCELLED], true)) {
             $q->where('state', $f['state']);
         }

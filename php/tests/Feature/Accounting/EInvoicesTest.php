@@ -69,9 +69,9 @@ class EInvoicesTest extends TestCase
         $this->actingAsUser($user)->post('/accounting/invoices/import', ['file' => $file])->assertSessionHasNoErrors();
 
         $this->assertSame(3, AccInvoice::count());
-        $ok->refresh();
-        $this->assertSame(['FK-03/26-1', '2026-03-10'], [$ok->invoice_number, $ok->invoice_date->toDateString()]);
-        $this->assertNull($wait->refresh()->invoice_date);                       // ожидает подписи — не принята
+        $link = $ok->invoiceLinks()->first();
+        $this->assertSame(['FK-03/26-1', '2026-03-10'], [$link->invoice->number, $link->invoice->invoice_date->toDateString()]);
+        $this->assertSame(0, $wait->invoiceLinks()->count());                    // ожидает подписи — не принята
         $this->assertSame('3800000.00', (string) AnnualReport::components(2026)['revenueIn']->toScale(2));
 
         // повторная загрузка: «ожидает» стал подтверждённым, первый — отменён
@@ -83,8 +83,8 @@ class EInvoicesTest extends TestCase
         $this->actingAsUser($user)->post('/accounting/invoices/import', ['file' => $file])->assertSessionHasNoErrors();
 
         $this->assertSame(3, AccInvoice::count());
-        $this->assertNull($ok->refresh()->invoice_date);
-        $this->assertSame('FK-03/26-2', $wait->refresh()->invoice_number);
+        $this->assertSame(0, $ok->invoiceLinks()->count());
+        $this->assertSame('FK-03/26-2', $wait->invoiceLinks()->first()->invoice->number);
         $this->assertSame('9000000.00', (string) AnnualReport::components(2026)['revenueIn']->toScale(2));
         $this->actingAsUser($user)->get('/accounting/invoices')->assertOk()->assertSee('FK-03/26-2');
         $this->actingAsUser($user)->get('/accounting/invoices?state=CANCELLED')->assertOk();

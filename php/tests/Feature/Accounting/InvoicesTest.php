@@ -2,79 +2,139 @@
 
 namespace Tests\Feature\Accounting;
 
+use App\Exceptions\BusinessRule;
 use App\Models\AccAccount;
+use App\Models\AccInvoice;
+use App\Models\AccInvoiceLink;
 use App\Models\AccTransaction;
 use App\Services\Accounting\Accounting;
 use App\Services\Accounting\AnnualReport;
+use App\Services\Accounting\Debtors;
 use App\Services\Accounting\InvoicesService;
 use App\Services\Accounting\Statements;
 use App\Services\Accounting\TaxesService;
 use App\Services\Accounting\TaxPayrollService;
 use Tests\TestCase;
 
-/** Счёт-фактуры: выручка года — по дате счёт-фактуры, приход без неё — аванс. */
+/** Счёт-фактуры и оплаты: выручка года — по дате счёт-фактуры, одна оплата покрывает несколько счёт-фактур, остаток — аванс. */
 class InvoicesTest extends TestCase
 {
-    private function bank(): AccAccount
+    private function bank(string $kind = 'BANK'): AccAccount
     {
-        return AccAccount::create(['name' => 'Bank', 'kind' => 'BANK', 'currency' => 'UZS', 'opening_balance' => '0', 'opening_date' => '2025-12-31', 'crm_methods' => []]);
+        return AccAccount::create(['name' => $kind, 'kind' => $kind, 'currency' => 'UZS', 'opening_balance' => '0', 'opening_date' => '2025-12-31', 'crm_methods' => []]);
     }
 
-    private function pay(AccAccount $acc, string $amount, string $date): AccTransaction
+    private function pay(AccAccount $acc, string $amount, string $date, string $who = 'Test MChJ'): AccTransaction
     {
-        return AccTransaction::create(['account_id' => $acc->id, 'direction' => 'IN', 'category' => 'CLIENT_PAYMENT', 'amount' => $amount, 'date' => $date, 'counterparty' => 'Test MChJ']);
+        return AccTransaction::create(['account_id' => $acc->id, 'direction' => 'IN', 'category' => 'CLIENT_PAYMENT', 'amount' => $amount, 'date' => $date, 'counterparty' => $who]);
     }
 
-    public function test_revenue_follows_invoice_date_and_rest_is_advance(): void
+    private function inv(string $number, string $date, string $amount, string $buyer = 'Test MChJ', string $state = 'ACCEPTED'): AccInvoice
+    {
+        return AccInvoice::create(['external_id' => 'x-'.$number, 'number' => $number, 'invoice_date' => $date, 'status' => 'Подтверждён', 'state' => $state, 'buyer_name' => $buyer, 'amount' => $amount]);
+    }
+
+    private function n(mixed $v): string
+    {
+        return (string) $v->toScale(2);
+    }
+
+    public function test_one_payment_covers_several_invoices_and_the_rest_is_advance(): void
     {
         $this->as($this->user('ACCOUNTANT'));
         $bank = $this->bank();
-        $a = $this->pay($bank, '10000000', '2026-03-10');   // со счёт-фактурой в этом году
-        $b = $this->pay($bank, '4000000', '2026-12-05');    // счёт-фактура в январе 2027 — аванс 2026
-        $c = $this->pay($bank, '1000000', '2026-06-01');    // без счёт-фактуры — аванс
-        $d = $this->pay($bank, '2000000', '2025-11-05');    // оплата прошлого года, счёт-фактура 2026 — выручка 2026
+        $p = $this->pay($bank, '200000000', '2026-03-01');
+        $a = $this->inv('A-1', '2026-03-10', '45000000');
+        $b = $this->inv('A-2', '2026-04-10', '50000000');
+        $c = $this->inv('A-3', '2027-01-09', '105000000');   // следующий год
 
-        InvoicesService::set($a->id, '15', '2026-03-12');
-        InvoicesService::set($b->id, '88', '2027-01-09');
-        InvoicesService::set($d->id, '3', '2026-02-02');
-
-        $this->assertSame('12000000.00', (string) AnnualReport::components(2026)['revenueIn']->toScale(2));
-        $this->assertSame('5000000.00', (string) AnnualReport::advancesAt('2026-12-31')->toScale(2));
-        $this->assertSame('5000000.00', (string) Statements::closing(2026)['670']['v']->toScale(2));
-
+        foreach ([$a, $b, $c] as $i) {
+            InvoicesService::allocate($i->id, $p->id, (string) $i->amount);
+        }
+        $this->assertSame('0.00', $this->n(InvoicesService::remainingTx($p)));
+        $this->assertSame('95000000.00', $this->n(AnnualReport::components(2026)['revenueIn']));       // только счёт-фактуры 2026 года
+        $this->assertSame('105000000.00', $this->n(AnnualReport::advancesAt('2026-12-31')));            // счёт-фактура 2027 — пока аванс
+        $this->assertSame('105000000.00', $this->n(Statements::closing(2026)['670']['v']));
         $rows = InvoicesService::advances(2026);
-        $this->assertEqualsCanonicalizing([$b->id, $c->id], $rows->pluck('id')->all());
-        $this->assertSame(['UZS' => '5000000.00'], InvoicesService::totals($rows));
+        $this->assertCount(1, $rows);
+        $this->assertSame('105000000.00', $this->n($rows[0]['remaining']));
+        $this->assertSame('200000000.00', $this->n(AnnualReport::advancesAt('2026-03-05')));   // 05.03 счёт-фактур ещё нет — вся оплата аванс
 
-        InvoicesService::clear($a->id);
-        $this->assertSame('2000000.00', (string) AnnualReport::components(2026)['revenueIn']->toScale(2));
+        // 2027: вся оплата покрыта счёт-фактурами 2026–2027
+        $this->assertSame('105000000.00', $this->n(AnnualReport::components(2027)['revenueIn']));
+        $this->assertSame('0.00', $this->n(AnnualReport::advancesAt('2027-12-31')));
     }
 
-    public function test_http_set_clear_and_only_client_payment(): void
+    public function test_limits_cash_and_unconfirmed(): void
+    {
+        $this->as($this->user('ACCOUNTANT'));
+        $bank = $this->bank();
+        $p = $this->pay($bank, '10000000', '2026-03-01');
+        $i = $this->inv('L-1', '2026-03-05', '8000000');
+
+        InvoicesService::allocate($i->id, $p->id, '6000000');
+        InvoicesService::allocate($i->id, $p->id, '2000000');                       // докладывается в ту же связь
+        $this->assertSame('8000000.00', (string) AccInvoiceLink::first()->amount);
+        $this->assertSame('2000000.00', $this->n(InvoicesService::remainingTx($p)));
+        try {
+            InvoicesService::allocate($this->inv('L-2', '2026-03-06', '9000000')->id, $p->id, '3000000');   // больше свободного остатка оплаты
+            $this->fail('expected over-payment');
+        } catch (BusinessRule $e) {
+            $this->assertStringContainsString('2', $e->getMessage());
+        }
+        try {
+            InvoicesService::allocate($i->id, $this->pay($bank, '1000000', '2026-03-02')->id, '1000000');  // счёт-фактура уже оплачена полностью
+            $this->fail('expected over-invoice');
+        } catch (BusinessRule) {
+        }
+        $this->expectException(BusinessRule::class);
+        InvoicesService::allocate($this->inv('L-3', '2026-03-07', '1000', 'X', 'PENDING')->id, $p->id, '1000');   // ожидающая не засчитывается
+    }
+
+    public function test_cash_payment_has_no_invoices(): void
+    {
+        $user = $this->user('ACCOUNTANT');
+        $cash = $this->pay($this->bank('CASH'), '500000', '2026-04-01');
+        $i = $this->inv('C-1', '2026-04-02', '500000');
+
+        $this->expectException(BusinessRule::class);
+        try {
+            InvoicesService::allocate($i->id, $cash->id, '500000');
+        } finally {
+            $this->actingAsUser($user)->getJson('/accounting/operations/'.$cash->id.'/invoice-panel')->assertNotFound();
+        }
+    }
+
+    public function test_http_panels_link_unlink_manual_and_permissions(): void
     {
         $user = $this->user('ACCOUNTANT');
         $bank = $this->bank();
-        $row = $this->pay($bank, '500000', '2026-04-01');
+        $p = $this->pay($bank, '5000000', '2026-05-01', 'Alfa Textile MCHJ');
+        $i = $this->inv('H-1', '2026-05-03', '3000000', '"ALFA TEXTILE" MCHJ');
 
-        $this->actingAsUser($user)->patch('/accounting/operations/'.$row->id.'/invoice', ['invoice_number' => 'SF-7', 'invoice_date' => '2026-04-05'])->assertSessionHasNoErrors();
-        $row->refresh();
-        $this->assertSame(['SF-7', '2026-04-05'], [$row->invoice_number, $row->invoice_date->toDateString()]);
-        $this->actingAsUser($user)->get('/accounting/operations')->assertOk()->assertSee('SF-7');
-        $this->actingAsUser($user)->get('/accounting/advances?year=2026')->assertOk();
+        $panel = $this->actingAsUser($user)->getJson('/accounting/operations/'.$p->id.'/invoice-panel')->assertOk()->json();
+        $this->assertSame($i->id, $panel['candidates'][0]['id']);
+        $this->assertTrue($panel['candidates'][0]['match']);
+        $this->actingAsUser($user)->getJson('/accounting/invoices/'.$i->id.'/panel')->assertOk()->assertJsonPath('candidates.0.id', $p->id);
 
-        $this->actingAsUser($user)->patch('/accounting/operations/'.$row->id.'/invoice', ['invoice_number' => '', 'invoice_date' => '2026-04-05'])->assertSessionHasErrors('invoice_number');
-        $this->actingAsUser($user)->delete('/accounting/operations/'.$row->id.'/invoice')->assertSessionHasNoErrors();
-        $this->assertNull($row->refresh()->invoice_date);
+        $this->actingAsUser($user)->post('/accounting/invoice-links', ['transaction_id' => $p->id, 'amounts' => [$i->id => '3 000 000']])->assertSessionHasNoErrors();
+        $this->assertSame('3000000.00', (string) AccInvoiceLink::first()->amount);
+        $this->actingAsUser($user)->get('/accounting/operations')->assertOk()->assertSee('H-1');
+        $this->actingAsUser($user)->get('/accounting/invoices')->assertOk();
+        $this->actingAsUser($user)->get('/accounting/advances?year=2026')->assertOk()->assertSee('Alfa Textile');
 
-        $out = AccTransaction::create(['account_id' => $bank->id, 'direction' => 'OUT', 'category' => 'SUPPLIER', 'amount' => '1000', 'date' => '2026-04-02', 'counterparty' => 'X']);
-        $this->actingAsUser($user)->patch('/accounting/operations/'.$out->id.'/invoice', ['invoice_number' => '1', 'invoice_date' => '2026-04-05'])->assertSessionHasErrors();
-        $this->assertNull($out->refresh()->invoice_date);
-    }
+        // остаток оплаты 2 млн вводится вручную (счёт-фактуры нет в выгрузке)
+        $this->actingAsUser($user)->post('/accounting/operations/'.$p->id.'/invoice-manual', ['invoice_number' => 'M-7', 'invoice_date' => '2026-05-20', 'amount' => '2000000'])->assertSessionHasNoErrors();
+        $this->assertSame(2, AccInvoiceLink::count());
+        $this->assertSame('0.00', $this->n(InvoicesService::remainingTx($p)));
 
-    public function test_read_only_role_cannot_set_invoice(): void
-    {
-        $row = $this->pay($this->bank(), '500000', '2026-04-01');
-        $this->actingAsUser($this->user('MANAGER'))->patch('/accounting/operations/'.$row->id.'/invoice', ['invoice_number' => '1', 'invoice_date' => '2026-04-05'])->assertForbidden();
+        $manual = AccInvoiceLink::whereHas('invoice', fn ($q) => $q->where('number', 'M-7'))->first();
+        $this->actingAsUser($user)->delete('/accounting/invoice-links/'.$manual->id)->assertSessionHasNoErrors();
+        $this->assertSame(1, AccInvoiceLink::count());
+        $this->assertNull(AccInvoice::where('number', 'M-7')->first());                                  // ручная без оплат удаляется
+        $this->actingAsUser($user)->post('/accounting/invoice-links', ['transaction_id' => $p->id, 'amounts' => [$i->id => '']])->assertSessionHas('error');
+
+        $this->actingAsUser($this->user('MANAGER'))->post('/accounting/invoice-links', ['transaction_id' => $p->id, 'amounts' => [$i->id => '1']])->assertForbidden();
     }
 
     public function test_it_park_base_follows_invoice_month(): void
@@ -85,17 +145,36 @@ class InvoicesTest extends TestCase
             TaxPayrollService::calculate($m);
         }
         $bank = $this->bank();
-        $a = $this->pay($bank, '10000000', '2026-08-28');
-        $b = $this->pay($bank, '5000000', '2026-08-30');   // без счёт-фактуры — в базу августа не входит
-        InvoicesService::set($a->id, '1', '2026-08-31');
+        $p = $this->pay($bank, '15000000', '2026-08-28');
+        InvoicesService::allocate($this->inv('T-1', '2026-08-31', '10000000')->id, $p->id, '10000000');   // 5 млн остались без счёт-фактуры
 
-        $this->assertSame('10000000.00', (string) TaxesService::bankIncome('2026-08')['total']->toScale(2));
-        $this->assertSame('0.00', (string) TaxesService::bankIncome('2026-09')['total']->toScale(2));
+        $this->assertSame('10000000.00', $this->n(TaxesService::bankIncome('2026-08')['total']));
+        $this->assertSame('0.00', $this->n(TaxesService::bankIncome('2026-09')['total']));
         $this->assertSame('100000.00', (string) TaxesService::forPeriod('2026-09')['taxes']['TAX_ITPARK']['due']);
 
-        InvoicesService::set($b->id, '2', '2026-09-02');   // принята в сентябре — налог в сентябре
-        $this->assertSame('5000000.00', (string) TaxesService::bankIncome('2026-09')['total']->toScale(2));
-        $this->assertSame('10000000.00', (string) TaxesService::bankIncome('2026-08')['total']->toScale(2));
-        $this->assertSame('50000.00', (string) TaxesService::forPeriod('2026-10')['taxes']['TAX_ITPARK']['due']);   // IT Park платится в следующем месяце
+        InvoicesService::allocate($this->inv('T-2', '2026-09-02', '5000000')->id, $p->id, '5000000');      // принята в сентябре — налог в сентябре
+        $this->assertSame('5000000.00', $this->n(TaxesService::bankIncome('2026-09')['total']));
+        $this->assertSame('10000000.00', $this->n(TaxesService::bankIncome('2026-08')['total']));
+        $this->assertSame('50000.00', (string) TaxesService::forPeriod('2026-10')['taxes']['TAX_ITPARK']['due']);
+    }
+
+    public function test_debtors_and_reconciliation_act(): void
+    {
+        $user = $this->user('ACCOUNTANT');
+        $bank = $this->bank();
+        $this->inv('D-1', '2026-02-01', '45000000', '"BETA TRADE" MCHJ');
+        $this->inv('D-2', '2026-03-01', '50000000', '"BETA TRADE" MCHJ');
+        $this->inv('D-9', '2026-03-02', '7000000', '"GAMMA" MCHJ', 'CANCELLED');                 // отменённая не в долгах
+        $this->pay($bank, '60000000', '2026-02-20', 'Beta Trade');
+
+        $rows = Debtors::list('2026-12-31');
+        $this->assertCount(1, $rows);
+        $this->assertSame('35000000.00', $this->n($rows[0]['balance']));                          // 95 − 60: должны нам
+        $act = Debtors::act($rows[0]['key'], '2026-03-01', '2026-12-31');
+        $this->assertSame('35000000.00', $this->n($act['closing']));
+        $this->assertSame('-15000000.00', $this->n($act['opening']));                             // на 01.03: 45 − 60
+        $this->actingAsUser($user)->get('/accounting/debtors')->assertOk()->assertSee('BETA TRADE');
+        $this->actingAsUser($user)->get('/accounting/debtors/act?c='.urlencode($rows[0]['key']).'&to=2026-12-31')->assertOk()->assertSee('D-2');
+        $this->actingAsUser($user)->get('/accounting/debtors/act?c=unknown')->assertNotFound();
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /** Бухгалтерия: операция по счёту (приход/расход). Удаление — мягкое, с причиной. */
@@ -15,11 +16,15 @@ class AccTransaction extends Model
     protected $casts = [
         'amount' => 'decimal:2',
         'date' => 'date',
-        'invoice_date' => 'date',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'deleted_at' => 'datetime',
     ];
+
+    public function invoiceLinks(): HasMany
+    {
+        return $this->hasMany(AccInvoiceLink::class, 'transaction_id')->with('invoice');
+    }
 
     public function account(): BelongsTo
     {
