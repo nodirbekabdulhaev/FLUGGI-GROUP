@@ -1,7 +1,8 @@
 <?php defined('ABSPATH') || exit; ?>
 <section class="section section--tint" id="about">
 	<div class="container">
-		<h2 class="section__title"><?php echo esc_html(vz_f('about_title')); ?></h2>
+		<?php $h = is_page_template('page-about.php') ? 'h1' : 'h2'; // на странице «О нас» это главный заголовок ?>
+		<<?php echo $h; ?> class="section__title"><?php echo esc_html(vz_f('about_title')); ?></<?php echo $h; ?>>
 		<div class="about">
 			<?php if ($img = vz_img(vz_f('about_image'), 'large')) : ?>
 				<div class="about__media"><img src="<?php echo esc_url($img); ?>" alt="<?php echo esc_attr(vz_f('about_title')); ?>" loading="lazy"></div>
