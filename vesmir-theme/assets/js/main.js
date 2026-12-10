@@ -132,4 +132,20 @@
 			mark();
 		}
 	});
+
+	// Видео первого экрана: своё для телефона и для компьютера
+	var hv = d.querySelector('.hero__media video');
+	if (hv) {
+		var mq = window.matchMedia('(max-width: 900px)');
+		var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		var setSrc = function () {
+			var m = mq.matches, src = hv.getAttribute(m ? 'data-mobile' : 'data-desktop');
+			hv.setAttribute('poster', hv.getAttribute(m ? 'data-poster-mobile' : 'data-poster-desktop'));
+			if (still) return; // без анимации: остаётся постер
+			if (hv.getAttribute('src') !== src) { hv.setAttribute('src', src); hv.load(); }
+			var p = hv.play(); if (p && p.catch) p.catch(function () {});
+		};
+		setSrc();
+		if (mq.addEventListener) mq.addEventListener('change', setSrc);
+	}
 })();

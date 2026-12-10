@@ -23,7 +23,14 @@ $btn = vz_f('hero_btn_text');
 				</dl>
 			<?php endif; ?>
 		</div>
-		<?php if ($img = vz_img(vz_f('hero_image'), 'large')) : ?>
+		<?php if ($vid = vz_hero_video()) : ?>
+			<div class="hero__media hero__media--video">
+				<video autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"
+					poster="<?php echo esc_url($vid['poster_desktop']); ?>"
+					data-desktop="<?php echo esc_url($vid['desktop']); ?>" data-mobile="<?php echo esc_url($vid['mobile']); ?>"
+					data-poster-desktop="<?php echo esc_url($vid['poster_desktop']); ?>" data-poster-mobile="<?php echo esc_url($vid['poster_mobile']); ?>"></video>
+			</div>
+		<?php elseif ($img = vz_img(vz_f('hero_image'), 'large')) : ?>
 			<div class="hero__media"><img src="<?php echo esc_url($img); ?>" alt="<?php echo esc_attr(vz_f('hero_title')); ?>" fetchpriority="high"></div>
 		<?php endif; ?>
 	</div>

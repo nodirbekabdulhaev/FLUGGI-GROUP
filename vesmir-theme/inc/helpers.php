@@ -48,6 +48,16 @@ function vz_about_url() {
 	return $id ? get_permalink($id) : '';
 }
 
+/** Видео первого экрана: файлы из ACF или видео темы по умолчанию. ['desktop','mobile','poster_desktop','poster_mobile'] или null. */
+function vz_hero_video() {
+	if (function_exists('get_field') && vz_f('hero_video_off')) return null;
+	$d = vz_file(vz_f('hero_video_desktop')) ?: get_theme_file_uri('assets/video/hero-desktop.mp4');
+	$m = vz_file(vz_f('hero_video_mobile')) ?: get_theme_file_uri('assets/video/hero-mobile.mp4');
+	return ['desktop' => $d, 'mobile' => $m,
+		'poster_desktop' => vz_img(vz_f('hero_video_poster'), 'large') ?: get_theme_file_uri('assets/video/hero-desktop.jpg'),
+		'poster_mobile' => vz_img(vz_f('hero_video_poster'), 'large') ?: get_theme_file_uri('assets/video/hero-mobile.jpg')];
+}
+
 /** Глобальная опция («Настройки сайта»). */
 function vz_o($name) {
 	return vz_get($name, 'option');
