@@ -88,6 +88,9 @@
         </div>
 
         <x-card :title="t('references.stages')" :subtitle="t('references.stagesHint')" :padding="false">
+            @if ($canEdit)
+                <div class="flex justify-end border-b px-4 py-2.5 sm:px-5"><button type="button" class="btn btn-primary btn-sm" x-data @click="$dispatch('open-modal', 'ref-stage-add')"><x-icon name="plus" /> {{ t('references.addStage') }}</button></div>
+            @endif
             <ul class="divide-y">
                 @foreach ($stages as $s)
                     <li class="px-4 py-2.5 sm:px-5">
@@ -101,6 +104,14 @@
                             <x-color-picker name="color" :value="$s->color" :disabled="! $canEdit" :label="t('references.color')" compact />
                             @if ($canEdit)<button type="submit" class="btn btn-outline btn-sm">{{ t('common.save') }}</button>@endif
                         </form>
+                        @if ($canEdit && str_starts_with($s->code, 'CUSTOM_'))
+                            <div class="mt-1.5 flex flex-wrap items-center gap-1 pl-1 text-xs text-muted-foreground">
+                                <span>{{ t('references.customStage') }}</span>
+                                <form method="POST" action="{{ route('crm.references.stages.move', $s->id) }}" class="inline">@csrf<input type="hidden" name="dir" value="up"><button class="btn btn-ghost btn-sm" title="{{ t('references.moveUp') }}">↑</button></form>
+                                <form method="POST" action="{{ route('crm.references.stages.move', $s->id) }}" class="inline">@csrf<input type="hidden" name="dir" value="down"><button class="btn btn-ghost btn-sm" title="{{ t('references.moveDown') }}">↓</button></form>
+                                <form method="POST" action="{{ route('crm.references.stages.destroy', $s->id) }}" class="inline" data-confirm="{{ t('references.stageDeleteConfirm') }}">@csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger">{{ t('common.delete') }}</button></form>
+                            </div>
+                        @endif
                     </li>
                 @endforeach
             </ul>
@@ -108,6 +119,27 @@
     </div>
 
     @if ($canEdit)
+        <x-modal name="ref-stage-add" :title="t('references.addStage')" size="max-w-2xl">
+            <form method="POST" action="{{ route('crm.references.stages.store') }}" class="grid gap-4"
+                  x-data="{ entity: 'LEAD', stages: @js(['LEAD' => $stages->where('entity', 'LEAD')->map(fn ($s) => ['code' => $s->code, 'name' => $s->label()])->values(), 'DEAL' => $stages->where('entity', 'DEAL')->map(fn ($s) => ['code' => $s->code, 'name' => $s->label()])->values()]) }">
+                @csrf
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div><label class="label" for="st-entity">{{ t('references.stageFor') }}</label>
+                        <select id="st-entity" name="entity" class="input" x-model="entity"><option value="LEAD">{{ t('references.stageLead') }}</option><option value="DEAL">{{ t('references.stageDeal') }}</option></select></div>
+                    <div><label class="label" for="st-after">{{ t('references.stageAfter') }}</label>
+                        <select id="st-after" name="after" class="input" required><template x-for="s in stages[entity]" :key="s.code"><option :value="s.code" x-text="s.name"></option></template></select>
+                        <p class="hint" x-show="entity === 'DEAL'" x-cloak>{{ t('references.stageAfterDealHint') }}</p></div>
+                    <div><label class="label" for="st-name">{{ t('references.stageName') }} *</label><input id="st-name" name="name" class="input" required maxlength="80"></div>
+                    <div><label class="label" for="st-prob">{{ t('references.probability') }}, %</label><input id="st-prob" name="probability" type="number" min="0" max="100" class="input" value="10"></div>
+                    <div><label class="label" for="st-uz">{{ t('references.nameUz') }}</label><input id="st-uz" name="name_uz" class="input" maxlength="80"></div>
+                    <div><label class="label" for="st-en">{{ t('references.nameEn') }}</label><input id="st-en" name="name_en" class="input" maxlength="80"></div>
+                    <div><label class="label" for="st-color">{{ t('references.color') }}</label><input id="st-color" name="color" type="color" class="input h-10 w-20 p-1" value="#0ea5e9"></div>
+                </div>
+                <p class="text-xs text-muted-foreground">{{ t('references.stageAddHint') }}</p>
+                <div class="flex justify-end gap-2"><button type="button" class="btn btn-outline" @click="$dispatch('close-modal', 'ref-stage-add')">{{ t('common.cancel') }}</button><button class="btn btn-primary">{{ t('common.save') }}</button></div>
+            </form>
+        </x-modal>
+
         <x-modal name="ref-service" :title="t('references.service')" size="max-w-2xl">
             <form method="POST" class="grid gap-4" x-data="{ s: @js($serviceJs(null)) }" x-on:ref-service.window="s = $event.detail" :action="s.url">
                 @csrf <input type="hidden" name="_method" :value="s.method">

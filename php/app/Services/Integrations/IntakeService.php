@@ -16,6 +16,7 @@ use App\Models\Team;
 use App\Models\Todo;
 use App\Models\User;
 use App\Services\Crm\Activities;
+use App\Services\Crm\Crm;
 use App\Services\Crm\CrmAccess;
 use App\Services\Notifications\Notifier;
 use App\Services\References\ExchangeRates;
@@ -222,7 +223,7 @@ final class IntakeService
                 $min = null;
             }
         }
-        $stages = ['NEW', 'CONTACTED', 'QUALIFICATION', 'MEETING_SCHEDULED', 'MEETING_DONE'];
+        $stages = Crm::leadStageCodes();
         $r = LeadScore::compute([
             'budgetUzs' => $lead->budget_uzs !== null ? (float) (string) $lead->budget_uzs : null,
             'serviceMinPriceUzs' => $min,

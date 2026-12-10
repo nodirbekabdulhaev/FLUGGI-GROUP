@@ -77,6 +77,9 @@ Route::name('crm.')->group(function () {
     Route::middleware('perm:reference.manage,ALL')->prefix('/settings/references')->name('references.')->group(function () {
         Route::post('/services', [ReferenceController::class, 'storeService'])->name('services.store');
         Route::put('/services/{id}', [ReferenceController::class, 'updateService'])->whereUuid('id')->name('services.update');
+        Route::post('/stages', [ReferenceController::class, 'storeStage'])->name('stages.store');
+        Route::post('/stages/{id}/move', [ReferenceController::class, 'moveStage'])->whereUuid('id')->name('stages.move');
+        Route::delete('/stages/{id}', [ReferenceController::class, 'destroyStage'])->whereUuid('id')->name('stages.destroy');
         Route::put('/stages/{id}', [ReferenceController::class, 'updateStage'])->whereUuid('id')->name('stages.update');
         Route::post('/directions', [ReferenceController::class, 'storeDirection'])->name('directions.store');
         Route::put('/directions/{id}', [ReferenceController::class, 'updateDirection'])->whereUuid('id')->name('directions.update');

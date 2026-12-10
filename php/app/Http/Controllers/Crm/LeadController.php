@@ -94,7 +94,7 @@ class LeadController extends CrmController
     public function stage(Request $request, string $id): RedirectResponse|JsonResponse
     {
         $lead = CrmAccess::lead($id, 'lead.update');
-        $code = $this->check($request, ['stage' => ['required', Rule::in(Crm::LEAD_STAGES)]])['stage'];
+        $code = $this->check($request, ['stage' => ['required', Rule::in(Crm::leadStageCodes())]])['stage'];
         $this->leads->changeStage($lead, $code);
 
         return $this->done($request, t('crm.common.stageChanged'));
@@ -240,7 +240,7 @@ class LeadController extends CrmController
         if ($create) {
             $rules['owner_id'] = ['nullable', 'uuid'];
             // «+» в колонке Kanban: лид сразу в этом этапе (только этапы без «ворот»)
-            $rules['stage'] = ['nullable', Rule::in(PipelineService::LEAD_CREATE_STAGES)];
+            $rules['stage'] = ['nullable', Rule::in(Crm::leadCreateStageCodes())];
             // Минимум полей (ТЗ §78): имя или компания, телефон или Telegram
             $rules['contact_name'][0] = 'required_without:company_name';
             $rules['phone'][0] = 'required_without:telegram';

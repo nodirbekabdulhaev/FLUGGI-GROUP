@@ -78,7 +78,7 @@ final class PipelineService
                 'items' => $cards->take(self::CARDS_PER_COLUMN)->values()->all(),
                 'count' => $cards->count(),
                 'canCreate' => $stage->entity === 'LEAD'
-                    ? in_array($stage->code, self::LEAD_CREATE_STAGES, true) && $access->can('lead.create')
+                    ? in_array($stage->code, Crm::leadCreateStageCodes(), true) && $access->can('lead.create')
                     : in_array($stage->code, self::DEAL_CREATE_STAGES, true) && $access->can('deal.create') && $access->can('client.read'),
                 'total' => Format::moneyShort((string) Money::sum($amounts)->toScale(2)),
             ];

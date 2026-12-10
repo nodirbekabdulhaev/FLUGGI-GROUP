@@ -5,7 +5,7 @@
 @php
     $open = $lead->status === 'OPEN';
     $canEdit = can('lead.update');
-    $currentIdx = array_search($lead->stage->code, \App\Services\Crm\Crm::LEAD_STAGES, true);
+    $currentIdx = array_search($lead->stage->code, \App\Services\Crm\Crm::leadStageCodes(), true);
     $h = fn ($html) => new \Illuminate\Support\HtmlString($html);
 @endphp
     <a href="{{ route('crm.leads.index') }}" class="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><x-icon name="arrow-left" /> {{ t('leads.title') }}</a>

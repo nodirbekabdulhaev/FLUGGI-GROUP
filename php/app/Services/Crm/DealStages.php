@@ -18,7 +18,14 @@ use Brick\Math\BigDecimal;
  */
 final class DealStages
 {
+    /** Системные этапы: на них держатся «ворота» и автоматика. Между ними можно добавлять свои этапы (Настройки → Справочники). */
     public const CODES = ['NEED_DEFINED', 'PROPOSAL_SENT', 'NEGOTIATION', 'CONTRACT', 'AWAITING_PAYMENT', 'PAID'];
+
+    /** Коды всех действующих этапов сделок по порядку воронки (системные и добавленные). @return list<string> */
+    public static function codes(): array
+    {
+        return Crm::stages('DEAL')->pluck('code')->all();
+    }
 
     public static function move(Deal $deal, string $code, string $actorId, bool $audit = true, bool $auto = false): void
     {
@@ -33,9 +40,10 @@ final class DealStages
             return;
         }
         $from = DealStage::findOrFail($deal->stage_id);
-        $forward = array_search($code, self::CODES, true) > array_search($from->code, self::CODES, true);
+        $codes = self::codes();
+        $forward = array_search($code, $codes, true) > array_search($from->code, $codes, true);
         if ($forward && ! $auto) {
-            self::checkGate($deal, $code);
+            self::checkGate($deal, $code, $codes);
         }
 
         $deal->update(['stage_id' => $target->id]);
@@ -54,16 +62,17 @@ final class DealStages
         if ($deal->status !== 'OPEN' && $code !== 'PAID') {
             return;
         }
-        if (array_search($deal->stage->code, self::CODES, true) >= array_search($code, self::CODES, true)) {
+        $codes = self::codes();
+        if (array_search($deal->stage->code, $codes, true) >= array_search($code, $codes, true)) {
             return;
         }
         self::move($deal, $code, $actorId, audit: false, auto: true);
     }
 
-    private static function checkGate(Deal $deal, string $code): void
+    private static function checkGate(Deal $deal, string $code, array $codes): void
     {
-        $idx = array_search($code, self::CODES, true);
-        if ($idx >= array_search('PROPOSAL_SENT', self::CODES, true)) {
+        $idx = array_search($code, $codes, true);
+        if ($idx >= array_search('PROPOSAL_SENT', $codes, true)) {
             if (BigDecimal::of((string) $deal->amount)->isLessThanOrEqualTo(0)) {
                 throw new BusinessRule(t('deals.errors.amountRequired'), ['amount' => t('deals.errors.amountPositive')]);
             }
@@ -71,11 +80,11 @@ final class DealStages
                 throw new BusinessRule(t(self::canManage('proposal.send') ? 'deals.errors.sendProposalFirst' : 'deals.errors.proposalByRop'));
             }
         }
-        if ($idx >= array_search('CONTRACT', self::CODES, true)
+        if ($idx >= array_search('CONTRACT', $codes, true)
             && ! Contract::where('deal_id', $deal->id)->where('status', '<>', 'CANCELLED')->exists()) {
             throw new BusinessRule(t(self::canManage('contract.create') ? 'deals.errors.createContractFirst' : 'deals.errors.contractByRop'));
         }
-        if ($idx >= array_search('AWAITING_PAYMENT', self::CODES, true)
+        if ($idx >= array_search('AWAITING_PAYMENT', $codes, true)
             && ! Contract::where('deal_id', $deal->id)->where('status', 'SIGNED')->exists()) {
             throw new BusinessRule(t(self::canManage('contract.update') ? 'deals.errors.contractNotSigned' : 'deals.errors.contractSignByRop'));
         }

@@ -2,6 +2,7 @@
 
 namespace App\Services\Crm;
 
+use App\Exceptions\BusinessRule;
 use App\Models\DealStage;
 use App\Models\Direction;
 use App\Models\ExchangeRate;
@@ -92,6 +93,113 @@ final class ReferenceService
             }
 
             return $after;
+        });
+    }
+
+    /** Порядок и допустимые места для добавленных этапов: первый этап и «Оплачено» остаются на своих местах. */
+    private const LAST_FIXED = ['LEAD' => null, 'DEAL' => 'PAID'];
+
+    /** @return list<DealStage> действующие этапы направления по порядку */
+    private function ordered(string $entity): array
+    {
+        return DealStage::where('entity', $entity)->where('is_active', true)->orderBy('sort')->get()->all();
+    }
+
+    /** Нумерует этапы подряд: лиды, затем сделки (на этом порядке держатся доски и «ворота»). */
+    private function renumber(array $lead, array $deal): void
+    {
+        $n = 1;
+        foreach ([...$lead, ...$deal] as $stage) {
+            if ($stage->sort !== $n) {
+                $stage->update(['sort' => $n]);
+            }
+            $n++;
+        }
+        // Скрытые этапы не мешают порядку: уходят в конец
+        foreach (DealStage::where('is_active', false)->get() as $hidden) {
+            $hidden->update(['sort' => $n++]);
+        }
+    }
+
+    /**
+     * Новый этап воронки: entity LEAD | DEAL, после этапа after (код). Добавлять можно в любое место, кроме «после Оплачено» у сделок
+     * (оплата — последний этап). «Ворота» сделки (КП, договор, подпись, оплата) действуют по системным этапам: свой этап между ними
+     * требует всего, что требует предыдущий системный.
+     *
+     * @param  array{entity:string,name:string,name_uz?:?string,name_en?:?string,probability?:?int,color?:?string,after:string}  $d
+     */
+    public function addStage(array $d): DealStage
+    {
+        return DB::transaction(function () use ($d) {
+            $entity = $d['entity'];
+            $lead = $this->ordered('LEAD');
+            $deal = $this->ordered('DEAL');
+            $list = $entity === 'LEAD' ? $lead : $deal;
+            $pos = null;
+            foreach ($list as $i => $s) {
+                if ($s->code === $d['after']) {
+                    $pos = $i;
+                }
+            }
+            if ($pos === null) {
+                throw new BusinessRule(t('references.stageErrors.after'), ['after' => t('references.stageErrors.after')]);
+            }
+            if ($d['after'] === self::LAST_FIXED[$entity]) {
+                throw new BusinessRule(t('references.stageErrors.afterPaid'), ['after' => t('references.stageErrors.afterPaid')]);
+            }
+            $stage = DealStage::create([
+                'code' => 'CUSTOM_'.strtoupper(Str::random(8)), 'entity' => $entity, 'name_ru' => trim($d['name']),
+                'name_uz' => ($d['name_uz'] ?? null) ?: null, 'name_en' => ($d['name_en'] ?? null) ?: null,
+                'sort' => 0, 'probability' => (int) ($d['probability'] ?? 0), 'color' => ($d['color'] ?? null) ?: '#71717a', 'is_active' => true,
+            ]);
+            array_splice($list, $pos + 1, 0, [$stage]);
+            $entity === 'LEAD' ? $this->renumber($list, $deal) : $this->renumber($lead, $list);
+            Audit::log('stage.create', 'stage', $stage->id, ['name' => ['old' => null, 'new' => $stage->name_ru], 'entity' => ['old' => null, 'new' => $entity]]);
+
+            return $stage->refresh();
+        });
+    }
+
+    private function custom(DealStage $s): void
+    {
+        if (! str_starts_with($s->code, 'CUSTOM_')) {
+            throw new BusinessRule(t('references.stageErrors.system'));
+        }
+    }
+
+    /** Сдвинуть добавленный этап на одно место вверх (dir = -1) или вниз (+1); системные этапы и границы воронки не сдвигаются. */
+    public function moveStage(DealStage $stage, int $dir): void
+    {
+        $this->custom($stage);
+        DB::transaction(function () use ($stage, $dir) {
+            $lead = $this->ordered('LEAD');
+            $deal = $this->ordered('DEAL');
+            $list = $stage->entity === 'LEAD' ? $lead : $deal;
+            $i = array_search($stage->id, array_map(fn ($s) => $s->id, $list), true);
+            $j = $i + ($dir < 0 ? -1 : 1);
+            // Первый этап и «Оплачено» остаются на местах
+            $limitLow = 1;
+            $limitHigh = count($list) - 1 - (self::LAST_FIXED[$stage->entity] ? 1 : 0);
+            if ($i === false || $j < $limitLow || $j > $limitHigh) {
+                throw new BusinessRule(t('references.stageErrors.edge'));
+            }
+            [$list[$i], $list[$j]] = [$list[$j], $list[$i]];
+            $stage->entity === 'LEAD' ? $this->renumber($list, $deal) : $this->renumber($lead, $list);
+            Audit::log('stage.move', 'stage', $stage->id, ['position' => ['old' => $i + 1, 'new' => $j + 1]]);
+        });
+    }
+
+    /** Удалить добавленный этап: пока в нём есть лиды или сделки — нельзя; этап скрывается (история переходов сохраняется). */
+    public function removeStage(DealStage $stage): void
+    {
+        $this->custom($stage);
+        DB::transaction(function () use ($stage) {
+            if ($stage->leads()->exists() || $stage->deals()->exists()) {
+                throw new BusinessRule(t('references.stageErrors.notEmpty'));
+            }
+            $stage->update(['is_active' => false]);
+            $this->renumber($this->ordered('LEAD'), $this->ordered('DEAL'));
+            Audit::log('stage.delete', 'stage', $stage->id, ['name' => ['old' => $stage->name_ru, 'new' => null]]);
         });
     }
 

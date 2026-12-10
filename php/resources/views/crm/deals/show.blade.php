@@ -5,7 +5,7 @@
 @php
     $open = $deal->status === 'OPEN';
     $canStage = $open && can('deal.change_stage');
-    $idx = array_search($deal->stage->code, \App\Services\Crm\DealStages::CODES, true);
+    $idx = array_search($deal->stage->code, \App\Services\Crm\DealStages::codes(), true);
     $probability = $deal->probability_override ?? $deal->stage->probability;
     $weighted = \Brick\Math\BigDecimal::of((string) $deal->amount_uzs)->multipliedBy($probability)->dividedBy(100, 2, \Brick\Math\RoundingMode::HalfUp);
     $h = fn ($html) => new \Illuminate\Support\HtmlString($html);

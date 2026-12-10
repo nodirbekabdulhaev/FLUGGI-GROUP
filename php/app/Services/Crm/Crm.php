@@ -57,10 +57,25 @@ final class Crm
         return DealStage::where('code', $code)->first() ?? throw new NotFoundHttpException;
     }
 
-    /** @return Collection<int, DealStage> */
+    /** @return Collection<int, DealStage> действующие этапы по порядку (свои скрытые этапы не входят) */
     public static function stages(?string $entity = null): Collection
     {
-        return DealStage::query()->when($entity, fn ($q) => $q->where('entity', $entity))->orderBy('sort')->get();
+        return DealStage::query()->where('is_active', true)->when($entity, fn ($q) => $q->where('entity', $entity))->orderBy('sort')->get();
+    }
+
+    /** Коды этапов лидов по порядку воронки (системные + добавленные). @return list<string> */
+    public static function leadStageCodes(): array
+    {
+        return self::stages('LEAD')->pluck('code')->all();
+    }
+
+    /** Этапы, в которые лид можно поместить при создании из колонки Kanban: до «Назначена встреча» (без «ворот»). @return list<string> */
+    public static function leadCreateStageCodes(): array
+    {
+        $codes = self::leadStageCodes();
+        $cut = array_search('MEETING_SCHEDULED', $codes, true);
+
+        return $cut === false ? $codes : array_slice($codes, 0, $cut);
     }
 
     /** Справочник для <select>: [id => название]; неактивные — только если уже выбраны. */

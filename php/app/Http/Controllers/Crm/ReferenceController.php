@@ -78,6 +78,33 @@ class ReferenceController extends CrmController
         return $this->done($request, t('references.stageSaved'));
     }
 
+    public function storeStage(Request $request): RedirectResponse|JsonResponse
+    {
+        $data = $this->check($request, [
+            'entity' => ['required', Rule::in(['LEAD', 'DEAL'])], 'after' => ['required', 'string', 'max:60'],
+            'name' => ['required', 'string', 'min:1', 'max:80'], 'name_uz' => ['nullable', 'string', 'max:80'], 'name_en' => ['nullable', 'string', 'max:80'],
+            'probability' => ['nullable', 'integer', 'between:0,100'], 'color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+        ]);
+        $this->refs->addStage($data);
+
+        return $this->done($request, t('references.stageAdded'));
+    }
+
+    public function moveStage(Request $request, string $id): RedirectResponse|JsonResponse
+    {
+        $dir = $this->check($request, ['dir' => ['required', Rule::in(['up', 'down'])]])['dir'];
+        $this->refs->moveStage(DealStage::findOrFail($id), $dir === 'up' ? -1 : 1);
+
+        return $this->done($request, t('references.stageMoved'));
+    }
+
+    public function destroyStage(Request $request, string $id): RedirectResponse|JsonResponse
+    {
+        $this->refs->removeStage(DealStage::findOrFail($id));
+
+        return $this->done($request, t('references.stageDeleted'));
+    }
+
     public function rate(Request $request): RedirectResponse|JsonResponse
     {
         $data = $this->check($request, [

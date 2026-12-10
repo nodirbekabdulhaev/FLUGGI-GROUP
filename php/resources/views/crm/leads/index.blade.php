@@ -14,7 +14,7 @@
     </x-page-header>
     @php
         $kanban = $view === 'kanban';
-        $presetStage = in_array(request('create'), \App\Services\Crm\PipelineService::LEAD_CREATE_STAGES, true) ? request('create') : null;
+        $presetStage = in_array(request('create'), \App\Services\Crm\Crm::leadCreateStageCodes(), true) ? request('create') : null;
     @endphp
 
     @if ($result = session('bulkResult'))

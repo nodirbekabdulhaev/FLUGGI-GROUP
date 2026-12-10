@@ -53,5 +53,24 @@
   "stageLead": "Lead",
   "stageName": "Stage name",
   "stageSaved": "Stage saved",
-  "stagesHint": "Probability is used in the weighted forecast: amount × probability."
+  "stagesHint": "Probability is used in the weighted forecast: amount × probability.",
+  "addStage": "Add a stage",
+  "customStage": "Custom stage",
+  "moveUp": "Up",
+  "moveDown": "Down",
+  "stageDeleteConfirm": "Delete the stage? It must have no leads or deals.",
+  "stageFor": "For",
+  "stageAfter": "Place after the stage",
+  "stageAfterDealHint": "“Paid” is the last stage: nothing can be added after it. Deal gates (proposal, contract, signature) work on the system stages.",
+  "stageAddHint": "Probability is used in the weighted forecast. An added stage can be moved up and down and deleted while empty.",
+  "stageAdded": "Stage added",
+  "stageMoved": "Order changed",
+  "stageDeleted": "Stage deleted",
+  "stageErrors": {
+    "after": "Choose the stage to place the new one after",
+    "afterPaid": "Nothing can be added after “Paid”",
+    "system": "System stages cannot be moved or deleted — only the ones you added",
+    "edge": "This stage cannot be moved further",
+    "notEmpty": "The stage has leads or deals — move them to another stage first"
+  }
 }

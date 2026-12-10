@@ -35,7 +35,7 @@ final class DealService
         return [
             'q' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', Rule::in([...Crm::DEAL_STATUSES, 'any'])],
-            'stage' => ['nullable', Rule::in(DealStages::CODES)],
+            'stage' => ['nullable', Rule::in(DealStages::codes())],
             'owner_id' => ['nullable', 'uuid'],
             'team_id' => ['nullable', 'uuid'],
             'client_id' => ['nullable', 'uuid'],
@@ -194,7 +194,7 @@ final class DealService
      */
     public function changeStage(Deal $deal, string $code): Deal
     {
-        if (! in_array($code, DealStages::CODES, true)) {
+        if (! in_array($code, DealStages::codes(), true)) {
             abort(404);
         }
 

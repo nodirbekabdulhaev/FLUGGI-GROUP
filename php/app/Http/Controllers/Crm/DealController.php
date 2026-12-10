@@ -113,7 +113,7 @@ class DealController extends CrmController
     public function stage(Request $request, string $id): RedirectResponse|JsonResponse
     {
         $deal = CrmAccess::deal($id, 'deal.change_stage');
-        $code = $this->check($request, ['stage' => ['required', Rule::in(DealStages::CODES)]])['stage'];
+        $code = $this->check($request, ['stage' => ['required', Rule::in(DealStages::codes())]])['stage'];
         $this->deals->changeStage($deal, $code);
 
         return $this->done($request, t('crm.common.stageChanged'));

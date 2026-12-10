@@ -52,7 +52,7 @@ final class LeadService
         return [
             'q' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', Rule::in([...Crm::LEAD_STATUSES, 'any'])],
-            'stage' => ['nullable', Rule::in(Crm::LEAD_STAGES)],
+            'stage' => ['nullable', Rule::in(Crm::leadStageCodes())],
             'owner_id' => ['nullable', 'uuid'],
             'team_id' => ['nullable', 'uuid'],
             'source_id' => ['nullable', 'uuid'],
@@ -145,7 +145,7 @@ final class LeadService
             Audit::log('lead.create', 'lead', $lead->id, ['title' => ['old' => null, 'new' => $title], 'owner_id' => ['old' => null, 'new' => $owner->id]]);
             // Создан из колонки Kanban: сразу переносим в её этап (обычный переход — с историей и аудитом)
             $preset = $input['stage'] ?? null;
-            if ($preset && $preset !== 'NEW' && in_array($preset, PipelineService::LEAD_CREATE_STAGES, true)) {
+            if ($preset && $preset !== 'NEW' && in_array($preset, Crm::leadCreateStageCodes(), true)) {
                 self::moveStage($lead->refresh(), $preset, $access->id(), audit: true);
             }
             Outbox::publish('lead.created', [
@@ -233,7 +233,7 @@ final class LeadService
         if ($lead->status !== 'OPEN') {
             throw new BusinessRule(t('leads.errors.closed'));
         }
-        if (! in_array($code, Crm::LEAD_STAGES, true)) {
+        if (! in_array($code, Crm::leadStageCodes(), true)) {
             abort(404);
         }
         $target = Crm::stage($code);
@@ -263,8 +263,9 @@ final class LeadService
         if ($lead->status !== 'OPEN') {
             return;
         }
-        $current = array_search($lead->stage->code, Crm::LEAD_STAGES, true);
-        if ($current !== false && $current >= array_search($code, Crm::LEAD_STAGES, true)) {
+        $order = Crm::leadStageCodes();
+        $current = array_search($lead->stage->code, $order, true);
+        if ($current !== false && $current >= array_search($code, $order, true)) {
             return;
         }
         self::moveStage($lead, $code, $actorId, auto: true);
@@ -508,8 +509,8 @@ final class LeadService
             'daysToDesiredDate' => $days,
             'companySize' => $lead->company_size,
             'interest' => $lead->interest,
-            'stageIndex' => max(0, (int) array_search($lead->stage->code, Crm::LEAD_STAGES, true)),
-            'stageCount' => count(Crm::LEAD_STAGES),
+            'stageIndex' => max(0, (int) array_search($lead->stage->code, Crm::leadStageCodes(), true)),
+            'stageCount' => count(Crm::leadStageCodes()),
         ]);
         if ($result['score'] !== $lead->score || $result['level'] !== $lead->score_level) {
             $lead->update(['score' => $result['score'], 'score_level' => $result['level']]);

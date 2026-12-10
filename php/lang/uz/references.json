@@ -53,5 +53,24 @@
   "stageLead": "Lid",
   "stageName": "Bosqich nomi",
   "stageSaved": "Bosqich saqlandi",
-  "stagesHint": "Ehtimollik vaznli prognozda ishlatiladi: summa × ehtimollik."
+  "stagesHint": "Ehtimollik vaznli prognozda ishlatiladi: summa × ehtimollik.",
+  "addStage": "Bosqich qoʻshish",
+  "customStage": "Oʻz bosqichi",
+  "moveUp": "Yuqoriga",
+  "moveDown": "Pastga",
+  "stageDeleteConfirm": "Bosqichni oʻchirasizmi? Unda lid va bitimlar boʻlmasligi kerak.",
+  "stageFor": "Nima uchun",
+  "stageAfter": "Qaysi bosqichdan keyin",
+  "stageAfterDealHint": "«Toʻlandi» bosqichi oxirgi: undan keyin qoʻshib boʻlmaydi. Bitim «darvozalari» (TT, shartnoma, imzo) tizim bosqichlari boʻyicha ishlaydi.",
+  "stageAddHint": "Ehtimollik tortilgan prognozda ishlatiladi. Qoʻshilgan bosqichni yuqoriga-pastga surish va boʻsh boʻlsa oʻchirish mumkin.",
+  "stageAdded": "Bosqich qoʻshildi",
+  "stageMoved": "Tartib oʻzgardi",
+  "stageDeleted": "Bosqich oʻchirildi",
+  "stageErrors": {
+    "after": "Yangi bosqich qaysi bosqichdan keyin turishini tanlang",
+    "afterPaid": "«Toʻlandi»dan keyin bosqich qoʻshib boʻlmaydi",
+    "system": "Tizim bosqichlarini surish va oʻchirish mumkin emas — faqat siz qoʻshganlarni",
+    "edge": "Bu bosqichni boshqa surib boʻlmaydi",
+    "notEmpty": "Bosqichda lid yoki bitimlar bor — avval ularni boshqa bosqichga oʻtkazing"
+  }
 }
