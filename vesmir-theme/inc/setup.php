@@ -9,6 +9,18 @@ function vz_front_id() {
 	return (int) get_option('page_on_front');
 }
 
+/** Страница «О нас» с шаблоном page-about.php: создаётся, если её ещё нет. */
+function vz_ensure_about_page() {
+	if (vz_about_id()) return;
+	$id = wp_insert_post(['post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'О нас', 'post_name' => 'about', 'meta_input' => ['_wp_page_template' => 'page-about.php']]);
+	return $id && !is_wp_error($id) ? $id : 0;
+}
+add_action('admin_init', function () { // для сайтов, где тема уже была активна
+	if (get_option('vz_about_v1') || !current_user_can('manage_options')) return;
+	update_option('vz_about_v1', 1, false);
+	vz_ensure_about_page();
+});
+
 function vz_setup_site() {
 	// Постоянные ссылки
 	if (!get_option('permalink_structure')) {
@@ -23,6 +35,8 @@ function vz_setup_site() {
 			update_option('page_on_front', $id);
 		}
 	}
+
+	vz_ensure_about_page();
 
 	// Меню
 	$loc = get_theme_mod('nav_menu_locations', []);

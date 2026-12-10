@@ -27,6 +27,27 @@ function vz_f($name) {
 	return vz_get($name, $id ?: false);
 }
 
+/** Поле страницы «О нас» (миссия и ценности). */
+function vz_a($name) {
+	$id = get_queried_object_id() ?: vz_about_id();
+	return vz_get($name, $id ?: false);
+}
+
+/** ID страницы с шаблоном «О нас» (0, если её нет). */
+function vz_about_id() {
+	static $id = null;
+	if ($id === null) {
+		$q = get_posts(['post_type' => 'page', 'post_status' => 'publish', 'posts_per_page' => 1, 'fields' => 'ids', 'no_found_rows' => true, 'meta_key' => '_wp_page_template', 'meta_value' => 'page-about.php']);
+		$id = $q ? (int) $q[0] : 0;
+	}
+	return $id;
+}
+
+function vz_about_url() {
+	$id = vz_about_id();
+	return $id ? get_permalink($id) : '';
+}
+
 /** Глобальная опция («Настройки сайта»). */
 function vz_o($name) {
 	return vz_get($name, 'option');

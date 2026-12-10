@@ -86,7 +86,7 @@ function vz_menu_fallback() {
 	];
 	echo '<ul class="nav__list">';
 	foreach ($items as $hash => $label) {
-		$url = $hash === '__products' ? get_post_type_archive_link('product') : vz_anchor($hash);
+		$url = $hash === '__products' ? get_post_type_archive_link('product') : ($hash === '#about' && vz_about_url() ? vz_about_url() : vz_anchor($hash));
 		printf('<li><a href="%s">%s</a></li>', esc_url($url), esc_html(vz_t($label)));
 	}
 	echo '</ul>';

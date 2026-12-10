@@ -74,21 +74,6 @@ add_action('acf/init', function () {
 				['key' => 'f_ai_text', 'label' => 'Текст', 'name' => 'text', 'type' => 'textarea', 'rows' => 5],
 			]],
 
-			$tab('f_tab_mission', 'Миссия и ценности'),
-			$show('f_mission_show', 'show_mission'),
-			$t('f_mission_title', 'Заголовок', 'mission_title'),
-			['key' => 'f_mission_items', 'label' => 'Карточки (Миссия, Цель…)', 'name' => 'mission_items', 'type' => 'repeater', 'layout' => 'block', 'button_label' => 'Добавить карточку', 'sub_fields' => [
-				$icon('f_mi_icon'),
-				$t('f_mi_label', 'Метка (например, «Миссия»)', 'label'),
-				['key' => 'f_mi_text', 'label' => 'Текст', 'name' => 'text', 'type' => 'textarea', 'rows' => 4],
-			]],
-			$t('f_values_label', 'Подпись блока ценностей', 'values_label'),
-			['key' => 'f_values', 'label' => 'Ценности', 'name' => 'values', 'type' => 'repeater', 'layout' => 'block', 'button_label' => 'Добавить ценность', 'sub_fields' => [
-				$icon('f_va_icon'),
-				$t('f_va_title', 'Заголовок', 'title'),
-				['key' => 'f_va_text', 'label' => 'Текст', 'name' => 'text', 'type' => 'textarea', 'rows' => 3],
-			]],
-
 			$tab('f_tab_segments', 'Для кого'),
 			$show('f_segments_show', 'show_segments'),
 			$t('f_segments_title', 'Заголовок', 'segments_title'),
@@ -118,6 +103,30 @@ add_action('acf/init', function () {
 			$t('f_ph_msg', 'Подсказка: сообщение', 'form_ph_msg'),
 		]),
 		'location' => [[['param' => 'page_type', 'operator' => '==', 'value' => 'front_page']]],
+		'menu_order' => 0,
+		'style' => 'seamless',
+		'label_placement' => 'top',
+	]);
+
+	/* ---------- Страница «О нас»: миссия, цели и ценности ---------- */
+	acf_add_local_field_group([
+		'key' => 'group_vz_about_page',
+		'title' => 'Страница «О нас»: миссия, цели и ценности',
+		'fields' => vz_with_uz([
+			$t('f_mission_title', 'Заголовок блока «Миссия, цели и ценности»', 'mission_title'),
+			['key' => 'f_mission_items', 'label' => 'Карточки (Миссия, Цель…)', 'name' => 'mission_items', 'type' => 'repeater', 'layout' => 'block', 'button_label' => 'Добавить карточку', 'sub_fields' => [
+				$icon('f_mi_icon'),
+				$t('f_mi_label', 'Метка (например, «Миссия»)', 'label'),
+				['key' => 'f_mi_text', 'label' => 'Текст', 'name' => 'text', 'type' => 'textarea', 'rows' => 4],
+			]],
+			$t('f_values_label', 'Подпись блока ценностей', 'values_label'),
+			['key' => 'f_values', 'label' => 'Ценности', 'name' => 'values', 'type' => 'repeater', 'layout' => 'block', 'button_label' => 'Добавить ценность', 'sub_fields' => [
+				$icon('f_va_icon'),
+				$t('f_va_title', 'Заголовок', 'title'),
+				['key' => 'f_va_text', 'label' => 'Текст', 'name' => 'text', 'type' => 'textarea', 'rows' => 3],
+			]],
+		]),
+		'location' => [[['param' => 'page_template', 'operator' => '==', 'value' => 'page-about.php']]],
 		'menu_order' => 0,
 		'style' => 'seamless',
 		'label_placement' => 'top',

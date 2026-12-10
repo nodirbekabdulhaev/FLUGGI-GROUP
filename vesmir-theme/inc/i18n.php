@@ -104,6 +104,8 @@ add_filter('nav_menu_item_title', function ($title, $item) {
 }, 10, 2);
 // Пункты, ведущие на удалённую галерею, не показываем
 add_filter('wp_nav_menu_objects', function ($items) {
+	// «О нас» ведёт на отдельную страницу «О нас», а не на якорь главной
+	if ($about = vz_about_url()) foreach ($items as $i) if (preg_match('~#about$~', (string) $i->url)) $i->url = $about;
 	return array_filter($items, function ($i) {
 		$t = mb_strtolower(trim(wp_strip_all_tags((string) $i->title)));
 		return !preg_match('~(#(gallery|blog)$|/(blog|gallery)/?$)~', (string) $i->url) && !in_array($t, ['наш блог', 'блог', 'галерея', 'галерея работ', 'blog', 'gallery'], true);

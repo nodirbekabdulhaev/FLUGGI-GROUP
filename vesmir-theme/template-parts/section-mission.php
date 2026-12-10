@@ -1,11 +1,11 @@
 <?php defined('ABSPATH') || exit;
-$items = vz_f('mission_items');
-$values = vz_f('values');
+$items = vz_a('mission_items');
+$values = vz_a('values');
 if (!$items && !$values) return;
 ?>
 <section class="section" id="mission">
 	<div class="container">
-		<h2 class="section__title"><?php echo esc_html(vz_f('mission_title')); ?></h2>
+		<h2 class="section__title"><?php echo esc_html(vz_a('mission_title')); ?></h2>
 		<?php if ($items) : ?>
 			<div class="mission">
 				<?php foreach ($items as $i => $m) : ?>
@@ -19,7 +19,7 @@ if (!$items && !$values) return;
 		<?php endif; ?>
 		<?php if ($values) : ?>
 			<div class="values">
-				<span class="mission__label"><?php echo esc_html(vz_f('values_label')); ?></span>
+				<span class="mission__label"><?php echo esc_html(vz_a('values_label')); ?></span>
 				<div class="values__grid">
 					<?php foreach ($values as $v) : ?>
 						<div class="value">
