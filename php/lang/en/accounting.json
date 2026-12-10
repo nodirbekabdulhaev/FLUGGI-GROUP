@@ -1120,7 +1120,7 @@
     "credit": "Credit (paid)",
     "balance": "Balance",
     "ledger": "Debit/credit by month",
-    "ledgerHint": "Debit is the month's charge from invoices, credit is tax payments for that month; balance: “+” is owed to the budget, “−” is overpaid. Kept from January of the report year.",
+    "ledgerHint": "Debit is the month's charge from invoices, credit is tax payments for that month; balance: “+” is owed to the budget, “−” is overpaid. The opening debt is set in Settings (“Count from month” and the IT Park balance); after that the balance carries over month to month and into the next year on its own.",
     "invoices": "Invoices of the month",
     "base": "Base (turnover)",
     "rate": "Rate",

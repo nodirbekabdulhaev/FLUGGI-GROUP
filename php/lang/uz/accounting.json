@@ -1120,7 +1120,7 @@
     "credit": "Kredit (to'langan)",
     "balance": "Qoldiq",
     "ledger": "Oylar bo'yicha debet/kredit",
-    "ledgerHint": "Debet — oy uchun hisob-fakturalar bo'yicha hisoblangan summa, kredit — shu oy uchun soliq to'lovlari; qoldiq: «+» — byudjetga qarz, «−» — ortiqcha to'lov. Hisobot yilining yanvaridan yuritiladi.",
+    "ledgerHint": "Debet — oy uchun hisob-fakturalar bo'yicha hisoblangan summa, kredit — shu oy uchun soliq to'lovlari; qoldiq: «+» — byudjetga qarz, «−» — ortiqcha to'lov. Hisob boshidagi qarz Sozlamalarda kiritiladi («Hisob yuritilgan oydan» va IT Park saldosi), keyin qoldiq oydan oyga va keyingi yilga o'zi o'tadi.",
     "invoices": "Oy hisob-fakturalari",
     "base": "Baza (aylanma)",
     "rate": "Stavka",

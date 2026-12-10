@@ -48,6 +48,18 @@ class TurnoverReportTest extends TestCase
         $this->assertSame('2600000.00', (string) $feb['ledgerTotals']['balance']->toScale(2));
     }
 
+    public function test_opening_debt_from_settings_carries_over_to_next_year(): void
+    {
+        $this->setUpData();
+        Accounting::saveSettings(['taxBalanceFrom' => '2026-01', 'taxOpeningItpark' => '139575']);
+        $jan = TurnoverReport::build('itpark', '2026-01')['ledger'][0];
+        $this->assertSame(['139575.00', '1000000.00', '400000.00', '739575.00'], [(string) $jan['opening']->toScale(2), (string) $jan['debit']->toScale(2), (string) $jan['credit']->toScale(2), (string) $jan['balance']->toScale(2)]);
+        // В январе следующего года долг переходит сам
+        $next = TurnoverReport::build('itpark', '2027-01')['ledger'];
+        $this->assertCount(1, $next);
+        $this->assertSame('2739575.00', (string) $next[0]['opening']->toScale(2));
+    }
+
     public function test_pages_and_download_with_permissions(): void
     {
         $this->setUpData();

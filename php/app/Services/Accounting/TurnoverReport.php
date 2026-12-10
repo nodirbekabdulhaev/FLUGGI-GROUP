@@ -35,30 +35,37 @@ final class TurnoverReport
             'ledger' => $ledger['rows'], 'ledgerTotals' => $ledger['totals']];
     }
 
-    /** Помесячный дебет (начислено) / кредит (уплачено) с января года отчёта до выбранного месяца; остаток — долг (+) или переплата (−). */
+    /**
+     * Помесячный дебет (начислено) / кредит (уплачено) за год отчёта; остаток — долг (+) или переплата (−).
+     * Учёт идёт от начала учёта (настройки: «Начало учёта» и сальдо IT Park на этот месяц), дальше остаток сам переходит из месяца в месяц и из года в год.
+     */
     private static function ledger(string $kind, string $period): array
     {
-        $from = substr($period, 0, 4).'-01';
-        [$a] = Accounting::monthDates($from);
+        $s = Accounting::settingsFor($period);
+        $yearStart = substr($period, 0, 4).'-01';
+        $start = $s['taxBalanceFrom'] !== '' && $s['taxBalanceFrom'] <= $period ? $s['taxBalanceFrom'] : $yearStart;
+        $balance = $kind === 'itpark' && $s['taxBalanceFrom'] !== '' && $start === $s['taxBalanceFrom'] ? Accounting::dec($s['taxOpeningItpark']) : BigDecimal::zero();
+        [$a] = Accounting::monthDates($start);
         [, $b] = Accounting::monthDates($period);
         $base = [];
         foreach (TaxesService::incomeRows($a, $b) as $r) {
             $base[$r->month] = ($base[$r->month] ?? BigDecimal::zero())->plus($r->uzs);
         }
-        $paid = TaxesService::paidByMonth(self::KINDS[$kind], $from, $period);
+        $paid = TaxesService::paidByMonth(self::KINDS[$kind], $start, $period);
         $rows = [];
-        $balance = BigDecimal::zero();
         $debit = $credit = BigDecimal::zero();
-        for ($m = CarbonImmutable::createFromFormat('!Y-m', $from); $m->format('Y-m') <= $period; $m = $m->addMonthNoOverflow()) {
+        for ($m = CarbonImmutable::createFromFormat('!Y-m', $start); $m->format('Y-m') <= $period; $m = $m->addMonthNoOverflow()) {
             $k = $m->format('Y-m');
             $turn = $base[$k] ?? BigDecimal::zero();
             $d = Accounting::pct($turn, Accounting::settingsFor($k)[self::RATE[$kind]]);
             $c = $paid[$k] ?? BigDecimal::zero();
             $opening = $balance;
             $balance = $balance->plus($d)->minus($c);
-            $debit = $debit->plus($d);
-            $credit = $credit->plus($c);
-            $rows[] = ['month' => $k, 'turnover' => $turn, 'opening' => $opening, 'debit' => $d, 'credit' => $c, 'balance' => $balance];
+            if ($k >= $yearStart) {
+                $debit = $debit->plus($d);
+                $credit = $credit->plus($c);
+                $rows[] = ['month' => $k, 'turnover' => $turn, 'opening' => $opening, 'debit' => $d, 'credit' => $c, 'balance' => $balance];
+            }
         }
 
         return ['rows' => $rows, 'totals' => ['debit' => $debit, 'credit' => $credit, 'balance' => $balance]];
