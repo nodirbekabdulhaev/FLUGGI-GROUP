@@ -95,7 +95,7 @@ final class AccountingExport
             ['header' => t('accounting.fields.amount'), 'money' => true, 'width' => 16],
             ['header' => t('accounting.fields.currency')],
             ['header' => t('accounting.taxes.amountUzs'), 'money' => true, 'width' => 16],
-        ], TaxesService::bankIncome($period)['rows']->load('article')->map(fn ($r) => [
+        ], TaxesService::bankIncome($period)['rows']->map(fn ($r) => [
             self::day($r->date), $r->account_name, t('accounting.category.'.$r->category), $r->article?->name, $r->counterparty, self::num($r->amount), $r->currency, self::num($r->uzs === null ? null : (string) $r->uzs),
         ])->all());
         self::audit('acc_tax_report', ['period' => $period]);

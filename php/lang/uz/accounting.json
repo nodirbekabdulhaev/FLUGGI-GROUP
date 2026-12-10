@@ -404,7 +404,7 @@
     "totalDue": "Hisoblangan soliqlar",
     "totalPaid": "Toʻlangan",
     "bankIncome": "Bankka tushumlar",
-    "bankIncomeHint": "IT Park va aylanma soligʻi bazasi: hisob-fakturali mijoz toʻlovlari — hisob-faktura oyida, hisob-fakturasizlari keyingi oyga oʻtadi",
+    "bankIncomeHint": "IT Park va aylanma soligʻi bazasi: oyning tasdiqlangan hisob-fakturalari toʻliq summada — soliq idorasidagi aylanma bilan bir xil. Hisob-fakturasiz tushumlar va boshqa daromadlar kirmaydi",
     "amountUzs": "Summa, UZS",
     "draftsWarning": "Oyning ish haqi tasdiqlanmagan (qoralamalar: {count}) — summalar oʻzgarishi mumkin.",
     "noPayroll": "Oy uchun ish haqi hali hisoblanmagan:",
@@ -873,15 +873,17 @@
       "B680": "Soliqlar: JShDS, ijtimoiy soliq, aylanma soligʻi, IT Park boʻyicha qarz («Soliqlar» boʻlimi)",
       "B700": "Soliqlar: INPS boʻyicha qarz («Soliqlar» boʻlimi)",
       "B720": "Yil boshidagi qoldiq + qaydnomalar boʻyicha hisoblangan − yil davomida toʻlangan",
-      "F010": "Yil davomida mijozlardan tushumlar (toʻlovlar) qaytarishlarsiz",
+      "F010": "Yilning tasdiqlangan hisob-fakturalari, qaytarishlarni ayirgan holda",
       "F020": "Yil davomida yetkazib beruvchilarga toʻlovlar",
       "F050": "Sotish xarajatlari — qoʻlda kiritiladi",
       "F060": "Qaydnoma va hisobotlar boʻyicha hisoblangan ish haqi + ijara, kommunal, boshqa",
       "F070": "IT Park va aylanma soligʻi ajratmalari, bank komissiyalari, boshqa soliqlar",
-      "F090": "Yil davomida hisoblarga boshqa tushumlar"
+      "F090": "Yil davomida hisoblarga boshqa tushumlar",
+      "B220": "Tasdiqlangan hisob-fakturalar minus ularga bogʻlangan bank toʻlovlari («Hisob-fakturalar» / «Debitorlar»)",
+      "B670": "Tasdiqlangan hisob-fakturalar bilan qoplanmagan mijozlarning bank toʻlovlari («Avanslar»)"
     },
     "part": {
-      "revenueIn": "Mijozlarning yil hisob-fakturalari boʻyicha toʻlovlari (hisob-fakturasiz tushum — avans)",
+      "revenueIn": "Yilning tasdiqlangan hisob-fakturalari (toʻliq summada)",
       "revenueRefund": "Mijozlarga qaytarishlar",
       "supplier": "Yetkazib beruvchilarga toʻlovlar",
       "salaryPayroll": "Qaydnomalar boʻyicha ish haqi (hisoblangan)",
@@ -1107,5 +1109,31 @@
     "docInvoice": "Hisob-faktura № {number}",
     "docPayment": "Toʻlov",
     "docRefund": "Qaytarish"
+  },
+  "report": {
+    "title": "Hisobot",
+    "type": "Hisobot turi",
+    "contract": "Shartnoma",
+    "turnover": "Aylanma (hisob-fakturalar)",
+    "opening": "Boshlang'ich qarz",
+    "debit": "Debet (hisoblangan)",
+    "credit": "Kredit (to'langan)",
+    "balance": "Qoldiq",
+    "ledger": "Oylar bo'yicha debet/kredit",
+    "ledgerHint": "Debet — oy uchun hisob-fakturalar bo'yicha hisoblangan summa, kredit — shu oy uchun soliq to'lovlari; qoldiq: «+» — byudjetga qarz, «−» — ortiqcha to'lov. Hisobot yilining yanvaridan yuritiladi.",
+    "invoices": "Oy hisob-fakturalari",
+    "base": "Baza (aylanma)",
+    "rate": "Stavka",
+    "charge": "Oy uchun to'lanishi kerak",
+    "count": "Hisob-fakturalar",
+    "download": "Yuklab olish",
+    "empty": "Bu oyda tasdiqlangan hisob-faktura yo'q",
+    "emptyText": "Hisob-fakturalarni import qiling yoki «Hisob-fakturalar» bo'limida belgilang — hisobotga faqat tasdiqlanganlari kiradi.",
+    "how": "Bazaga tanlangan oydagi sanali tasdiqlangan hisob-fakturalar to'liq summada kiradi, to'lovdan qat'i nazar. Bu soliq xizmati ko'radigan aylanma. Bekor qilingan, imzo kutilayotgan, hisob-fakturasiz to'lovlar va boshqa daromadlar kirmaydi.",
+    "kind": {
+      "turnover": "Aylanma bo'yicha (soliqqa)",
+      "itpark": "IT Park",
+      "ndfl": "JShDS (4-ilova)"
+    }
   }
 }

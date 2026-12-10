@@ -572,7 +572,7 @@ class AccountingTest extends TestCase
         Accounting::saveSettings(['ndflRate' => '7.5', 'inpsRate' => '0.1', 'inpsWithinNdfl' => true, 'itparkRate' => '1']);
         TaxPayrollService::calculate('2026-09');
 
-        // База IT Park: поступления на банковские счета (оплаты клиентов и прочие доходы), без касс и переводов
+        // База IT Park: только подтверждённые счёт-фактуры месяца; прочие доходы, кассы и переводы в базу не входят
         $this->op($bank, 'IN', 'CLIENT_PAYMENT', '9000000', '2026-09-05');
         $this->op($bank, 'IN', 'OTHER_INCOME', '1000000', '2026-09-30');
         $this->op($usdBank, 'IN', 'OTHER_INCOME', '100', '2026-09-20'); // 1 250 000 UZS
@@ -583,21 +583,21 @@ class AccountingTest extends TestCase
         // Оплаты налогов за период
         $this->op($bank, 'OUT', 'TAX_NDFL', '500000', '2026-10-10', ['period' => '2026-09']);
         $this->op($bank, 'OUT', 'TAX_NDFL', '1', '2026-10-10', ['period' => '2026-08']);
-        $this->op($bank, 'OUT', 'TAX_ITPARK', '112500', '2026-10-10', ['period' => '2026-09']);
+        $this->op($bank, 'OUT', 'TAX_ITPARK', '90000', '2026-10-10', ['period' => '2026-09']);
 
         $t = TaxesService::forPeriod('2026-09');
         // НДФЛ: (750 000 + 225 000) − (10 000 + 3 000) = 962 000; ИНПС 13 000 → вместе 7,5 % от 13 000 000
         $this->assertSame(['962000.00', '500000.00', '462000.00'], [$t['taxes']['TAX_NDFL']['due'], $t['taxes']['TAX_NDFL']['paid'], $t['taxes']['TAX_NDFL']['balance']]);
         $this->assertSame(['13000.00', '0.00', '13000.00'], [$t['taxes']['TAX_INPS']['due'], $t['taxes']['TAX_INPS']['paid'], $t['taxes']['TAX_INPS']['balance']]);
-        $this->assertSame('11250000.00', $t['bankIncome']);
-        $this->assertSame(['112500.00', '112500.00', '0.00'], [$t['taxes']['TAX_ITPARK']['due'], $t['taxes']['TAX_ITPARK']['paid'], $t['taxes']['TAX_ITPARK']['balance']]);
+        $this->assertSame('9000000.00', $t['bankIncome']);
+        $this->assertSame(['90000.00', '90000.00', '0.00'], [$t['taxes']['TAX_ITPARK']['due'], $t['taxes']['TAX_ITPARK']['paid'], $t['taxes']['TAX_ITPARK']['balance']]);
         $this->assertSame(2, $t['drafts']);
         $this->assertFalse($t['missingRate']);
 
         // ИНПС сверх НДФЛ — НДФЛ к уплате целиком
         Accounting::saveSettings(['ndflRate' => '7.5', 'inpsRate' => '0.1', 'inpsWithinNdfl' => false, 'itparkRate' => '2']);
         $t2 = TaxesService::forPeriod('2026-09');
-        $this->assertSame(['975000.00', '225000.00'], [$t2['taxes']['TAX_NDFL']['due'], $t2['taxes']['TAX_ITPARK']['due']]);
+        $this->assertSame(['975000.00', '180000.00'], [$t2['taxes']['TAX_NDFL']['due'], $t2['taxes']['TAX_ITPARK']['due']]);
         $this->assertTrue(AuditLog::where('action', 'accounting.settings')->exists());
 
         // Страницы на всех языках, выгрузка отчёта, «Оплатить» с заполненной формой
@@ -619,10 +619,10 @@ class AccountingTest extends TestCase
         $this->assertTrue(AuditLog::where('action', 'export.run')->where('entity_type', 'acc_tax_report')->exists());
         $this->get('/accounting/operations?new=OUT&p_category=TAX_INPS&p_period=2026-09&p_amount=13000')->assertSee('value="13000"', false);
 
-        // Нет курса USD — суммы не теряются молча
+        // База — счёт-фактуры в сумах: отсутствие курса USD на неё не влияет
         ExchangeRate::query()->delete();
         Accounting::forgetRates();
-        $this->assertTrue(TaxesService::forPeriod('2026-09')['missingRate']);
+        $this->assertFalse(TaxesService::forPeriod('2026-09')['missingRate']);
     }
 
     public function test_overview_shows_income_year_to_date(): void

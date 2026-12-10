@@ -49,15 +49,15 @@ class AnnualReportTest extends TestCase
         TaxPayrollService::calculate('2026-01');   // 10 млн: НДФЛ 750 000, ИНПС 10 000, на руки 9 240 000
         $this->op($bank, 'OUT', 'SALARY', '9240000', '2026-02-05', ['person_id' => $person->id, 'period' => '2026-01']);
         $this->op($bank, 'OUT', 'TAX_NDFL', '750000', '2026-02-10', ['period' => '2026-01']);
-        // ИНПС и IT Park (1 % от 41 млн = 410 000) не оплачены — остаются задолженностью
+        // ИНПС и IT Park (1 % от 40 млн = 400 000) не оплачены — остаются задолженностью
 
         $lines = collect(AnnualReport::results(2026))->mapWithKeys(fn ($r) => [$r[0] => (string) $r[2]->toScale(2)]);
         $this->assertSame('38000000.00', $lines['010']);             // 40 − 2 (возврат)
         $this->assertSame('3000000.00', $lines['020']);
         $this->assertSame('10000000.00', $lines['060']);             // ФОТ 10 млн; аренда и вода/Wi-Fi оплачены из кассы — не входят
-        $this->assertSame('460000.00', $lines['070']);               // IT Park 410 000 + банк 50 000
+        $this->assertSame('450000.00', $lines['070']);               // IT Park 1 % от 40 млн по счёт-фактурам = 400 000 + банк 50 000
         $this->assertSame('1000000.00', $lines['090']);
-        $this->assertSame('25540000.00', $lines['270']);             // 35 − 10,46 + 1
+        $this->assertSame('25550000.00', $lines['270']);             // 35 − 10,45 + 1
 
         $b = AnnualReport::balance(2026)['rows'];
         $find = fn ($acc, $name = null) => collect($b)->first(fn ($r) => $r[0] === $acc && ($name === null || str_contains($r[1], $name)));
@@ -67,7 +67,7 @@ class AnnualReportTest extends TestCase
         $this->assertNull($find('5500'));
         // Прирост собственных средств за год = чистая прибыль (баланс сходится с формой №2)
         $this->assertSame($lines['270'], (string) $equity[3]->minus($equity[2])->toScale(2));
-        $this->assertSame(['10000.00', '410000.00', '0.00', '0.00'], [
+        $this->assertSame(['10000.00', '400000.00', '0.00', '0.00'], [
             (string) $find('6520')[3]->toScale(2), (string) $find('6990')[3]->toScale(2), (string) $find('6410')[3]->toScale(2), (string) $find('6710')[3]->toScale(2),
         ]);
 

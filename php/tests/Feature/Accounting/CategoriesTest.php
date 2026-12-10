@@ -189,9 +189,9 @@ class CategoriesTest extends TestCase
         $make(['direction' => 'OUT', 'category' => 'RENT', 'category_id' => $warehouse->id, 'amount' => '2000000', 'date' => '2026-01-25']);
         $make(['direction' => 'OUT', 'category' => 'RENT', 'amount' => '300000', 'date' => '2026-01-26']);
 
-        // IT Park: база = 40 + 1 + 0,5 млн (статья с базой «Прочий доход» входит)
+        // IT Park: база = только счёт-фактуры (40 млн); прочие доходы, в т.ч. статья с базой «Прочий доход», не входят
         Accounting::saveSettings(['taxPayLag' => 0]);
-        $this->assertSame('41500000.00', TaxesService::forPeriod('2026-01')['bankIncome']);
+        $this->assertSame('40000000.00', TaxesService::forPeriod('2026-01')['bankIncome']);
         $lines = collect(AnnualReport::results(2026))->mapWithKeys(fn ($r) => [$r[0] => (string) $r[2]->toScale(2)]);
         $this->assertSame('40000000.00', $lines['010']);
         $this->assertSame('1500000.00', $lines['090']);           // прочие доходы, включая статью
@@ -204,14 +204,5 @@ class CategoriesTest extends TestCase
         $this->assertSame('2300000.00', $m['expenses']['RENT']);
         $this->assertSame([['id' => $warehouse->id, 'name' => 'Ombor ijarasi', 'sum' => '2000000.00']], $m['expensesArticles']['RENT']);
         $this->actingAsUser($this->accountant)->get('/accounting?period=2026-01')->assertOk()->assertSee('Depozit foizlari')->assertSee('Ombor ijarasi');
-
-        // Налоговая выгрузка: в листе поступлений есть статья
-        $res = $this->get('/accounting/taxes/export?period=2026-01')->assertOk();
-        $tmp = tempnam(sys_get_temp_dir(), 'xlsx');
-        file_put_contents($tmp, $res->getContent());
-        $income = IOFactory::load($tmp)->getSheet(2)->toArray();
-        @unlink($tmp);
-        $this->assertContains(t('accounting.fields.article'), $income[0]);
-        $this->assertContains('Depozit foizlari', array_merge(...$income));
     }
 }

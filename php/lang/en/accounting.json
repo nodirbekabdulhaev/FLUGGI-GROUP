@@ -404,7 +404,7 @@
     "totalDue": "Taxes accrued",
     "totalPaid": "Paid",
     "bankIncome": "Bank receipts",
-    "bankIncomeHint": "IT Park and turnover-tax base: client payments with an invoice count in the invoice month; those without roll over to the next month",
+    "bankIncomeHint": "IT Park and turnover-tax base: confirmed invoices of the month in full — identical to the turnover the tax office sees. Receipts without an invoice and other income are excluded",
     "amountUzs": "Amount, UZS",
     "draftsWarning": "The month’s payroll is not approved (drafts: {count}) — amounts may change.",
     "noPayroll": "Payroll for the month is not calculated yet:",
@@ -873,15 +873,17 @@
       "B680": "Taxes: debt of income tax, social tax, turnover tax, IT Park («Taxes» section)",
       "B700": "Taxes: INPS debt («Taxes» section)",
       "B720": "Opening balance + net accrued by payrolls − paid in the year",
-      "F010": "Client receipts (payments) in the year less refunds",
+      "F010": "Confirmed invoices of the year net of refunds",
       "F020": "Payments to suppliers in the year",
       "F050": "Selling expenses — entered manually",
       "F060": "Payroll accrued by payrolls and reports + rent, utilities, other",
       "F070": "IT Park and turnover tax charges, bank fees, other taxes",
-      "F090": "Other receipts to accounts in the year"
+      "F090": "Other receipts to accounts in the year",
+      "B220": "Confirmed invoices minus bank payments attached to them (“Tax invoices” / “Receivables”)",
+      "B670": "Client bank payments not covered by confirmed invoices (“Advances”)"
     },
     "part": {
-      "revenueIn": "Client payments with a tax invoice dated in the year (a payment without an invoice is an advance)",
+      "revenueIn": "Confirmed invoices of the year (full amount)",
       "revenueRefund": "Refunds to clients",
       "supplier": "Payments to suppliers",
       "salaryPayroll": "Salary by payrolls (accrued)",
@@ -1107,5 +1109,31 @@
     "docInvoice": "Invoice No. {number}",
     "docPayment": "Payment",
     "docRefund": "Refund"
+  },
+  "report": {
+    "title": "Reporting",
+    "type": "Report type",
+    "contract": "Contract",
+    "turnover": "Turnover (invoices)",
+    "opening": "Opening debt",
+    "debit": "Debit (accrued)",
+    "credit": "Credit (paid)",
+    "balance": "Balance",
+    "ledger": "Debit/credit by month",
+    "ledgerHint": "Debit is the month's charge from invoices, credit is tax payments for that month; balance: “+” is owed to the budget, “−” is overpaid. Kept from January of the report year.",
+    "invoices": "Invoices of the month",
+    "base": "Base (turnover)",
+    "rate": "Rate",
+    "charge": "Due for the month",
+    "count": "Invoices",
+    "download": "Download",
+    "empty": "No confirmed invoices this month",
+    "emptyText": "Import invoices or mark them on the Invoices tab — only confirmed ones are reported.",
+    "how": "The base is confirmed invoices dated in the selected month at full amount, regardless of payment — the turnover the tax office sees. Cancelled and unsigned invoices, payments without an invoice and other income are excluded.",
+    "kind": {
+      "turnover": "Turnover (tax office)",
+      "itpark": "IT Park",
+      "ndfl": "Personal income tax (Annex 4)"
+    }
   }
 }

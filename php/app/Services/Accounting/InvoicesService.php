@@ -315,4 +315,21 @@ final class InvoicesService
 
         return $n;
     }
+
+    /** Дебиторка на конец дня: подтверждённые счёт-фактуры до даты минус банковские оплаты, прикреплённые к ним до даты, UZS. */
+    public static function receivablesAt(string $date): BigDecimal
+    {
+        $invs = AccInvoice::query()->where('state', AccInvoice::ACCEPTED)->whereNotNull('invoice_date')->whereDate('invoice_date', '<=', $date)->get(['id', 'amount']);
+        if ($invs->isEmpty()) {
+            return BigDecimal::zero();
+        }
+        $paid = DB::table('acc_invoice_links as l')->join('acc_transactions as t', 't.id', '=', 'l.transaction_id')->whereNull('t.deleted_at')->whereDate('t.date', '<=', $date)
+            ->whereIn('l.invoice_id', $invs->pluck('id'))->selectRaw('l.invoice_id, SUM(l.amount) AS s')->groupBy('l.invoice_id')->pluck('s', 'invoice_id');
+        $sum = BigDecimal::zero();
+        foreach ($invs as $i) {
+            $sum = $sum->plus(BigDecimal::max(self::dec((string) $i->amount)->minus((string) ($paid[$i->id] ?? 0)), BigDecimal::zero()));
+        }
+
+        return $sum;
+    }
 }

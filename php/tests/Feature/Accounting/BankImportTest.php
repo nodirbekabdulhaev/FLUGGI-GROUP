@@ -273,8 +273,8 @@ class BankImportTest extends TestCase
         $this->assertSame('OTHER_INCOME', $imported->firstWhere('amount', '4000000.00')->category);
         $this->assertStringContainsString('200000001', $imported->firstWhere('amount', '3000.00')->description);
         $this->assertSame(0, AccTransaction::where('source', 'BANK_IMPORT')->where('amount', '500000')->count());
-        // Перенос остатка и пополнение своего счёта — не доход и не база IT Park
-        $this->assertSame('4001500.00', TaxesService::bankIncome('2026-09')['total']->toScale(2)->__toString());
+        // База IT Park — только счёт-фактуры; импортированные оплаты без фактур в неё не входят
+        $this->assertSame('0.00', TaxesService::bankIncome('2026-09')['total']->toScale(2)->__toString());
         $this->assertSame('0.00', (string) TaxesService::bankIncome('2026-08')['total']->toScale(2));
 
         $audit = AuditLog::where('action', 'accounting.bank_import')->where('entity_id', $bank->id)->firstOrFail();

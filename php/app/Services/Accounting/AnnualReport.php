@@ -101,18 +101,13 @@ final class AnnualReport
         ];
     }
 
-    /** Месяцы до $lastPeriod включительно, в которых были поступления на банковские счета (оплаты — по дате счёт-фактуры). */
+    /** Месяцы до $lastPeriod включительно, в которых есть подтверждённые счёт-фактуры (база IT Park). */
     private static function periodsWithBankIncome(string $lastPeriod): array
     {
         [, $end] = Accounting::monthDates($lastPeriod);
-        $invoiced = DB::table('acc_invoice_links as l')->join('acc_invoices as i', 'i.id', '=', 'l.invoice_id')->join('acc_transactions as t', 't.id', '=', 'l.transaction_id')
-            ->join('acc_accounts as a', 'a.id', '=', 't.account_id')->whereNull('t.deleted_at')->where('a.kind', 'BANK')->where('i.state', 'ACCEPTED')->where('i.invoice_date', '<', $end)
-            ->selectRaw("DISTINCT DATE_FORMAT(i.invoice_date, '%Y-%m') AS p")->pluck('p');
-        $other = AccTransaction::query()->join('acc_accounts as a', 'a.id', '=', 'acc_transactions.account_id')
-            ->where('a.kind', 'BANK')->where('acc_transactions.direction', 'IN')->where('acc_transactions.category', 'OTHER_INCOME')->where('acc_transactions.date', '<', $end)
-            ->selectRaw("DISTINCT DATE_FORMAT(acc_transactions.date, '%Y-%m') AS p")->pluck('p');
 
-        return $invoiced->merge($other)->unique()->values()->all();
+        return DB::table('acc_invoices')->where('state', 'ACCEPTED')->where('invoice_date', '<', $end)
+            ->selectRaw("DISTINCT DATE_FORMAT(invoice_date, '%Y-%m') AS p")->pluck('p')->all();
     }
 
     /**
@@ -151,14 +146,10 @@ final class AnnualReport
             ->whereYear('acc_transactions.date', $year));
     }
 
-    /** Выручка года: оплаты клиентов на банк, покрытые подтверждёнными счёт-фактурами, датированными этим годом (без счёт-фактуры — аванс), UZS. */
+    /** Выручка года: подтверждённые счёт-фактуры с датой в этом году (на всю сумму; без счёт-фактуры выручки нет), UZS. */
     private static function invoicedRevenue(int $year): BigDecimal
     {
-        $sum = DB::table('acc_invoice_links as l')->join('acc_invoices as i', 'i.id', '=', 'l.invoice_id')->join('acc_transactions as t', 't.id', '=', 'l.transaction_id')
-            ->join('acc_accounts as a', 'a.id', '=', 't.account_id')->whereNull('t.deleted_at')->where('a.kind', 'BANK')->where('i.state', 'ACCEPTED')
-            ->whereYear('i.invoice_date', $year)->sum('l.amount');
-
-        return BigDecimal::of((string) ($sum ?? 0));
+        return BigDecimal::of((string) (DB::table('acc_invoices')->where('state', 'ACCEPTED')->whereYear('invoice_date', $year)->sum('amount') ?? 0));
     }
 
     /** Авансы на конец дня (UZS): приходы от клиентов по банку, не покрытые счёт-фактурами на эту дату. */

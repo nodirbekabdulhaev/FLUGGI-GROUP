@@ -4,7 +4,6 @@ namespace App\Services\Accounting;
 
 use App\Models\AccAccount;
 use App\Models\AccInvoice;
-use App\Models\AccInvoiceLink;
 use App\Models\AccPayroll;
 use App\Models\AccPerson;
 use App\Models\AccTaxAct;
@@ -498,30 +497,39 @@ final class TaxesService
     }
 
     /**
-     * База IT Park и налога с оборота за [$from, $to): оплаты клиентов на банк — частями, покрытыми подтверждёнными счёт-фактурами, в месяц
-     * даты счёт-фактуры (непокрытое остаётся авансом до следующих месяцев), прочие доходы — в месяц поступления. У строк: uzs, month.
+     * База IT Park и налога с оборота за [$from, $to): подтверждённые счёт-фактуры с датой в этом месяце, на всю сумму (оплата не нужна) —
+     * один в один с оборотом, который видит налоговая. Поступления без счёт-фактуры и прочие доходы в базу не входят. У строк: uzs, month.
      *
-     * @return Collection<int,AccTransaction>
+     * @return Collection<int,object>
      */
     public static function incomeRows(string $from, string $to): Collection
     {
-        $out = self::rows(fn ($q) => $q->where('acc_transactions.direction', 'IN')->where('acc_transactions.category', 'OTHER_INCOME')->where('a.kind', 'BANK')
-            ->where('acc_transactions.date', '>=', $from)->where('acc_transactions.date', '<', $to))
-            ->each(fn ($r) => $r->setAttribute('month', $r->date->format('Y-m')));
-        $links = AccInvoiceLink::query()->with(['invoice', 'transaction'])
-            ->whereHas('invoice', fn ($i) => $i->where('state', AccInvoice::ACCEPTED)->where('invoice_date', '>=', $from)->where('invoice_date', '<', $to))
-            ->whereHas('transaction', fn ($t) => $t->whereHas('account', fn ($a) => $a->where('kind', 'BANK')))->get();
-        foreach ($links as $l) {
-            $t = clone $l->transaction;
-            $t->setAttribute('amount', (string) $l->amount);
-            $t->setAttribute('currency', 'UZS');
-            $t->setAttribute('account_name', $t->account?->name);
-            $t->setAttribute('uzs', BigDecimal::of((string) $l->amount));
-            $t->setAttribute('month', $l->invoice->invoice_date->format('Y-m'));
-            $out->push($t);
+        return AccInvoice::query()->where('state', AccInvoice::ACCEPTED)->where('invoice_date', '>=', $from)->where('invoice_date', '<', $to)
+            ->orderBy('invoice_date')->orderBy('number')->get()->map(fn (AccInvoice $i) => (object) [
+                'date' => $i->invoice_date, 'month' => $i->invoice_date->format('Y-m'), 'account_name' => $i->number, 'category' => 'CLIENT_PAYMENT', 'article' => null,
+                'counterparty' => $i->buyer_name, 'amount' => (string) $i->amount, 'currency' => 'UZS', 'uzs' => BigDecimal::of((string) $i->amount),
+                'number' => $i->number, 'inn' => $i->buyer_inn, 'contract' => $i->contract,
+            ]);
+    }
+
+    /**
+     * Уплаты налога категории $category по месяцам за [$from, $to] (месяц — поле «период», без него — дата платежа), UZS.
+     *
+     * @return array<string,BigDecimal>
+     */
+    public static function paidByMonth(string $category, string $from, string $to): array
+    {
+        [$a] = Accounting::monthDates($from);
+        [, $b] = Accounting::monthDates($to);
+        $out = [];
+        foreach (self::rows(fn ($q) => $q->where('acc_transactions.direction', 'OUT')->where('acc_transactions.category', $category)
+            ->where(fn ($w) => $w->whereBetween('acc_transactions.period', [$from, $to])
+                ->orWhere(fn ($n) => $n->whereNull('acc_transactions.period')->where('acc_transactions.date', '>=', $a)->where('acc_transactions.date', '<', $b)))) as $r) {
+            $k = $r->period ?: $r->date->format('Y-m');
+            $out[$k] = ($out[$k] ?? BigDecimal::zero())->plus($r->uzs ?? BigDecimal::zero());
         }
 
-        return $out->sortBy(fn ($r) => $r->month.$r->date->toDateString())->values();
+        return $out;
     }
 
     /** Операции с суммой в UZS (поле uzs; null — нет курса USD). */

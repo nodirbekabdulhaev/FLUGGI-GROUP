@@ -196,7 +196,7 @@ class TaxReportTest extends TestCase
                 $this->assertDoesNotMatchRegularExpression('/(?<![\/\w])(accounting|common)\.[a-z][A-Za-z_.]+/', strip_tags($html), "$locale $url: ключ без перевода");
             }
         }
-        $this->get('/accounting/tax-report?period=2026-09')->assertSee('FAYL SINOV ALIYEVICH')->assertSee('01234567890123')->assertSee('OFF XODIM')->assertSee('/accounting/tax-report/download?period=2026-09', false);
+        $this->get('/accounting/tax-report?period=2026-09')->assertSee('FAYL SINOV ALIYEVICH')->assertSee('01234567890123')->assertSee('OFF XODIM')->assertSee('/accounting/tax-report/download?type=ndfl&period=2026-09', false);
 
         // Файл: шаблон сохранён, данные с 15-й строки
         $res = $this->get('/accounting/tax-report/download?period=2026-09')->assertOk();

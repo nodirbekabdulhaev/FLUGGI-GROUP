@@ -6,9 +6,10 @@
         $rowWarnings = collect($rows)->filter(fn ($r) => $r['warnings'] || $r['mismatch'])->count();
     @endphp
     <x-page-header :title="t('accounting.taxReport.title')" :subtitle="t('accounting.taxReport.subtitle')">
-        <form method="GET"><input type="month" name="period" value="{{ $period }}" class="input w-44" aria-label="{{ t('accounting.fields.month') }}" onchange="this.form.submit()"></form>
+        <form method="GET"><input type="hidden" name="type" value="ndfl"><input type="month" name="period" value="{{ $period }}" class="input w-44" aria-label="{{ t('accounting.fields.month') }}" onchange="this.form.submit()"></form>
     </x-page-header>
     @include('accounting.partials.tabs', ['active' => '/accounting/tax-report'])
+    @include('accounting.partials.report-kinds')
 
     <div class="mb-4 grid gap-3 sm:grid-cols-4">
         <x-stat :label="t('accounting.taxReport.people')" :value="count($rows)" />
@@ -24,7 +25,7 @@
                 <p class="text-muted-foreground">{{ t('accounting.taxReport.fileHint') }}</p>
             </div>
             @if ($canDownload)
-                <a href="/accounting/tax-report/download?period={{ $period }}" @class(['btn btn-primary h-12 shrink-0 px-6 text-base', 'pointer-events-none opacity-50' => ! $rows]) @if (! $rows) aria-disabled="true" @endif>
+                <a href="/accounting/tax-report/download?type=ndfl&period={{ $period }}" @class(['btn btn-primary h-12 shrink-0 px-6 text-base', 'pointer-events-none opacity-50' => ! $rows]) @if (! $rows) aria-disabled="true" @endif>
                     <x-icon name="download" /> {{ t('accounting.taxReport.download') }}</a>
             @else
                 <p class="text-sm text-muted-foreground">{{ t('accounting.taxReport.noDownload') }}</p>
