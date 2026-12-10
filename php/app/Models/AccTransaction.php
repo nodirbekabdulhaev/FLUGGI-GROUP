@@ -15,6 +15,7 @@ class AccTransaction extends Model
     protected $casts = [
         'amount' => 'decimal:2',
         'date' => 'date',
+        'invoice_date' => 'date',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'deleted_at' => 'datetime',

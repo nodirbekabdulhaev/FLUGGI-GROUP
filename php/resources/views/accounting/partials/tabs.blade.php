@@ -3,6 +3,7 @@
     $tabs = [
         '/accounting' => t('accounting.tabs.overview'),
         '/accounting/operations' => t('accounting.tabs.operations'),
+        '/accounting/advances' => t('accounting.tabs.advances'),
         '/accounting/accounts' => t('accounting.tabs.accounts'),
         '/accounting/categories' => t('accounting.tabs.categories'),
         '/accounting/people' => t('accounting.tabs.people'),

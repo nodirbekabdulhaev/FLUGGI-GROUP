@@ -18,7 +18,7 @@
         // Своя статья → базовая категория (для полей формы, зависящих от категории)
         $articleBases = collect($articles)->flatMap(fn ($groups) => collect($groups)->flatten(1)->mapWithKeys(fn ($a) => [$a->id => $a->base]))->all();
     @endphp
-    <div x-data="{ delId: null, delText: '', delCrm: false, recId: null, recText: '', recDir: 'OUT', recCat: '', recPeriod: '', recPerson: '', recBase: '' }">
+    <div x-data="{ delId: null, delText: '', delCrm: false, recId: null, recText: '', recDir: 'OUT', recCat: '', recPeriod: '', recPerson: '', recBase: '', invId: null, invNumber: '', invDate: '', invText: '', invSet: false }">
     <x-page-header :title="t('accounting.operations.title')" :subtitle="t('accounting.operations.subtitle')">
         @if ($canExport)
             <a href="/accounting/operations/export{{ $exportQs ? '?'.$exportQs : '' }}" class="btn btn-outline"><x-icon name="download" /> {{ t('accounting.export') }}</a>
@@ -88,6 +88,7 @@
                             <td>@if ($op->article){{ $op->article->name }}<span class="block text-xs text-muted-foreground">{{ t('accounting.category.'.$op->category) }}</span>@else{{ t('accounting.category.'.$op->category) }}@endif
                                 @if ($op->period)<span class="block text-xs text-muted-foreground">{{ t('accounting.fields.period') }}: {{ $op->period }}</span>@endif
                                 @if ($op->payment_id)<span class="block"><x-badge color="blue">{{ t('accounting.operations.fromCrm') }}</x-badge></span>@endif
+                                @if ($op->invoice_date)<span class="block"><x-badge color="green">{{ t('accounting.invoice.badge', ['number' => $op->invoice_number, 'date' => d($op->invoice_date)]) }}</x-badge></span>@endif
                                 @if ($op->source === 'BANK_IMPORT')<span class="block"><x-badge>{{ t('accounting.operations.fromBank') }}</x-badge></span>@endif
                             </td>
                             <td class="max-w-xs">{{ ($op->person ?? $op->employee)?->full_name ?? $op->counterparty ?? '—' }}
@@ -97,6 +98,7 @@
                             <td class="text-right">@include('accounting.partials.op-row', ['op' => $op])</td>
                             @if ($canManage)
                                 <td class="text-right">
+                                        @include('accounting.partials.invoice-btn', ['op' => $op])
                                         @unless ($op->payment_id || $op->transfer_group)
                                             <button type="button" class="btn btn-ghost btn-icon" aria-label="{{ t('accounting.operations.changeArticle') }}" title="{{ t('accounting.operations.changeArticle') }}"
                                                     @click="recId = @js($op->id); recDir = @js($op->direction); recCat = @js($op->category_id ?? $op->category); recBase = @js($op->category); recPeriod = @js($op->period ?? ''); recPerson = @js($op->person_id ?? ''); recText = @js(d($op->date).' · '.$op->categoryLabel().' · '.money($op->amount, $op->account?->currency ?? 'UZS')); $dispatch('open-modal', 'acc-op-recat')"><x-icon name="edit" /></button>
@@ -121,6 +123,7 @@
                         </div>
                         <div class="flex flex-col items-end gap-1">
                             @include('accounting.partials.op-row', ['op' => $op])
+                            @if ($canManage)@include('accounting.partials.invoice-btn', ['op' => $op])@endif
                             @if ($canManage && ! $op->payment_id && ! $op->transfer_group)
                                 <button type="button" class="btn btn-ghost btn-sm" @click="recId = @js($op->id); recDir = @js($op->direction); recCat = @js($op->category_id ?? $op->category); recBase = @js($op->category); recPeriod = @js($op->period ?? ''); recPerson = @js($op->person_id ?? ''); recText = @js(d($op->date).' · '.$op->categoryLabel()); $dispatch('open-modal', 'acc-op-recat')">{{ t('accounting.operations.changeArticle') }}</button>
                             @endif
@@ -223,6 +226,8 @@
             </form>
             @endif
         </x-modal>
+
+        @include('accounting.partials.invoice-modal')
 
         <x-modal name="acc-op-recat" :title="t('accounting.operations.changeArticle')">
             <form method="POST" :action="'/accounting/operations/' + recId + '/category'" class="space-y-4">

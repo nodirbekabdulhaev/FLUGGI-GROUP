@@ -148,6 +148,21 @@ final class AnnualReport
             ->whereYear('acc_transactions.date', $year));
     }
 
+    /** Выручка года: приходы от клиентов по банковским счетам, у которых дата счёт-фактуры в этом году (без счёт-фактуры — это аванс). */
+    private static function invoicedRevenue(int $year): BigDecimal
+    {
+        return self::sumUzs(AccTransaction::query()->where('acc_transactions.direction', 'IN')->where('acc_transactions.category', 'CLIENT_PAYMENT')
+            ->whereYear('acc_transactions.invoice_date', $year));
+    }
+
+    /** Авансы на дату (конец года): приходы от клиентов по банку до даты включительно, по которым нет счёт-фактуры или она позже даты, UZS. */
+    public static function advancesAt(string $date): BigDecimal
+    {
+        return self::sumUzs(AccTransaction::query()->where('acc_transactions.direction', 'IN')->where('acc_transactions.category', 'CLIENT_PAYMENT')
+            ->whereDate('acc_transactions.date', '<=', $date)
+            ->where(fn ($w) => $w->whereNull('acc_transactions.invoice_date')->orWhereDate('acc_transactions.invoice_date', '>', $date)));
+    }
+
     /**
      * Строки формы №2 за год: [код, показатель, сумма].
      *
@@ -175,7 +190,7 @@ final class AnnualReport
         }
 
         return [
-            'revenueIn' => self::flow($year, 'IN', ['CLIENT_PAYMENT']), 'revenueRefund' => self::flow($year, 'OUT', ['CLIENT_PAYMENT']),
+            'revenueIn' => self::invoicedRevenue($year), 'revenueRefund' => self::flow($year, 'OUT', ['CLIENT_PAYMENT']),
             'supplier' => self::flow($year, 'OUT', ['SUPPLIER']),
             'salaryPayroll' => $payroll,
             // Месяцы без ведомости, но со сданным отчётом — доход людей из отчёта

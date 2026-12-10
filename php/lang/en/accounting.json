@@ -14,7 +14,8 @@
     "taxReport": "Tax report",
     "filed": "Filed reports",
     "statements": "Balance and results",
-    "loans": "Loans"
+    "loans": "Loans",
+    "advances": "Advances"
   },
   "kind": {
     "BANK": "Bank account",
@@ -878,7 +879,7 @@
       "F090": "Other receipts to accounts in the year"
     },
     "part": {
-      "revenueIn": "Client payments to bank accounts",
+      "revenueIn": "Client payments with a tax invoice dated in the year (a payment without an invoice is an advance)",
       "revenueRefund": "Refunds to clients",
       "supplier": "Payments to suppliers",
       "salaryPayroll": "Salary by payrolls (accrued)",
@@ -981,5 +982,34 @@
     "matchNone": "No new payments found",
     "fromOp": "Operation",
     "autoHint": "Payments are found automatically: an expense for the payment amount in the bank statement or Operations (±1, date near the due date) marks the payment and gets the “Loan repayment” category. The loan receipt gets “Loan received”."
+  },
+  "invoice": {
+    "button": "Tax invoice",
+    "title": "Tax invoice",
+    "number": "Invoice number",
+    "date": "Invoice date",
+    "hint": "Revenue goes to the annual report by invoice date. A payment without an invoice, or with an invoice dated next year, is an advance.",
+    "save": "Accept",
+    "clear": "Remove invoice",
+    "saved": "Invoice accepted",
+    "cleared": "Invoice removed",
+    "onlyClientPayment": "An invoice can only be set on a client payment",
+    "badge": "Inv. {number} of {date}",
+    "none": "No invoice"
+  },
+  "advances": {
+    "title": "Advances",
+    "subtitle": "Client payments with no invoice or with an invoice dated next year. Not counted in the year revenue.",
+    "year": "As of year end",
+    "empty": "No advances",
+    "emptyText": "All client payments are covered by invoices.",
+    "date": "Payment date",
+    "client": "Client / description",
+    "account": "Account",
+    "invoice": "Invoice",
+    "total": "Total advances",
+    "hint": "The bank-account amount goes to the balance sheet (form 1, “Advances received” line).",
+    "later": "Inv. {number} of {date}",
+    "open": "Accept invoice"
   }
 }

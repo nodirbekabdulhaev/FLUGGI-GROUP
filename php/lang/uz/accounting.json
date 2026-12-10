@@ -14,7 +14,8 @@
     "taxReport": "Soliq hisoboti",
     "filed": "Topshirilgan hisobotlar",
     "statements": "Balans va natijalar",
-    "loans": "Kreditlar"
+    "loans": "Kreditlar",
+    "advances": "Avanslar"
   },
   "kind": {
     "BANK": "Bank hisobi",
@@ -878,7 +879,7 @@
       "F090": "Yil davomida hisoblarga boshqa tushumlar"
     },
     "part": {
-      "revenueIn": "Mijozlarning bank hisoblariga toʻlovlari",
+      "revenueIn": "Mijozlarning yil hisob-fakturalari boʻyicha toʻlovlari (hisob-fakturasiz tushum — avans)",
       "revenueRefund": "Mijozlarga qaytarishlar",
       "supplier": "Yetkazib beruvchilarga toʻlovlar",
       "salaryPayroll": "Qaydnomalar boʻyicha ish haqi (hisoblangan)",
@@ -981,5 +982,34 @@
     "matchNone": "Yangi toʻlovlar topilmadi",
     "fromOp": "Operatsiya",
     "autoHint": "Toʻlov oʻzi topiladi: bank koʻchirmasi yoki «Operatsiyalar»dagi toʻlov summasiga teng chiqim (±1 soʻm, muddat atrofida) toʻlovni belgilaydi va «Kreditni toʻlash» moddasini oladi. Kredit kelishi — «Kredit olish»."
+  },
+  "invoice": {
+    "button": "Hisob-faktura",
+    "title": "Hisob-faktura",
+    "number": "Hisob-faktura raqami",
+    "date": "Hisob-faktura sanasi",
+    "hint": "Daromad yillik hisobotga hisob-faktura sanasi boʻyicha tushadi. Hisob-fakturasiz yoki keyingi yil hisob-fakturali tushum — avans.",
+    "save": "Qabul qilish",
+    "clear": "Hisob-fakturani olib tashlash",
+    "saved": "Hisob-faktura qabul qilindi",
+    "cleared": "Hisob-faktura olib tashlandi",
+    "onlyClientPayment": "Hisob-faktura faqat mijozdan tushumga qoʻyiladi",
+    "badge": "HF № {number}, {date}",
+    "none": "Hisob-fakturasiz"
+  },
+  "advances": {
+    "title": "Avanslar",
+    "subtitle": "Hisob-fakturasi yoʻq yoki keyingi yilga sanalangan mijoz tushumlari. Yil daromadiga kirmaydi.",
+    "year": "Yil oxiriga",
+    "empty": "Avanslar yoʻq",
+    "emptyText": "Mijozlarning barcha tushumlari hisob-faktura bilan yopilgan.",
+    "date": "Tushum sanasi",
+    "client": "Mijoz / izoh",
+    "account": "Hisob",
+    "invoice": "Hisob-faktura",
+    "total": "Jami avanslar",
+    "hint": "Bank hisoblaridagi summa balansga (1-shakl, «Olingan avanslar» qatori) kiradi.",
+    "later": "HF № {number}, {date}",
+    "open": "Hisob-fakturani qabul qilish"
   }
 }

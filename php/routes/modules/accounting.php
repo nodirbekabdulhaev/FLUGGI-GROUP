@@ -4,6 +4,7 @@ use App\Http\Controllers\Accounting\AccountsController;
 use App\Http\Controllers\Accounting\BankImportController;
 use App\Http\Controllers\Accounting\CategoriesController;
 use App\Http\Controllers\Accounting\FiledReportsController;
+use App\Http\Controllers\Accounting\InvoicesController;
 use App\Http\Controllers\Accounting\LoansController;
 use App\Http\Controllers\Accounting\OperationsController;
 use App\Http\Controllers\Accounting\OverviewController;
@@ -30,6 +31,9 @@ Route::prefix('/accounting')->name('accounting.')->group(function () use ($read,
     Route::post('/operations', [OperationsController::class, 'store'])->middleware($manage)->name('operations.store');
     Route::post('/operations/transfer', [OperationsController::class, 'transfer'])->middleware($manage)->name('operations.transfer');
     Route::patch('/operations/{id}/category', [OperationsController::class, 'recategorize'])->whereUuid('id')->middleware($manage)->name('operations.recategorize');
+    Route::patch('/operations/{id}/invoice', [InvoicesController::class, 'set'])->whereUuid('id')->middleware($manage)->name('operations.invoice');
+    Route::delete('/operations/{id}/invoice', [InvoicesController::class, 'clear'])->whereUuid('id')->middleware($manage)->name('operations.invoice.clear');
+    Route::get('/advances', [InvoicesController::class, 'advances'])->middleware($read)->name('advances');
     Route::delete('/operations/{id}', [OperationsController::class, 'destroy'])->whereUuid('id')->middleware($manage)->name('operations.destroy');
     Route::post('/import-crm', [OperationsController::class, 'importCrm'])->middleware($manage)->name('import');
 

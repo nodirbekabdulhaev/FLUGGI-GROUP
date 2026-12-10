@@ -37,7 +37,7 @@ final class Statements
         '730', '740', '750', '760'];
 
     /** Строки баланса, считаемые из системы, если значение не задано. */
-    public const B_AUTO = ['270', '280', '340', '350', '450', '570', '680', '700', '720', '730'];
+    public const B_AUTO = ['270', '280', '340', '350', '450', '570', '670', '680', '700', '720', '730'];
 
     /** Итоги баланса: код => [слагаемые, вычитаемые]. Порядок — от нижних к верхним. */
     public const B_SUM = [
@@ -153,7 +153,7 @@ final class Statements
 
         $loans = LoansService::balancesAt($end);
 
-        return ['270' => $over($budget), '280' => $over(['TAX_INPS']), '340' => $acc['BANK'], '350' => $acc['USD'], '570' => $loans['long'], '730' => $loans['short'],
+        return ['270' => $over($budget), '280' => $over(['TAX_INPS']), '340' => $acc['BANK'], '350' => $acc['USD'], '570' => $loans['long'], '670' => AnnualReport::advancesAt($end), '730' => $loans['short'],
             '680' => $debt($budget), '700' => $debt(['TAX_INPS']), '720' => $salary];
     }
 

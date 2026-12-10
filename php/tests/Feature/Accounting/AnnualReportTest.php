@@ -36,7 +36,7 @@ class AnnualReportTest extends TestCase
         $person = AccPerson::create(['full_name' => 'Aliyev Aziz', 'monthly_salary' => '10000000', 'hired_at' => '2026-01-01', 'fired_at' => '2026-01-31']);
 
         // Январь 2026: выручка 40 млн на банк, возврат 2 млн, прочий доход 1 млн, расходы
-        $this->op($bank, 'IN', 'CLIENT_PAYMENT', '40000000', '2026-01-10');
+        $this->op($bank, 'IN', 'CLIENT_PAYMENT', '40000000', '2026-01-10', ['invoice_number' => '1', 'invoice_date' => '2026-01-10']);
         $this->op($bank, 'OUT', 'CLIENT_PAYMENT', '2000000', '2026-01-12');
         $this->op($bank, 'IN', 'OTHER_INCOME', '1000000', '2026-01-15');
         $this->op($bank, 'OUT', 'SUPPLIER', '3000000', '2026-01-20', ['counterparty' => 'Audit MChJ']);
@@ -87,13 +87,13 @@ class AnnualReportTest extends TestCase
         $person = AccPerson::create(['full_name' => 'Karimov Olim', 'monthly_salary' => '4000000', 'hired_at' => '2026-03-01', 'fired_at' => '2026-03-31']);
 
         // Банк: выручка 20 млн, поставщик 2 млн, аренда 1 млн
-        $this->op($bank, 'IN', 'CLIENT_PAYMENT', '20000000', '2026-03-05');
+        $this->op($bank, 'IN', 'CLIENT_PAYMENT', '20000000', '2026-03-05', ['invoice_number' => '2', 'invoice_date' => '2026-03-05']);
         $this->op($bank, 'OUT', 'SUPPLIER', '2000000', '2026-03-06', ['counterparty' => 'Server MChJ']);
         $this->op($bank, 'OUT', 'RENT', '1000000', '2026-03-07');
         // Касса и карта: приходы и расходы — в отчёт не входят
-        $this->op($cash, 'IN', 'CLIENT_PAYMENT', '7000000', '2026-03-08');
+        $this->op($cash, 'IN', 'CLIENT_PAYMENT', '7000000', '2026-03-08', ['invoice_number' => '3', 'invoice_date' => '2026-03-08']);
         $this->op($cash, 'IN', 'OTHER_INCOME', '500000', '2026-03-09');
-        $this->op($card, 'IN', 'CLIENT_PAYMENT', '900000', '2026-03-10');
+        $this->op($card, 'IN', 'CLIENT_PAYMENT', '900000', '2026-03-10', ['invoice_number' => '4', 'invoice_date' => '2026-03-10']);
         $this->op($cash, 'OUT', 'SUPPLIER', '1500000', '2026-03-11', ['counterparty' => 'Naqd MChJ']);
         $this->op($card, 'OUT', 'OTHER', '400000', '2026-03-12');
         $this->op($card, 'OUT', 'BANK_FEE', '20000', '2026-03-12');
