@@ -19,7 +19,7 @@
                             @php $number = \App\Services\Sales\Numbers::proposal($p->number); @endphp
                             <tr>
                                 <td><a href="{{ url('/sales/deals/'.$p->deal_id) }}" class="font-medium hover:underline">{{ $number }} · {{ $p->title }}</a><span class="block text-xs text-muted-foreground">v{{ $p->current_version }}</span></td>
-                                <td>{{ $p->client?->name }}<span class="block text-xs text-muted-foreground">{{ \App\Services\Sales\Numbers::deal($p->deal?->number) }}</span></td>
+                                <td>{{ $p->client?->name }}<span class="block text-xs text-muted-foreground">@include('crm.partials.inn', ['inn' => $p->client?->requisites['inn'] ?? null, 'quiet' => true])</span><span class="block text-xs text-muted-foreground">{{ \App\Services\Sales\Numbers::deal($p->deal?->number) }}</span></td>
                                 <td>@include('sales.partials.badge', ['kind' => 'proposalStatus', 'status' => $p->status])</td>
                                 <td class="whitespace-nowrap text-right font-medium tabular-nums">{{ money($p->total, $p->currency) }}</td>
                                 <td class="text-muted-foreground">{{ $p->manager?->full_name }}</td>

@@ -1020,7 +1020,9 @@
     "noInvoices": "Mos toʻlanmagan tasdiqlangan hisob-fakturalar yoʻq — yuklamani yuklang yoki quyida qoʻlda kiriting.",
     "noPayments": "Boʻsh qoldiqli bank toʻlovlari yoʻq.",
     "manualTitle": "Hisob-faktura yuklamada yoʻq — qoʻlda kiriting",
-    "amount": "Summa"
+    "amount": "Summa",
+    "noMatch": "Mijoz bo'yicha mos kelganlari yo'q",
+    "showAll": "Boshqa mijozlarni ham ko'rsatish"
   },
   "advances": {
     "title": "Avanslar",

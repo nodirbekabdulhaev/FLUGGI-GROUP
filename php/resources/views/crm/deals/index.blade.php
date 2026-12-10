@@ -87,7 +87,7 @@
                         <tr>
                             <td><a href="{{ route('crm.deals.show', $d->id) }}" class="block"><span class="font-medium hover:underline">{{ $d->title }}</span>
                                 <span class="block text-xs text-muted-foreground">{{ \App\Support\Format::code('D', $d->number) }}@if ($d->is_repeat) · {{ t('deals.repeat') }}@endif</span></a></td>
-                            <td><a class="link" href="{{ route('crm.clients.show', $d->client_id) }}">{{ $d->client?->name }}</a></td>
+                            <td><a class="link" href="{{ route('crm.clients.show', $d->client_id) }}">{{ $d->client?->name }}</a><span class="block text-xs text-muted-foreground">@include('crm.partials.inn', ['inn' => $d->client?->requisites['inn'] ?? null, 'quiet' => true])</span></td>
                             <td>@if ($d->status === 'OPEN') @include('crm.partials.stage', ['stage' => $d->stage]) @else @include('crm.partials.status', ['status' => $d->status, 'kind' => 'deal']) @endif</td>
                             <td class="whitespace-nowrap text-right font-medium">{{ money($d->amount, $d->currency) }}</td>
                             <td>{{ $d->probability_override ?? $d->stage->probability }}%</td>

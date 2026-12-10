@@ -23,7 +23,7 @@
                         @foreach ($items as $p)
                             <tr>
                                 <td><a href="{{ url('/sales/deals/'.$p->deal_id) }}" class="font-medium hover:underline">{{ \App\Services\Sales\Numbers::payment($p->number) }}</a><span class="block text-xs text-muted-foreground">{{ t('sales.paymentMethod.'.$p->method) }}</span></td>
-                                <td>{{ $p->client?->name }}<span class="block text-xs text-muted-foreground">{{ \App\Services\Sales\Numbers::deal($p->deal?->number) }}@if ($p->project) · {{ \App\Services\Sales\Numbers::project($p->project->number) }}@endif</span></td>
+                                <td>{{ $p->client?->name }}<span class="block text-xs text-muted-foreground">@include('crm.partials.inn', ['inn' => $p->client?->requisites['inn'] ?? null, 'quiet' => true])</span><span class="block text-xs text-muted-foreground">{{ \App\Services\Sales\Numbers::deal($p->deal?->number) }}@if ($p->project) · {{ \App\Services\Sales\Numbers::project($p->project->number) }}@endif</span></td>
                                 <td>{{ t('sales.paymentType.'.$p->type) }}</td>
                                 <td>@include('sales.partials.badge', ['kind' => 'paymentStatus', 'status' => $p->status])</td>
                                 <td @class(['whitespace-nowrap text-right font-medium tabular-nums', 'text-danger' => $p->type === 'REFUND'])>{{ $p->type === 'REFUND' ? '− ' : '' }}{{ money($p->amount, $p->currency) }}</td>

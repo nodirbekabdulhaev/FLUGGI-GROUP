@@ -1020,7 +1020,9 @@
     "noInvoices": "No unpaid confirmed invoices fit — upload the export or enter an invoice manually below.",
     "noPayments": "No bank client payments with a free balance.",
     "manualTitle": "Invoice is not in the export — enter manually",
-    "amount": "Amount"
+    "amount": "Amount",
+    "noMatch": "No matches for this client",
+    "showAll": "Show other clients too"
   },
   "advances": {
     "title": "Advances",

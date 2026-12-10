@@ -3,6 +3,7 @@
 namespace App\Services\Accounting;
 
 use App\Models\AccInvoice;
+use App\Models\AccTransaction;
 use App\Models\Client;
 
 /**
@@ -29,15 +30,24 @@ final class PartyInn
         return $key === '' ? null : (self::map()[$key] ?? null);
     }
 
-    /** Названия, у которых известен ИНН, для поиска по ИНН: [название, …]. @return list<string> */
-    public static function namesByInn(string $inn): array
+    /**
+     * Написания контрагентов в операциях, чей ИНН (по счёт-фактурам и карточкам клиентов) содержит $inn: названия сравниваются без кавычек и «MCHJ/OOO».
+     *
+     * @return list<string>
+     */
+    public static function counterpartiesByInn(string $inn): array
     {
-        $out = AccInvoice::where('buyer_inn', 'like', '%'.$inn.'%')->whereNotNull('buyer_name')->distinct()->pluck('buyer_name')->all();
-        foreach (Client::where('requisites->inn', 'like', '%'.$inn.'%')->pluck('name') as $n) {
-            $out[] = $n;
+        $keys = [];
+        foreach (AccInvoice::where('buyer_inn', 'like', '%'.$inn.'%')->whereNotNull('buyer_name')->pluck('buyer_name')->merge(Client::where('requisites->inn', 'like', '%'.$inn.'%')->pluck('name')) as $n) {
+            $keys[EInvoices::nameKey((string) $n)] = true;
+        }
+        unset($keys['']);
+        if (! $keys) {
+            return [];
         }
 
-        return array_values(array_unique(array_filter($out)));
+        return AccTransaction::query()->whereNotNull('counterparty')->distinct()->pluck('counterparty')
+            ->filter(fn ($c) => isset($keys[EInvoices::nameKey((string) $c)]))->values()->all();
     }
 
     private static function map(): array

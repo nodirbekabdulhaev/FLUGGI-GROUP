@@ -13,6 +13,7 @@ use App\Services\Accounting\AnnualReport;
 use App\Services\Accounting\Debtors;
 use App\Services\Accounting\EInvoices;
 use App\Services\Accounting\InvoicesService;
+use App\Services\Accounting\PartyInn;
 use App\Services\Accounting\Statements;
 use App\Services\Accounting\TaxesService;
 use App\Services\Accounting\TaxPayrollService;
@@ -295,5 +296,22 @@ class InvoicesTest extends TestCase
         $this->assertNull(AccInvoice::find($m2->id));
         $this->actingAsUser($this->user('ROP'))->post('/accounting/invoices/'.$real->id.'/state', ['state' => 'ACCEPTED'])->assertForbidden();
         unset($manual);
+    }
+
+    public function test_inn_shown_with_copy_and_operations_searchable_by_inn(): void
+    {
+        $acc = $this->user('ACCOUNTANT');
+        $this->as($acc);
+        $bank = $this->bank();
+        $this->inv('FK-5', '2026-03-01', '1000000', '"Heat Ansor" MCHJ')->update(['buyer_inn' => '311163685']);
+        $this->pay($bank, '1000000', '2026-03-02', 'HEAT ANSOR OOO');
+        $this->pay($bank, '500000', '2026-03-03', 'Other MChJ');
+        PartyInn::forget();
+
+        $this->actingAsUser($acc);
+        $html = $this->get('/accounting/operations?q=311163685')->assertOk()->assertSee('HEAT ANSOR OOO')->assertDontSee('Other MChJ')->getContent();
+        $this->assertStringContainsString('311163685', $html);
+        $this->assertStringContainsString('navigator.clipboard', $html);
+        $this->get('/accounting/invoices?q=311163685')->assertOk()->assertSee('FK-5');
     }
 }

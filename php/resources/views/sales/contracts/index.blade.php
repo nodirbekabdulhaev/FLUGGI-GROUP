@@ -19,7 +19,7 @@
                             @php $number = \App\Services\Sales\Numbers::contract($c->number); @endphp
                             <tr>
                                 <td><a href="{{ url('/sales/deals/'.$c->deal_id) }}" class="font-medium hover:underline">{{ $number }}</a><span class="block text-xs text-muted-foreground">{{ t('sales.contracts.from', ['date' => d($c->contract_date)]) }}</span></td>
-                                <td>{{ $c->client?->name }}<span class="block text-xs text-muted-foreground">{{ \App\Services\Sales\Numbers::deal($c->deal?->number) }}</span></td>
+                                <td>{{ $c->client?->name }}<span class="block text-xs text-muted-foreground">@include('crm.partials.inn', ['inn' => $c->client?->requisites['inn'] ?? null, 'quiet' => true])</span><span class="block text-xs text-muted-foreground">{{ \App\Services\Sales\Numbers::deal($c->deal?->number) }}</span></td>
                                 <td>@include('sales.partials.badge', ['kind' => 'contractStatus', 'status' => $c->status])</td>
                                 <td class="whitespace-nowrap text-right font-medium tabular-nums">{{ money($c->amount, $c->currency) }}</td>
                                 <td class="whitespace-nowrap text-right tabular-nums">{{ money($c->paid_uzs) }}</td>

@@ -226,8 +226,16 @@ Alpine.data('invLinker', () => ({
     loading: false,
     err: '',
     amounts: {},
+    all: false,
+    get shown() {
+        return this.d ? this.d.candidates.filter((c) => this.all || c.match) : [];
+    },
+    get hidden() {
+        return this.d ? this.d.candidates.length - this.d.candidates.filter((c) => c.match).length : 0;
+    },
     async open({ mode, id }) {
         this.d = null;
+        this.all = false;
         this.err = '';
         this.amounts = {};
         this.loading = true;

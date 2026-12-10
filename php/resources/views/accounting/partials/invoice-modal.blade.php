@@ -32,8 +32,10 @@
                     <input type="hidden" :name="d.mode === 'tx' ? 'transaction_id' : 'invoice_id'" :value="d.id">
                     <p class="label" x-text="d.mode === 'tx' ? @js(t('accounting.invoice.pickInvoices')) : @js(t('accounting.invoice.pickPayments'))"></p>
                     <p class="hint">{{ t('accounting.invoice.pickHint') }}</p>
-                    <ul class="max-h-72 divide-y overflow-y-auto rounded-xl border text-sm">
-                        <template x-for="c in d.candidates" :key="c.id">
+                    <p x-show="! shown.length" class="text-sm text-muted-foreground">{{ t('accounting.invoice.noMatch') }}</p>
+                    <label x-show="hidden > 0" class="flex items-center gap-2 text-sm"><input type="checkbox" x-model="all"> <span>{{ t('accounting.invoice.showAll') }} (<span x-text="hidden"></span>)</span></label>
+                    <ul x-show="shown.length" class="max-h-72 divide-y overflow-y-auto rounded-xl border text-sm">
+                        <template x-for="c in shown" :key="c.id">
                             <li class="flex items-center justify-between gap-3 px-3 py-2" :class="c.match ? 'bg-success-soft/40' : ''">
                                 <span class="min-w-0"><span class="block truncate" x-text="c.label"></span>
                                     <span class="text-xs text-muted-foreground">{{ t('accounting.invoice.left') }}: <span x-text="fmt(c.left)"></span></span></span>
@@ -41,7 +43,7 @@
                             </li>
                         </template>
                     </ul>
-                    <div class="flex justify-end"><button class="btn btn-primary">{{ t('accounting.invoice.attach') }}</button></div>
+                    <div class="flex justify-end" x-show="shown.length"><button class="btn btn-primary">{{ t('accounting.invoice.attach') }}</button></div>
                 </form>
                 <p x-show="! d.candidates.length && ! loading" class="text-sm text-muted-foreground" x-text="d.mode === 'tx' ? @js(t('accounting.invoice.noInvoices')) : @js(t('accounting.invoice.noPayments'))"></p>
 
