@@ -61,7 +61,7 @@ function vz_row($row, $key) {
 
 /** Добавляет к текстовым ACF-полям пары «(UZ)» и «(EN)». */
 function vz_with_uz(array $fields, $top = true) {
-	$skip = ['phone', 'tg_chat_ids', 'head_code', 'body_code', 'hero_btn_url', 'btn_url', 'header_cta_url', 'dev_url', 'map_url', 'email', 'form_recipient', 'tg_token', 'brand_name', 'url', 'ga_id', 'gtm_id', 'ym_id', 'fb_pixel', 'verify_google', 'verify_yandex', 'verify_bing', 'org_founded', 'org_price_range', 'robots_extra', 'seo_t_dummy'];
+	$skip = ['phone', 'tg_chat_ids', 'head_code', 'body_code', 'hero_btn_url', 'btn_url', 'header_cta_url', 'dev_url', 'map_url', 'email', 'form_recipient', 'tg_token', 'brand_name', 'url', 'float_wa', 'float_tg', 'ga_id', 'gtm_id', 'ym_id', 'fb_pixel', 'verify_google', 'verify_yandex', 'verify_bing', 'org_founded', 'org_price_range', 'robots_extra', 'seo_t_dummy'];
 	$generic = ['Заголовок', 'Текст', 'Описание', 'Подзаголовок'];
 	$dd = ['ru' => vz_defaults(), 'uz' => vz_defaults_uz(), 'en' => vz_defaults_en()];
 	$tab = '';

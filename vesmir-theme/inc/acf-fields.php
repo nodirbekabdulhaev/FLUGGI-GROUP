@@ -153,6 +153,9 @@ add_action('acf/init', function () {
 			$t('o_phone', 'Телефон', 'phone'),
 			['key' => 'o_email', 'label' => 'E-mail', 'name' => 'email', 'type' => 'email'],
 			$t('o_address', 'Адрес', 'address'),
+			['key' => 'o_float_show', 'label' => 'Плавающие кнопки WhatsApp и Telegram', 'name' => 'float_show', 'type' => 'select', 'choices' => ['home' => 'Только на главной', 'all' => 'На всех страницах', 'off' => 'Не показывать'], 'default_value' => 'home'],
+			['key' => 'o_float_wa', 'label' => 'WhatsApp: номер', 'name' => 'float_wa', 'type' => 'text', 'instructions' => 'В международном формате, например +998944805450.'],
+			['key' => 'o_float_tg', 'label' => 'Telegram: имя пользователя', 'name' => 'float_tg', 'type' => 'text', 'instructions' => 'Например @vesmir_textile.'],
 			['key' => 'o_map_url', 'label' => 'Ссылка на карту', 'name' => 'map_url', 'type' => 'url'],
 			['key' => 'o_socials', 'label' => 'Соцсети', 'name' => 'socials', 'type' => 'repeater', 'layout' => 'table', 'button_label' => 'Добавить', 'sub_fields' => [
 				$t('o_so_name', 'Название', 'name'),

@@ -69,6 +69,9 @@ function vz_defaults() {
 		// Настройки сайта
 		'brand_name' => 'vesmir',
 		'phone' => '+998 93 480 54 50',
+		'float_wa' => '+998944805450',
+		'float_tg' => '@vesmir_textile',
+		'float_show' => 'home',
 		'email' => 'info@vesmir.uz',
 		'address' => 'г. Коканд, ул. Навбахор, 11-д',
 		'map_url' => 'https://yandex.uz/maps/?ll=70.913388%2C40.579619&mode=whatshere&whatshere%5Bpoint%5D=70.913388%2C40.579619&z=17',
