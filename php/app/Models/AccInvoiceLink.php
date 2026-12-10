@@ -11,6 +11,12 @@ class AccInvoiceLink extends Model
 
     protected $casts = ['amount' => 'decimal:2', 'created_at' => 'datetime', 'updated_at' => 'datetime'];
 
+    /** Привязки к удалённым (мягко) операциям не считаются: оплата удалена — счёт-фактура снова не оплачена. */
+    protected static function booted(): void
+    {
+        static::addGlobalScope('liveTransaction', fn ($q) => $q->whereIn($q->getModel()->getTable().'.transaction_id', AccTransaction::query()->select('id')));
+    }
+
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(AccInvoice::class, 'invoice_id');

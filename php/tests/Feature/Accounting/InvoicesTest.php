@@ -249,4 +249,18 @@ class InvoicesTest extends TestCase
         $this->assertSame('0.00', $this->n(InvoicesService::remainingTx($p)));
         $this->assertSame('4000000.00', $this->n(Debtors::list('2026-12-31')[0]['paid']));
     }
+
+    public function test_deleted_payment_no_longer_covers_invoice_and_panel_opens(): void
+    {
+        $this->as($this->user('ACCOUNTANT'));
+        $bank = $this->bank();
+        $inv = $this->inv('FK-9', '2026-03-01', '5000000');
+        $tx = $this->pay($bank, '2362000', '2026-03-02');
+        InvoicesService::allocate($inv->id, $tx->id, '2362000');
+        $this->assertSame('2638000.00', $this->n(InvoicesService::remainingInvoice($inv)));
+
+        $tx->delete();
+        $this->assertSame('5000000.00', $this->n(InvoicesService::remainingInvoice($inv)));
+        $this->actingAsUser($this->user('ACCOUNTANT'))->getJson('/accounting/invoices/'.$inv->id.'/panel')->assertOk()->assertJsonPath('links', []);
+    }
 }
