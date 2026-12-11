@@ -14,7 +14,7 @@
 				<?php endforeach; ?>
 			</div>
 			<button class="slider__btn slider__btn--next" type="button" aria-label="<?php echo esc_attr(vz_t('Вперёд')); ?>">›</button>
-			<div class="slider__dots" aria-hidden="true"></div>
+			<div class="slider__dots"></div>
 		</div>
 	</div>
 </section>

@@ -1,7 +1,7 @@
 /* Vesmir — стиль как на текущем vesmir.uz: тёмно-синий, широкий шрифт заголовков, скруглённые карточки.
    Цвета меняются в ACF → «Настройки сайта → Бренд». */
 :root{
-	--primary:#0b1f5c;--accent:#159a45;--dark:#0b1f5c;
+	--primary:#0b1f5c;--accent:#0f7a37;--dark:#0b1f5c;
 	--text:#1d2a52;--muted:#6b7694;--bg:#fff;--tint:#f1f3f8;--tint2:#e9eef9;--line:#e3e8f2;
 	--r:24px;--r-sm:8px;--shadow:0 14px 34px -16px rgba(11,31,92,.28);
 	--head:'Unbounded','Manrope',system-ui,sans-serif;
@@ -75,17 +75,18 @@ p{margin:0 0 1em}
 
 /* Слайдер (продукция, «Для кого») */
 .slider{position:relative}
-.slider__track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:8px 4px 24px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.slider__track{display:flex;gap:20px;overflow-x:auto;scroll-behavior:smooth;padding:8px 4px 24px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .slider__track::-webkit-scrollbar{display:none}
-.slider__track .product{flex:0 0 min(270px,78vw);scroll-snap-align:start}
+.slider__track .product{flex:0 0 min(270px,78vw)}
 .slider__btn{position:absolute;top:calc(50% - 40px);z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--dark);font-size:1.8rem;line-height:1;cursor:pointer;box-shadow:var(--shadow);transition:background .2s,color .2s,opacity .2s}
 .slider__btn:hover{background:var(--primary);color:#fff}
 .slider__btn[disabled]{opacity:0;pointer-events:none}
 .slider__btn--prev{left:-22px}.slider__btn--next{right:-22px}
 @media (max-width:1240px){.slider__btn--prev{left:2px}.slider__btn--next{right:2px}}
-.slider__dots{display:flex;justify-content:center;gap:10px;margin-top:6px}
-.slider__dots button{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:#cfd6ea;cursor:pointer;transition:background .2s,transform .2s}
-.slider__dots button.is-on{background:var(--primary);transform:scale(1.25)}
+.slider__dots{display:flex;justify-content:center;gap:0;margin-top:2px}
+.slider__dots button{position:relative;width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer}
+.slider__dots button::before{content:"";position:absolute;left:8px;top:8px;width:8px;height:8px;border-radius:50%;background:#cfd6ea;transition:background .2s,transform .2s}
+.slider__dots button.is-on::before{background:var(--primary);transform:scale(1.25)}
 
 /* Продукция: карточка */
 .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
@@ -122,7 +123,7 @@ a.partner:hover{transform:translateY(-3px);box-shadow:var(--shadow);background:#
 
 /* Для кого: карточки слайдера */
 .slider--cards .slider__track{padding-bottom:12px}
-.seg{flex:0 0 calc((100% - 40px) / 3);scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:34px 28px;border-radius:var(--r);background:var(--tint);color:var(--text)}
+.seg{flex:0 0 calc((100% - 40px) / 3);display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:34px 28px;border-radius:var(--r);background:var(--tint);color:var(--text)}
 .seg h3{font-size:.98rem;margin:0}
 .seg p{flex:1;margin:0;font-size:.88rem}
 .seg .btn{background:var(--primary);border-color:var(--primary);color:#fff}
@@ -287,5 +288,12 @@ body.modal-open{overflow:hidden}
 .float-msg__btn--wa{background:#25d366}
 .float-msg__btn--tg{background:#229ed9}
 @media(max-width:600px){.float-msg{right:12px;bottom:12px}.float-msg__btn{width:50px;height:50px}}
-.hero__media--video video{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:20px;background:#eef0f5}
-@media(max-width:900px){.hero__media--video video{aspect-ratio:9/13;max-height:78vh;border-radius:16px}}
+.hero__media--video{position:relative;overflow:hidden;aspect-ratio:4/5;border-radius:20px;background:#eef0f5}
+.hero__media--video picture,.hero__media--video img,.hero__media--video video{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero__media--video img,.hero__media--video video{object-fit:cover;aspect-ratio:auto;border-radius:0}
+.hero__media--video video{opacity:0;transition:opacity .5s}
+.hero__media--video video.is-on{opacity:1}
+@media(max-width:900px){.hero__media--video{aspect-ratio:9/13;max-height:78vh;width:100%;border-radius:16px}}
+/* Прилипание слайдеров включается после загрузки: иначе оно «прокручивает» страницу на старте и PageSpeed не находит LCP */
+.snap-ready .slider__track{scroll-snap-type:x mandatory}
+.snap-ready .slider__track .product,.snap-ready .seg{scroll-snap-align:start}

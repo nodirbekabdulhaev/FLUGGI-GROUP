@@ -83,7 +83,7 @@ function vz_defaults() {
 		'dev_text' => 'Разработка веб сайтов: Fluggi Group',
 		'dev_url' => 'https://fluggi.uz/',
 		'color_primary' => '#0b1f5c',
-		'color_accent' => '#159a45',
+		'color_accent' => '#0f7a37',
 		'color_dark' => '#0b1f5c',
 	];
 }

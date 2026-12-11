@@ -31,7 +31,7 @@ add_action('wp_enqueue_scripts', function () {
 	wp_enqueue_style('vz-main', get_template_directory_uri() . '/assets/css/main.css', ['vz-fonts'], VZ_VERSION);
 	wp_enqueue_script('vz-main', get_template_directory_uri() . '/assets/js/main.js', [], VZ_VERSION, ['in_footer' => true, 'strategy' => 'defer']);
 
-	$old = ['#1f4fd8', '#ff8a4c', '#0f1b3d']; // прежняя палитра темы — подменяем новой
+	$old = ['#1f4fd8', '#ff8a4c', '#0f1b3d', '#159a45']; // прежняя палитра темы — подменяем новой
 	$col = function ($k) use ($old) {
 		$v = strtolower((string) vz_o($k));
 		return in_array($v, $old, true) ? vz_defaults()[$k] : $v;

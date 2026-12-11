@@ -14,6 +14,7 @@ function home_url($p=''){return './';} function admin_url($p=''){return '#';} fu
 function bloginfo($k){echo $k==='name'?'Vesmir':($k==='charset'?'UTF-8':'');}
 function language_attributes(){echo 'lang="'.(['ru'=>'ru-RU','uz'=>'uz-UZ','en'=>'en-US'][$GLOBALS['vz_lang']]).'"';} function body_class(){echo 'class="home"';}
 function vz_front_id(){return 0;}
+function is_page_template($t=""){return false;}
 function get_theme_file_uri($p=''){return ($GLOBALS['vz_lang']==='ru'?'':'../').$p;}
 function wp_head(){echo '<title>Vesmir</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="'.($GLOBALS['vz_lang']==='ru'?'':'../').'assets/css/main.css">';}
 function wp_footer(){echo '<script>window.vzData={ajax:"#",lang:"'.$GLOBALS['vz_lang'].'",net:"x"}</script><script src="'.($GLOBALS['vz_lang']==='ru'?'':'../').'assets/js/main.js" defer></script>';} function wp_body_open(){}

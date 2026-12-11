@@ -24,11 +24,11 @@ $btn = vz_f('hero_btn_text');
 			<?php endif; ?>
 		</div>
 		<?php if ($vid = vz_hero_video()) : ?>
-			<div class="hero__media hero__media--video">
-				<video autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"
-					poster="<?php echo esc_url($vid['poster_desktop']); ?>"
-					data-desktop="<?php echo esc_url($vid['desktop']); ?>" data-mobile="<?php echo esc_url($vid['mobile']); ?>"
-					data-poster-desktop="<?php echo esc_url($vid['poster_desktop']); ?>" data-poster-mobile="<?php echo esc_url($vid['poster_mobile']); ?>"></video>
+			<div class="hero__media hero__media--video" data-desktop="<?php echo esc_url($vid['desktop']); ?>" data-mobile="<?php echo esc_url($vid['mobile']); ?>">
+				<picture>
+					<source media="(max-width:900px)" srcset="<?php echo esc_url($vid['poster_mobile']); ?>">
+					<img src="<?php echo esc_url($vid['poster_desktop']); ?>" alt="<?php echo esc_attr(vz_f('hero_title')); ?>" width="960" height="1200" fetchpriority="high" decoding="async">
+				</picture>
 			</div>
 		<?php elseif ($img = vz_img(vz_f('hero_image'), 'large')) : ?>
 			<div class="hero__media"><img src="<?php echo esc_url($img); ?>" alt="<?php echo esc_attr(vz_f('hero_title')); ?>" fetchpriority="high"></div>

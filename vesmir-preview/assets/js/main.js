@@ -133,20 +133,31 @@
 		}
 	});
 
-	// Видео первого экрана: своё для телефона и для компьютера
-	var hv = d.querySelector('.hero__media video');
-	if (hv) {
+	// Видео первого экрана: постер (картинка) виден сразу, видео добавляется поверх после загрузки страницы
+	var hm = d.querySelector('.hero__media--video');
+	if (hm) {
 		var mq = window.matchMedia('(max-width: 900px)');
 		var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		var hv = null;
 		var setSrc = function () {
-			var m = mq.matches, src = hv.getAttribute(m ? 'data-mobile' : 'data-desktop');
-			hv.setAttribute('poster', hv.getAttribute(m ? 'data-poster-mobile' : 'data-poster-desktop'));
 			if (still) return; // без анимации: остаётся постер
-			if (hv.getAttribute('src') !== src) { hv.setAttribute('src', src); hv.load(); }
+			var src = hm.getAttribute(mq.matches ? 'data-mobile' : 'data-desktop');
+			if (!hv) {
+				hv = d.createElement('video');
+				hv.muted = true; hv.loop = true; hv.playsInline = true; hv.autoplay = true;
+				hv.setAttribute('muted', ''); hv.setAttribute('playsinline', ''); hv.setAttribute('aria-hidden', 'true'); hv.tabIndex = -1;
+				hv.addEventListener('playing', function () { hv.classList.add('is-on'); });
+				hm.appendChild(hv);
+			}
+			if (hv.getAttribute('src') !== src) { hv.classList.remove('is-on'); hv.setAttribute('src', src); hv.load(); }
 			var p = hv.play(); if (p && p.catch) p.catch(function () {});
 		};
-		// Видео стартует после загрузки страницы: сначала быстро показывается постер
-		if (d.readyState === 'complete') setSrc(); else window.addEventListener('load', setSrc);
-		if (mq.addEventListener) mq.addEventListener('change', setSrc);
+		var start = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(setSrc); };
+		if (d.readyState === 'complete') start(); else window.addEventListener('load', start);
+		if (mq.addEventListener) mq.addEventListener('change', function () { if (hv) setSrc(); });
 	}
+
+	// Прилипание слайдеров: после загрузки (см. комментарий в CSS)
+	var snapOn = function () { setTimeout(function () { root.classList.add('snap-ready'); }, 1500); };
+	if (d.readyState === 'complete') snapOn(); else window.addEventListener('load', snapOn);
 })();

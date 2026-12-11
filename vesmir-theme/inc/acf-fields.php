@@ -146,7 +146,7 @@ add_action('acf/init', function () {
 			['key' => 'o_logo', 'label' => 'Логотип (шапка)', 'name' => 'logo', 'type' => 'image', 'return_format' => 'array', 'preview_size' => 'medium'],
 			['key' => 'o_logo_light', 'label' => 'Логотип (футер, светлый)', 'name' => 'logo_light', 'type' => 'image', 'return_format' => 'array', 'preview_size' => 'medium'],
 			['key' => 'o_color_primary', 'label' => 'Основной цвет', 'name' => 'color_primary', 'type' => 'color_picker', 'default_value' => '#0b1f5c'],
-			['key' => 'o_color_accent', 'label' => 'Акцентный цвет (кнопка подписки, наведение)', 'name' => 'color_accent', 'type' => 'color_picker', 'default_value' => '#159a45'],
+			['key' => 'o_color_accent', 'label' => 'Акцентный цвет (кнопка подписки, наведение)', 'name' => 'color_accent', 'type' => 'color_picker', 'default_value' => '#0f7a37'],
 			['key' => 'o_color_dark', 'label' => 'Тёмный цвет (футер, заголовки)', 'name' => 'color_dark', 'type' => 'color_picker', 'default_value' => '#0b1f5c'],
 
 			$tab('o_tab_header', 'Шапка'),
