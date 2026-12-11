@@ -41,6 +41,41 @@ add_action('wp_enqueue_scripts', function () {
 	wp_localize_script('vz-main', 'vzData', ['ajax' => admin_url('admin-ajax.php'), 'lang' => vz_lang(), 'net' => vz_t('Ошибка сети. Повторите позже.')]);
 });
 
+/* ---------- Скорость: меньше лишнего в <head>, шрифты не блокируют показ, постер видео грузится первым ---------- */
+add_action('init', function () {
+	remove_action('wp_head', 'print_emoji_detection_script', 7);
+	remove_action('wp_print_styles', 'print_emoji_styles');
+	remove_action('wp_head', 'rsd_link');
+	remove_action('wp_head', 'wlwmanifest_link');
+	remove_action('wp_head', 'wp_generator');
+	remove_action('wp_head', 'wp_shortlink_wp_head', 10);
+	remove_action('wp_head', 'rest_output_link_wp_head', 10);
+	remove_action('wp_head', 'wp_oembed_add_discovery_links');
+	remove_action('wp_head', 'feed_links_extra', 3);
+});
+add_action('wp_enqueue_scripts', function () {
+	// Стили блоков редактора нужны только обычным текстовым страницам и записям
+	if (is_front_page() || is_singular('product') || is_post_type_archive('product') || is_tax() || is_page_template('page-about.php')) {
+		wp_dequeue_style('wp-block-library');
+		wp_dequeue_style('wp-block-library-theme');
+		wp_dequeue_style('classic-theme-styles');
+		wp_dequeue_style('global-styles');
+	}
+}, 100);
+add_action('wp_head', function () {
+	echo '<link rel="preconnect" href="https://fonts.googleapis.com">' . "\n" . '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' . "\n";
+	if (is_front_page() && ($v = vz_hero_video())) {
+		printf('<link rel="preload" as="image" href="%s" media="(max-width:900px)" fetchpriority="high">' . "\n", esc_url($v['poster_mobile']));
+		printf('<link rel="preload" as="image" href="%s" media="(min-width:901px)" fetchpriority="high">' . "\n", esc_url($v['poster_desktop']));
+	}
+}, 1);
+// Google Fonts подгружаются без блокировки первого показа страницы
+add_filter('style_loader_tag', function ($tag, $handle) {
+	if ($handle !== 'vz-fonts') return $tag;
+	$async = str_replace("rel='stylesheet'", "rel='stylesheet' media='print' onload=\"this.media='all'\"", $tag);
+	return $async . '<noscript>' . $tag . '</noscript>';
+}, 10, 2);
+
 /* ---------- Тема не зависит от Elementor и не пускает его стили/шаблоны ---------- */
 add_filter('template_include', function ($tpl) {
 	// Elementor подменяет шаблон страницы (header-footer / canvas) — возвращаем наши.

@@ -31,7 +31,7 @@
 	}
 
 	// Плавное появление блоков
-	var targets = d.querySelectorAll('.section__title, .seg, .feature, .product, .partner, .mission__card, .value, .form, .hero__text, .hero__media');
+	var targets = d.querySelectorAll('.section__title, .seg, .feature, .product, .partner, .mission__card, .value, .form');
 	if ('IntersectionObserver' in window) {
 		var io = new IntersectionObserver(function (es) {
 			es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
@@ -145,7 +145,8 @@
 			if (hv.getAttribute('src') !== src) { hv.setAttribute('src', src); hv.load(); }
 			var p = hv.play(); if (p && p.catch) p.catch(function () {});
 		};
-		setSrc();
+		// Видео стартует после загрузки страницы: сначала быстро показывается постер
+		if (d.readyState === 'complete') setSrc(); else window.addEventListener('load', setSrc);
 		if (mq.addEventListener) mq.addEventListener('change', setSrc);
 	}
 })();
