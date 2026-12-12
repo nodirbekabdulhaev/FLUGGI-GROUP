@@ -5,7 +5,7 @@ defined('ABSPATH') || exit;
 function vz_defaults_uz() {
 	return [
 		'hero_title' => 'Bolalar trikotaj kiyimlarini ishlab chiqarish',
-		'hero_text' => '<p>Bizning kompaniya 1 yoshdan 14 yoshgacha bo‘lgan bolalar uchun yuqori sifatli trikotaj kiyimlar ishlab chiqarishga ixtisoslashgan.</p><p>Biz tabiiy matolardan tayyorlangan, sifat va qulaylikning barcha standartlariga javob beradigan qulay, xavfsiz va zamonaviy kiyimlarni taklif qilamiz. Ishlab chiqarish har bir bosqichda nazorat qilinadigan zamonaviy uskunalarda amalga oshiriladi.</p><p>Biz O‘zbekiston va MDH bo‘ylab brendlar, distribyutorlar va ulgurji xaridorlar bilan ishlaymiz.</p>',
+		'hero_text' => '<p>Bizning kompaniya 0 yoshdan 14 yoshgacha bo‘lgan bolalar uchun yuqori sifatli trikotaj kiyimlar ishlab chiqarishga ixtisoslashgan.</p><p>Biz tabiiy matolardan tayyorlangan, sifat va qulaylikning barcha standartlariga javob beradigan qulay, xavfsiz va zamonaviy kiyimlarni taklif qilamiz. Ishlab chiqarish har bir bosqichda nazorat qilinadigan zamonaviy uskunalarda amalga oshiriladi.</p><p>Biz O‘zbekiston va MDH bo‘ylab brendlar, distribyutorlar va ulgurji xaridorlar bilan ishlaymiz.</p>',
 		'hero_file_text' => 'Tijoriy taklifni yuklab olish',
 		'partners_title' => 'Bizga ishonishadi',
 		'mission_title' => 'Missiya, maqsadlar va qadriyatlar',
@@ -22,7 +22,7 @@ function vz_defaults_uz() {
 		'form_ph_name' => 'Ismingiz', 'form_ph_phone' => 'Telefon raqamingiz', 'form_ph_email' => 'Email manzilingiz', 'form_ph_msg' => 'Xabaringiz',
 		'about_title' => 'Kompaniya haqida:',
 		'about_items' => [
-			['icon' => '👶', 'title' => 'Bolalar trikotaj kiyimlarini ulgurji ishlab chiqarish', 'text' => 'Bizning kompaniya — O‘zbekiston va MDH mamlakatlari bozorida faoliyat yuritayotgan bolalar trikotaj kiyimlarining ishonchli ishlab chiqaruvchisi. Biz 1 yoshdan 14 yoshgacha bo‘lgan bolalar uchun qulay, amaliy va sifatli kiyimlar yaratishga ixtisoslashganmiz. Asosiy ustuvorlik — bolaning xavfsizligi va qulayligi, shuning uchun faqat sinovdan o‘tgan, asosan paxta ulushi yuqori (80–95%) matolardan hamda gipoallergen furnituradan foydalanamiz.'],
+			['icon' => '👶', 'title' => 'Bolalar trikotaj kiyimlarini ulgurji ishlab chiqarish', 'text' => 'Bizning kompaniya — O‘zbekiston va MDH mamlakatlari bozorida faoliyat yuritayotgan bolalar trikotaj kiyimlarining ishonchli ishlab chiqaruvchisi. Biz 0 yoshdan 14 yoshgacha bo‘lgan bolalar uchun qulay, amaliy va sifatli kiyimlar yaratishga ixtisoslashganmiz. Asosiy ustuvorlik — bolaning xavfsizligi va qulayligi, shuning uchun faqat sinovdan o‘tgan, asosan paxta ulushi yuqori (80–95%) matolardan hamda gipoallergen furnituradan foydalanamiz.'],
 			['icon' => '🧵', 'title' => 'To‘liq ishlab chiqarish sikli', 'text' => 'Biz butun jarayonni nazorat qilamiz — dizayn ishlab chiqish va xomashyo xarididan tortib tikish va tayyor mahsulotni qadoqlashgacha. Ishlab chiqarish sexlari sifatni yo‘qotmasdan katta hajmlarda mahsulot chiqarish imkonini beradigan zamonaviy uskunalar bilan jihozlangan. O‘z fabrikalarimiz va tajribali mutaxassislar jamoasi tufayli barqaror muddatlar, moslashuvchan shartlar va raqobatbardosh narxlarni taklif qilamiz.'],
 		],
 		'segments_title' => 'Ishlab chiqarishimiz kimlarga mos:',

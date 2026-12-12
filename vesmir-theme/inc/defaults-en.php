@@ -5,12 +5,12 @@ defined('ABSPATH') || exit;
 function vz_defaults_en() {
 	return [
 		'hero_title' => 'Children’s knitwear manufacturing',
-		'hero_text' => '<p>Our company specializes in producing high-quality knitted clothing for children — from 1 to 14 years old.</p><p>We offer comfortable, safe and stylish clothing made from natural fabrics, in line with all quality and comfort standards. Production runs on modern equipment with control at every stage.</p><p>We work with brands, distributors and wholesalers across Uzbekistan and the CIS.</p>',
+		'hero_text' => '<p>Our company specializes in producing high-quality knitted clothing for children — from 0 to 14 years old.</p><p>We offer comfortable, safe and stylish clothing made from natural fabrics, in line with all quality and comfort standards. Production runs on modern equipment with control at every stage.</p><p>We work with brands, distributors and wholesalers across Uzbekistan and the CIS.</p>',
 		'hero_file_text' => 'Download the commercial offer',
 		'partners_title' => 'Trusted by',
 		'about_title' => 'About the company:',
 		'about_items' => [
-			['icon' => '👶', 'title' => 'Wholesale children’s knitwear production', 'text' => 'Our company is a reliable manufacturer of children’s knitwear operating in Uzbekistan and the CIS. We specialize in comfortable, practical and high-quality clothing for children aged 1 to 14. Our main priority is the safety and comfort of the child, so we use only proven fabrics, mostly with a high cotton content (80–95%), and hypoallergenic accessories.'],
+			['icon' => '👶', 'title' => 'Wholesale children’s knitwear production', 'text' => 'Our company is a reliable manufacturer of children’s knitwear operating in Uzbekistan and the CIS. We specialize in comfortable, practical and high-quality clothing for children aged 0 to 14. Our main priority is the safety and comfort of the child, so we use only proven fabrics, mostly with a high cotton content (80–95%), and hypoallergenic accessories.'],
 			['icon' => '🧵', 'title' => 'Full production cycle', 'text' => 'We control the entire process — from design development and raw-material purchasing to sewing and packaging of finished goods. Our workshops are equipped with modern machinery that lets us produce large volumes without losing quality. Thanks to our own factories and a team of experienced specialists, we offer stable lead times, flexible terms and competitive prices.'],
 		],
 		'mission_title' => 'Mission, goals and values',
