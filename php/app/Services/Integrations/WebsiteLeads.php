@@ -12,10 +12,13 @@ use Illuminate\Database\QueryException;
  */
 final class WebsiteLeads
 {
-    public const TYPES = ['contact', 'callback', 'solution', 'service', 'demo', 'vacancy'];
+    public const TYPES = ['contact', 'callback', 'solution', 'service', 'demo', 'audit', 'vacancy'];
 
     private const TYPE_LABELS = ['contact' => 'Общая форма', 'callback' => 'Перезвоните мне', 'solution' => 'Интерес к решению', 'service' => 'Интерес к услуге',
-        'demo' => 'Демо', 'vacancy' => 'Отклик на вакансию'];
+        'demo' => 'Демо', 'audit' => 'Бесплатный аудит', 'vacancy' => 'Отклик на вакансию'];
+
+    /** Срок звонка менеджеру (минуты): новая заявка «аудит» и любая повторная заявка с сайта. */
+    public const CALL_MINUTES = 60;
 
     /** @return array{id:?string,duplicate:bool,existing:bool} existing — такая заявка уже принималась (external_id) */
     public static function receive(array $in): array
@@ -67,6 +70,8 @@ final class WebsiteLeads
             'title' => (($in['company'] ?? null) ?: $in['name']).' — '.($product ?: $label),
             'contactName' => $in['name'], 'companyName' => $in['company'] ?? null, 'phone' => $in['phone'], 'email' => $in['email'] ?? null,
             'comment' => $comment, 'sourceCode' => 'WEBSITE', 'serviceId' => $settings['serviceId'] ?? null,
+            'typeLabel' => $label, 'repeatNote' => '['.now()->format('d.m.Y H:i').'] Повторная заявка · '.$label.($in['message'] ?? null ? ': '.$in['message'] : '').' (№ '.$in['external_id'].')',
+            'callWithinMinutes' => $in['type'] === 'audit' ? self::CALL_MINUTES : 0, 'repeatCallMinutes' => self::CALL_MINUTES,
             'ownerId' => $settings['ownerId'] ?? null, 'teamId' => $settings['teamId'] ?? null, 'channel' => 'Сайт '.($in['source'] ?? 'fluggi.uz').' · '.$label,
         ]);
         $row->update(['lead_id' => $res['leadId']]);

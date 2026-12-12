@@ -3,6 +3,8 @@
 namespace Tests\Feature\Integrations;
 
 use App\Models\Lead;
+use App\Models\Notification;
+use App\Models\Todo;
 use App\Models\VacancyApplication;
 use App\Models\VacancyPosting;
 use App\Models\WebsiteLead;
@@ -63,6 +65,29 @@ class WebsiteLeadsTest extends TestCase
         $r = $this->send($this->body(['external_id' => 'fluggi-web-2', 'type' => 'callback']));
         $r->assertCreated()->assertJson(['id' => $first, 'duplicate' => true]);
         $this->assertSame(1, Lead::count());
+    }
+
+    public function test_repeat_adds_comment_urgent_call_task_and_typed_notification_and_audit_type_is_accepted(): void
+    {
+        $first = $this->send($this->body())->json('id');   // новая обычная заявка — задачи нет
+        $this->assertSame(0, Todo::where('lead_id', $first)->count());
+
+        $r = $this->send($this->body(['external_id' => 'fluggi-web-3', 'type' => 'audit', 'message' => 'На бесплатный аудит']));
+        $r->assertCreated()->assertJson(['id' => $first, 'duplicate' => true]);
+        $lead = Lead::findOrFail($first);
+        $this->assertStringContainsString('На бесплатный аудит', (string) $lead->comment);
+        $this->assertStringContainsString('Бесплатный аудит', (string) $lead->comment);
+        $todo = Todo::where('lead_id', $first)->firstOrFail();
+        $this->assertSame(['CALL', 'URGENT', $lead->owner_id], [$todo->kind, $todo->priority, $todo->owner_id]);
+        $this->assertEqualsWithDelta(60, now()->diffInMinutes($todo->due_at, false), 1);
+        $this->assertStringContainsString('Бесплатный аудит', (string) Notification::where('type', 'lead.inbound_repeat')->latest('created_at')->value('title'));
+
+        // Новый номер с типом audit — сразу задача «позвонить»; обычная новая заявка — без задачи
+        $new = $this->send($this->body(['external_id' => 'fluggi-web-4', 'type' => 'audit', 'phone' => '+998903334455']))->assertCreated()->json('id');
+        $this->assertSame(1, Todo::where('lead_id', $new)->where('kind', 'CALL')->count());
+        $this->assertStringContainsString('Бесплатный аудит', (string) Lead::findOrFail($new)->comment);
+        $plain = $this->send($this->body(['external_id' => 'fluggi-web-5', 'type' => 'contact', 'phone' => '+998905556677']))->assertCreated()->json('id');
+        $this->assertSame(0, Todo::where('lead_id', $plain)->count());
     }
 
     public function test_token_and_fields_are_checked(): void

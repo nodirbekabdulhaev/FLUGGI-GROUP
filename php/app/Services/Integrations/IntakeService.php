@@ -135,10 +135,16 @@ final class IntakeService
         if ($dup) {
             DB::transaction(fn () => Activity::create(['type' => 'lead.inbound_repeat', 'actor_id' => null, 'lead_id' => $dup->id,
                 'payload' => ['channel' => $in['channel'], 'text' => isset($in['comment']) ? mb_substr((string) $in['comment'], 0, 1000) : null]]));
+            // Текст повторной заявки — в комментарий карточки, чтобы менеджер увидел его сразу, а не только на ленте
+            if (! empty($in['repeatNote'])) {
+                $dup->update(['comment' => mb_substr(trim((string) $dup->comment."\n\n".$in['repeatNote']), 0, 60000)]);
+            }
             $comment = ! empty($in['comment']) ? ' — '.mb_substr($in['comment'], 0, 200) : '';
-            Notifier::notify([$dup->owner_id], 'lead.inbound_repeat', fn () => [t('integrations.notify.repeat'), $dup->title.': '.$in['channel'].$comment], '/sales/leads/'.$dup->id);
+            $kind = ! empty($in['typeLabel']) ? '«'.$in['typeLabel'].'» · ' : '';
+            Notifier::notify([$dup->owner_id], 'lead.inbound_repeat', fn () => [t('integrations.notify.repeat').(! empty($in['typeLabel']) ? ': '.$in['typeLabel'] : ''), $kind.$dup->title.': '.$in['channel'].$comment], '/sales/leads/'.$dup->id);
 
-            self::callTodo($dup->owner_id, $dup->id, $dup->title, $in);
+            // Для повторной заявки срок звонка может быть свой (repeatCallMinutes), иначе — как у новой
+            self::callTodo($dup->owner_id, $dup->id, $dup->title, ['callWithinMinutes' => $in['repeatCallMinutes'] ?? $in['callWithinMinutes'] ?? 0] + $in);
 
             return ['leadId' => $dup->id, 'duplicate' => true];
         }
