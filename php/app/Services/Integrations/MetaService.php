@@ -128,6 +128,7 @@ final class MetaService
                     'peer_username' => $existing->peer_username ?? ($peer['username'] ?? null),
                     'peer_name' => $existing->peer_name ?? ($peer['name'] ?? null),
                 ]);
+                self::syncLead($existing);
             }
 
             return $existing;
@@ -191,7 +192,9 @@ final class MetaService
         if (! $peerId) {
             return;
         }
-        $profile = $echo ? [] : self::profile((string) $peerId, $object);
+        // Имя и @username подтягиваются, пока их нет (в том числе если переписку начали мы — первым пришло наше сообщение)
+        $known = SocialThread::where('channel', 'INSTAGRAM_DM')->where('peer_id', (string) $peerId)->first();
+        $profile = $known && ($known->peer_username || $known->peer_name) ? [] : self::profile((string) $peerId, $object);
         $t = self::thread('INSTAGRAM_DM', (string) $peerId, $profile);
         $at = isset($m['timestamp']) ? CarbonImmutable::createFromTimestampMsUTC((int) $m['timestamp']) : CarbonImmutable::now('UTC');
         $msg = self::addMessage($t, $echo ? 'OUT' : 'IN', $text, $message['mid'] ?? null, null, $at);
@@ -203,6 +206,43 @@ final class MetaService
         }
         $who = $t->peer_username ? '@'.$t->peer_username : $t->peer_name;
         Notifier::notify([$t->owner_id], 'social.message', fn () => [t('inbox.notify.direct', ['who' => $who ?? t('inbox.notify.message')]), mb_substr($text, 0, 300)], '/inbox?thread='.$t->id);
+    }
+
+    /** Дозагрузить имя и @username собеседника у переписки, где их нет (для Директа); true — что-то нашли. */
+    public static function refreshIdentity(SocialThread $t): bool
+    {
+        if ($t->channel !== 'INSTAGRAM_DM' || $t->peer_username || $t->peer_name) {
+            return false;
+        }
+        $p = self::profile($t->peer_id, 'instagram');
+        if (empty($p['username']) && empty($p['name'])) {
+            return false;
+        }
+        $t->update(['peer_username' => $p['username'] ?? null, 'peer_name' => $p['name'] ?? null]);
+        self::syncLead($t);
+
+        return true;
+    }
+
+    /** Лид из переписки получает имя и Instagram собеседника, как только они стали известны (заглушка в названии заменяется). */
+    private static function syncLead(SocialThread $t): void
+    {
+        $lead = $t->lead_id ? Lead::find($t->lead_id) : null;
+        if (! $lead) {
+            return;
+        }
+        $who = $t->peer_username ? '@'.$t->peer_username : $t->peer_name;
+        $title = (string) $lead->title;
+        foreach (['Instagram', $t->peer_id] as $placeholder) {
+            if ($who && str_starts_with($title, $placeholder.' — ')) {
+                $title = $who.mb_substr($title, mb_strlen($placeholder));
+            }
+        }
+        $lead->update(array_filter([
+            'contact_name' => $lead->contact_name ?: ($t->peer_name ?? $t->peer_username),
+            'instagram' => $lead->instagram ?: $t->peer_username,
+            'title' => $title !== $lead->title ? mb_substr($title, 0, 200) : null,
+        ]));
     }
 
     /** Имя и username собеседника (Instagram User Profile API); без токена — пусто. */

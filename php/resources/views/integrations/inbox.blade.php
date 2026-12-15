@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', t('inbox.title'))
 @php
-    $who = fn ($t) => $t->peer_username ? '@'.$t->peer_username : ($t->peer_name ?? $t->peer_id);
+    $who = fn ($t) => $t->peer_username ? '@'.$t->peer_username : ($t->peer_name ?: ($t->lead?->contact_name ?: $t->peer_id));
     $items = $list['items'];
 @endphp
 @section('content')

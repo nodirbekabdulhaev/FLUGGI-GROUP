@@ -25,12 +25,12 @@ final class InboxService
 
     public static function thread(Access $a, string $id): SocialThread
     {
-        return self::scope($a)->with(['lead:id,number,title', 'owner:id,full_name'])->whereKey($id)->firstOrFail();
+        return self::scope($a)->with(['lead:id,number,title,contact_name', 'owner:id,full_name'])->whereKey($id)->firstOrFail();
     }
 
     public static function list(Access $a, ?string $channel, bool $unreadOnly = false, int $perPage = 50)
     {
-        $items = self::scope($a)->with(['lead:id,number,title', 'owner:id,full_name'])
+        $items = self::scope($a)->with(['lead:id,number,title,contact_name', 'owner:id,full_name'])
             ->when($channel, fn ($q) => $q->where('channel', $channel))
             ->when($unreadOnly, fn ($q) => $q->where('unread', '>', 0))
             ->orderByDesc('last_message_at')->paginate($perPage)->withQueryString();
@@ -47,6 +47,11 @@ final class InboxService
     public static function messages(Access $a, string $id)
     {
         $t = self::thread($a, $id);
+        // Открыли переписку без имени — пробуем узнать профиль (ошибка Meta не мешает читать)
+        try {
+            MetaService::refreshIdentity($t);
+        } catch (\Throwable) {
+        }
         $rows = SocialMessage::with('author:id,full_name')->where('thread_id', $id)->orderBy('created_at')->limit(500)->get();
         $t->update(['unread' => 0]);
 

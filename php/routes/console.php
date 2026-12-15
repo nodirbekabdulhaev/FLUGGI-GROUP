@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\SocialThread;
 use App\Services\Automation\Cron;
+use App\Services\Integrations\MetaService;
 use App\Services\Smm\SmmPublisher;
 use App\Support\Outbox;
 use Illuminate\Support\Facades\Schedule;
@@ -24,3 +26,14 @@ Schedule::call(fn () => Cron::comms(15))
 // Загрузка большого видео в Meta/Telegram может занять минуты — отдельная задача, чтобы не задерживать уведомления.
 Schedule::call(fn () => SmmPublisher::tick())
     ->name('smm-instagram')->everyMinute()->withoutOverlapping(60);
+
+// Имя и @username в «Входящих» у Директа, где Meta сразу не отдала профиль (до 30 переписок за запуск)
+Schedule::call(function () {
+    SocialThread::where('channel', 'INSTAGRAM_DM')->whereNull('peer_username')->whereNull('peer_name')->orderByDesc('last_message_at')->limit(30)->get()
+        ->each(function ($t) {
+            try {
+                MetaService::refreshIdentity($t);
+            } catch (Throwable) {
+            }
+        });
+})->name('inbox-profiles')->everyFifteenMinutes()->withoutOverlapping(10);

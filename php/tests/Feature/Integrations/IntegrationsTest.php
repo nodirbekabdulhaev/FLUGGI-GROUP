@@ -3,9 +3,11 @@
 namespace Tests\Feature\Integrations;
 
 use App\Models\Activity;
+use App\Models\DealStage;
 use App\Models\FormSubmission;
 use App\Models\Lead;
 use App\Models\LeadForm;
+use App\Models\LeadSource;
 use App\Models\Notification;
 use App\Models\Service;
 use App\Models\SocialMessage;
@@ -130,6 +132,25 @@ class IntegrationsTest extends TestCase
         $this->get('/hooks/meta?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=42')->assertForbidden();
         $this->withHeader('X-Hub-Signature-256', 'sha256=deadbeef')->postJson('/hooks/meta', ['object' => 'instagram', 'entry' => []])->assertForbidden();
         $this->postJson('/hooks/meta', ['object' => 'instagram'])->assertForbidden();
+    }
+
+    public function test_profile_name_is_loaded_even_when_we_wrote_first_and_fills_the_lead(): void
+    {
+        // Переписку начали мы (echo): имя собеседника всё равно подтягивается
+        $echo = ['object' => 'instagram', 'entry' => [['id' => 'PAGE1', 'messaging' => [['sender' => ['id' => 'PAGE1'], 'recipient' => ['id' => 'IGUSER1'],
+            'timestamp' => (int) (microtime(true) * 1000), 'message' => ['mid' => 'mid.e1', 'is_echo' => true, 'text' => 'Здравствуйте!']]]]]];
+        $this->signed($echo)->assertOk();
+        $this->assertSame(['Malika', 'malika.shop'], [SocialThread::firstOrFail()->peer_name, SocialThread::firstOrFail()->peer_username]);
+
+        // Переписка без имени и лид с заглушкой: после дозагрузки профиля лид получает имя, Instagram и название
+        SocialThread::query()->delete();
+        $lead = Lead::create(['title' => 'Instagram — Директ Instagram', 'contact_name' => null, 'source_id' => LeadSource::firstOrFail()->id, 'owner_id' => $this->manager->id,
+            'team_id' => $this->manager->team_id, 'stage_id' => DealStage::where('code', 'NEW')->firstOrFail()->id, 'created_by_id' => $this->manager->id]);
+        $t = SocialThread::create(['channel' => 'INSTAGRAM_DM', 'peer_id' => 'IGUSER1', 'owner_id' => $this->manager->id, 'team_id' => $this->manager->team_id, 'last_message_at' => now(), 'lead_id' => $lead->id]);
+        $this->assertTrue(MetaService::refreshIdentity($t));
+        $lead->refresh();
+        $this->assertSame(['Malika', 'malika.shop', '@malika.shop — Директ Instagram'], [$lead->contact_name, $lead->instagram, $lead->title]);
+        $this->actingAsUser($this->manager)->get('/inbox?thread='.$t->id)->assertOk()->assertSee('@malika.shop');
     }
 
     public function test_direct_comments_reply_and_target_leads(): void
