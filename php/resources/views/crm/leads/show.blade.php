@@ -43,7 +43,7 @@
             @if ($canEdit)
                 <div class="relative" x-data="{ open: false }" x-on:click.outside="open = false">
                     <button type="button" class="btn btn-outline btn-icon h-8 w-8" x-on:click="open = !open" aria-label="{{ t('common.actions') }}"><x-icon name="more" /></button>
-                    <div x-show="open" x-cloak class="absolute right-0 z-20 mt-1 w-56 rounded-md border bg-surface py-1 shadow-lg">
+                    <div x-show="open" x-cloak x-clamp class="absolute right-0 z-20 mt-1 w-56 rounded-md border bg-surface py-1 shadow-lg">
                         <button type="button" class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted" x-on:click="open = false; $dispatch('open-modal', 'lead-edit')"><x-icon name="edit" /> {{ t('crm.common.edit') }}</button>
                         @if (can('lead.assign') && $open && $owners)
                             <button type="button" class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted" x-on:click="open = false; $dispatch('open-modal', 'assign-record')"><x-icon name="user" /> {{ t('crm.common.assign') }}</button>

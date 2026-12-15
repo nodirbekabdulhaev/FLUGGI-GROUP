@@ -274,6 +274,24 @@ Alpine.data('tabsNav', () => ({
         this.$refs.nav.scrollBy({ left: dir * Math.max(160, this.$refs.nav.clientWidth * 0.6), behavior: 'smooth' });
     },
 }));
+// Выпадающее меню («⋯»): если при открытии выходит за край экрана (на телефоне кнопка у левого края), сдвигается внутрь
+Alpine.directive('clamp', (el, _, { cleanup }) => {
+    let was = false;
+    const fix = () => {
+        const vis = getComputedStyle(el).display !== 'none';
+        if (vis && !was) {
+            el.style.transform = '';
+            const r = el.getBoundingClientRect();
+            const vw = document.documentElement.clientWidth;
+            const dx = r.left < 8 ? 8 - r.left : r.right > vw - 8 ? vw - 8 - r.right : 0;
+            if (dx) el.style.transform = `translateX(${dx}px)`;
+        }
+        was = vis;
+    };
+    const mo = new MutationObserver(fix);
+    mo.observe(el, { attributes: true, attributeFilter: ['style'] });
+    cleanup(() => mo.disconnect());
+});
 Alpine.data('meetingPlanner', meetingPlanner);
 window.pipelineBoard = pipelineBoard;
 registerNotify(Alpine);
