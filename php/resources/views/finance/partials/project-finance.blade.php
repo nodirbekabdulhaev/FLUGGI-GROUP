@@ -37,6 +37,12 @@
             <div class="rounded-lg border p-3"><p class="text-xs text-muted-foreground">{{ $label }}</p><p class="text-lg font-semibold tabular-nums {{ $tone }}">{{ $value }}</p></div>
         @endforeach
     </div>
+    @if ($p->sees_deal && $p->deal && can('payment.create') && (float) $fin['receivableUzs'] > 0)
+        <div class="-mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-accent/30 bg-accent/5 p-3 text-sm">
+            <span>{{ t('finance.project.acceptHint', ['sum' => money($fin['receivableUzs'])]) }}</span>
+            <a class="btn btn-primary btn-sm" href="/sales/deals/{{ $p->deal->id }}#payments"><x-icon name="wallet" /> {{ t('finance.project.acceptPayment') }}</a>
+        </div>
+    @endif
     <p class="-mt-3 text-xs text-muted-foreground">{{ t('finance.project.netProfitHint') }}
         @if (\App\Services\Finance\PartnerService::canView())· <a class="link" href="/finance/partner">{{ t('partner.title') }}</a>@endif</p>
 

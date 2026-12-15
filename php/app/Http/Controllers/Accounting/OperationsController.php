@@ -107,8 +107,9 @@ class OperationsController extends Controller
             }],
             'period' => ['nullable', 'regex:'.Accounting::PERIOD_RE],
             'person_id' => ['nullable', 'uuid'],
+            'employee_id' => ['nullable', 'uuid'],
         ]);
-        OperationsService::recategorize($id, $data['category'], $data['period'] ?? null, $data['person_id'] ?? null);
+        OperationsService::recategorize($id, $data['category'], $data['period'] ?? null, $data['person_id'] ?? null, $data['employee_id'] ?? null);
 
         return back()->with('ok', t('accounting.operations.recategorized'));
     }

@@ -301,12 +301,12 @@ final class TaxPayrollService
         return array_map(fn (BigDecimal $v) => (string) $v->toScale(2), $out);
     }
 
-    /** Выплаты SALARY по месяцам [период => сумма UZS] — все люди вместе (общая выплата на одну карту). */
+    /** Выплаты SALARY по месяцам [период => сумма UZS] — все люди вместе (общая выплата на одну карту); выплаты менеджерам CRM (комиссии) в ведомость не идут. */
     private static function paidByPeriod(string $from, string $to): array
     {
         $out = [];
         $rows = AccTransaction::query()->join('acc_accounts as a', 'a.id', '=', 'acc_transactions.account_id')
-            ->where('a.kind', 'BANK')->where('acc_transactions.direction', 'OUT')->where('acc_transactions.category', 'SALARY')->whereBetween('acc_transactions.period', [$from, $to])
+            ->where('a.kind', 'BANK')->where('acc_transactions.direction', 'OUT')->where('acc_transactions.category', 'SALARY')->whereNull('acc_transactions.employee_id')->whereBetween('acc_transactions.period', [$from, $to])
             ->get(['acc_transactions.period', 'acc_transactions.amount', 'acc_transactions.date', 'a.currency']);
         foreach ($rows as $r) {
             $uzs = Accounting::toUzs((string) $r->amount, $r->currency, $r->date->toDateString()) ?? BigDecimal::zero();

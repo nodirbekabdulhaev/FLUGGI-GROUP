@@ -73,7 +73,9 @@
     "toAccount": "To account",
     "crmPayment": "CRM payment",
     "createdBy": "Entered by",
-    "article": "Item"
+    "article": "Item",
+    "managerOr": "Or manager / CRM employee",
+    "managerOrHint": "For a manager's commission pick them here — no tax-payroll person needed. It is booked as an expense of the article, not as payroll."
   },
   "overview": {
     "bankIncome": "Bank receipts",
@@ -493,7 +495,7 @@
   },
   "errors": {
     "category": "This category cannot be used for this operation",
-    "personRequired": "Choose who the salary was paid to",
+    "personRequired": "Say who received the salary or commission: a tax-payroll person or a CRM manager",
     "employeeRequired": "Choose the employee who received the salary or commission",
     "periodRequired": "Choose the month the payment is for",
     "counterpartyRequired": "Enter the payee",

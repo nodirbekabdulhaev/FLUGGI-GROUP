@@ -117,13 +117,16 @@ final class OperationsService
                 $employee = User::where('status', 'ACTIVE')->findOrFail($d['employee_id']);
                 $d['person_id'] = null;
                 $d['counterparty'] ??= $employee->full_name;
-            } else {
-                if (! $d['person_id']) {
-                    throw new BusinessRule(t('accounting.errors.personRequired'), ['person_id' => t('accounting.errors.personRequired')]);
-                }
+            } elseif ($d['person_id']) {
                 $person = AccPerson::findOrFail($d['person_id']);
                 $d['employee_id'] = null;
                 $d['counterparty'] ??= $person->full_name;
+            } elseif ($d['employee_id']) {
+                // Банк, получатель — менеджер/сотрудник CRM (например, комиссия менеджера), а не человек из налоговой ведомости
+                $employee = User::where('status', 'ACTIVE')->findOrFail($d['employee_id']);
+                $d['counterparty'] ??= $employee->full_name;
+            } else {
+                throw new BusinessRule(t('accounting.errors.personRequired'), ['person_id' => t('accounting.errors.personRequired')]);
             }
         } else {
             $d['person_id'] = null;
@@ -200,9 +203,9 @@ final class OperationsService
      * Сменить статью операции (ошибочно разнесённый платёж). category — базовая статья, id своей статьи или перевод между своими счетами.
      * Оплаты из CRM и парные переводы не меняются. Для налога и зарплаты нужен месяц, для зарплаты — человек.
      */
-    public static function recategorize(string $id, string $category, ?string $period, ?string $personId): AccTransaction
+    public static function recategorize(string $id, string $category, ?string $period, ?string $personId, ?string $employeeId = null): AccTransaction
     {
-        return DB::transaction(function () use ($id, $category, $period, $personId) {
+        return DB::transaction(function () use ($id, $category, $period, $personId, $employeeId) {
             $row = AccTransaction::lockForUpdate()->findOrFail($id);
             if ($row->payment_id || $row->transfer_group) {
                 throw new BusinessRule(t('accounting.errors.recategorizeLocked'));
@@ -220,11 +223,16 @@ final class OperationsService
             $period = $tax ? (($period ?: $row->period) ?: $row->date->format('Y-m')) : null;
             $personId = $category === 'SALARY' ? ($personId ?: $row->person_id) : null;
             $cashRow = $row->account && $row->account->kind !== 'BANK';
-            $employeeId = $category === 'SALARY' && $cashRow ? $row->employee_id : null;
+            $employeeId = $category === 'SALARY' ? (($employeeId ?: $row->employee_id) ?: null) : null;
             if ($cashRow) {
                 $personId = null;
+            } elseif ($personId) {
+                $employeeId = null;   // человек из налоговой важнее: менеджер — только когда его не выбрали
             }
-            if ($category === 'SALARY' && ! $personId && ! ($cashRow && $employeeId)) {
+            if ($employeeId) {
+                User::where('status', 'ACTIVE')->findOrFail($employeeId);
+            }
+            if ($category === 'SALARY' && ! $personId && ! $employeeId) {
                 throw new BusinessRule(t('accounting.errors.personRequired'), ['person_id' => t('accounting.errors.personRequired')]);
             }
             if ($category === 'SUPPLIER' && ! trim((string) $row->counterparty)) {

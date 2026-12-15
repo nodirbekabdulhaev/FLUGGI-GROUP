@@ -73,7 +73,9 @@
     "toAccount": "Qaysi hisobga",
     "crmPayment": "CRM toʻlovi",
     "createdBy": "Kiritgan",
-    "article": "Modda"
+    "article": "Modda",
+    "managerOr": "Yoki menejer / CRM xodimi",
+    "managerOrHint": "Menejer komissiyasi uchun uni shu yerda tanlang — soliq xodimi kerak emas. Bunday to'lov moddasi bo'yicha xarajat bo'ladi, ish haqi qaydnomasiga kirmaydi."
   },
   "overview": {
     "bankIncome": "Bankka tushumlar",
@@ -493,7 +495,7 @@
   },
   "errors": {
     "category": "Bunday operatsiya uchun bu toifani tanlab boʻlmaydi",
-    "personRequired": "Ish haqi kimga toʻlanganini koʻrsating",
+    "personRequired": "Ish haqi yoki komissiya kimga to'langanini ko'rsating: soliq xodimi yoki CRM menejeri",
     "employeeRequired": "Ish haqi yoki komissiya toʻlangan xodimni koʻrsating",
     "periodRequired": "Toʻlov qaysi oy uchun ekanini koʻrsating",
     "counterpartyRequired": "Toʻlov oluvchini koʻrsating",

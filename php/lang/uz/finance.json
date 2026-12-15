@@ -84,7 +84,9 @@
     "partnerShare": "Hamkor ulushi ({pct}%)",
     "partnerPaid": "Hamkorga toʻlangan",
     "partnerRemaining": "Hamkorga toʻlanishi qolgan",
-    "netProfitHint": "Sof foyda = yalpi foyda − bitim boʻyicha komissiyalar − ustama xarajatlar − qatʼiy maoshlar ulushi."
+    "netProfitHint": "Sof foyda = yalpi foyda − bitim boʻyicha komissiyalar − ustama xarajatlar − qatʼiy maoshlar ulushi.",
+    "acceptPayment": "To'lovni qabul qilish",
+    "acceptHint": "Olinishi kerak: {sum}. To'lovlar bitimning «To'lovlar» bo'limida qabul qilinadi."
   },
   "profit": {
     "title": "Loyihalar boʻyicha foyda",

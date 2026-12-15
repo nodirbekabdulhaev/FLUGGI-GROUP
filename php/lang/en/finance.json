@@ -84,7 +84,9 @@
     "partnerShare": "Partner share ({pct}%)",
     "partnerPaid": "Paid to partner",
     "partnerRemaining": "Remaining to pay partner",
-    "netProfitHint": "Net profit = gross profit − deal commissions − overhead − share of fixed salaries."
+    "netProfitHint": "Net profit = gross profit − deal commissions − overhead − share of fixed salaries.",
+    "acceptPayment": "Accept payment",
+    "acceptHint": "{sum} left to receive. Payments are accepted in the deal, “Payments” tab."
   },
   "profit": {
     "title": "Profit by project",

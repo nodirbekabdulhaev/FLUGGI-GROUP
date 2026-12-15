@@ -444,11 +444,20 @@ class AccountingTest extends TestCase
             'amount' => '1200000', 'date' => '2026-11-11', 'period' => '2026-11', 'employee_id' => $seller->id])->assertSessionHasNoErrors();
         $row = AccTransaction::where('account_id', $cash->id)->first();
         $this->assertSame([$seller->id, null, 'Test Seller'], [$row->employee_id, $row->person_id, $row->counterparty]);
-        // Банк по-прежнему требует человека из ведомости
+        // Банк: человек из ведомости ИЛИ менеджер CRM (комиссия менеджера)
+        $this->post('/accounting/operations', ['_form' => 'op', 'account_id' => $bank->id, 'direction' => 'OUT', 'category' => 'SALARY',
+            'amount' => '2935860', 'date' => '2026-11-26', 'period' => '2026-11', 'employee_id' => $seller->id])->assertSessionHasNoErrors();
+        $mgr = AccTransaction::where('account_id', $bank->id)->where('amount', '2935860')->firstOrFail();
+        $this->assertSame([$seller->id, null, 'Test Seller'], [$mgr->employee_id, $mgr->person_id, $mgr->counterparty]);
+        // «Сменить статью»: оплата поставщику → зарплатная статья с менеджером
+        $sup = $this->op($bank, 'OUT', 'SUPPLIER', '100000', '2026-11-27', ['counterparty' => 'Test MChJ']);
+        $this->patch("/accounting/operations/{$sup->id}/category", ['category' => 'SALARY', 'employee_id' => $seller->id, 'period' => '2026-11'])->assertSessionHasNoErrors();
+        $this->assertSame(['SALARY', null, $seller->id], [$sup->refresh()->category, $sup->person_id, $sup->employee_id]);
+        // Без человека и без менеджера — ошибка
         $this->post('/accounting/operations', ['_form' => 'op', 'account_id' => $bank->id, 'direction' => 'OUT', 'category' => 'SALARY',
             'amount' => '500000', 'date' => '2026-11-11', 'period' => '2026-11'])->assertSessionHasErrors('person_id');
         $this->get('/accounting/operations')->assertOk()->assertSee('Test Seller');
-        // В зарплатную ведомость кассовая выплата не попадает
+        // В зарплатную ведомость не попадают ни кассовая выплата, ни комиссия менеджеру с банка
         TaxPayrollService::calculate('2026-11');
         $this->assertSame('0.00', TaxPayrollService::sheet('2026-11')['totals']['paid']);
     }

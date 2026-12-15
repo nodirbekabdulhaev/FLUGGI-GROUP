@@ -184,6 +184,7 @@
                 <div x-show="base === 'SALARY' && !cashAcc" x-cloak>
                     <x-select name="person_id" :label="t('accounting.fields.person')" :placeholder="'—'" :options="$people->mapWithKeys(fn ($p) => [$p->id => $p->full_name.($p->is_active ? '' : ' ('.t('accounting.people.inactive').')')])->all()" :value="old('person_id', $prefill['p_person'] ?? null)" />
                     @if ($people->isEmpty())<p class="hint">{{ t('accounting.people.emptyText') }}</p>@endif
+                    <x-select name="employee_id" id="f-employee-bank" class="mt-3" :label="t('accounting.fields.managerOr')" :placeholder="'—'" :options="$employees->pluck('full_name', 'id')->all()" :value="old('employee_id')" :hint="t('accounting.fields.managerOrHint')" />
                 </div>
                 <div x-show="base === 'SALARY' && cashAcc" x-cloak>
                     <x-select name="employee_id" :label="t('accounting.fields.employee')" :placeholder="'—'" :options="$employees->pluck('full_name', 'id')->all()" :value="old('employee_id')" :hint="t('accounting.fields.employeeHint')" />
@@ -251,6 +252,7 @@
                 <p class="hint">{{ t('accounting.operations.changeArticleHint') }}</p>
                 <div x-show="recBase === 'SALARY'" x-cloak>
                     <x-select name="person_id" :label="t('accounting.fields.person')" :placeholder="'—'" :options="$people->mapWithKeys(fn ($p) => [$p->id => $p->full_name])->all()" />
+                    <x-select name="employee_id" id="rec-employee" :label="t('accounting.fields.managerOr')" :placeholder="'—'" :options="$employees->pluck('full_name', 'id')->all()" :hint="t('accounting.fields.managerOrHint')" />
                 </div>
                 <div x-show="recBase === 'SALARY' || recBase.startsWith('TAX_')" x-cloak>
                     <label class="label" for="rec-period">{{ t('accounting.fields.period') }}</label>
