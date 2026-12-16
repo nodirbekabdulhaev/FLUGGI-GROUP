@@ -78,6 +78,41 @@
             </form>
         </x-card>
 
+        {{-- Лиды из Google Таблицы: автоимпорт и раздача по менеджерам --}}
+        <x-card :title="t('sheetLeads.title')" :subtitle="t('sheetLeads.text')" id="sheet-leads">
+            @unless ($sheet['email'])
+                <p class="mb-4 rounded-lg bg-warning/10 p-3 text-sm"><b>{{ t('sheetLeads.noKeyTitle') }}.</b> {{ t('sheetLeads.noKey') }}</p>
+            @else
+                <p class="mb-4 text-sm text-muted-foreground">{{ t('sheetLeads.share', ['email' => $sheet['email']]) }}</p>
+            @endunless
+            <form method="POST" action="{{ route('integrations.sheet-leads') }}" class="grid gap-4 sm:grid-cols-2">
+                @csrf @method('PUT')
+                <label class="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="enabled" value="1" @checked($sheet['enabled'])> {{ t('sheetLeads.enabled') }}</label>
+                <x-field name="spreadsheetId" :label="t('sheetLeads.sheet')" :value="$sheet['spreadsheetId'] ? 'https://docs.google.com/spreadsheets/d/'.$sheet['spreadsheetId'] : ''" class="sm:col-span-2" />
+                <x-field name="sheet" :label="t('sheetLeads.sheetName')" :value="$sheet['sheet']" />
+                <fieldset class="sm:col-span-2">
+                    <legend class="label">{{ t('sheetLeads.managers') }}</legend>
+                    <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                        @foreach ($owners as $uid => $uname)
+                            <label class="flex items-center gap-2"><input type="checkbox" name="managerIds[]" value="{{ $uid }}" @checked(in_array($uid, $sheet['managerIds'], true))> {{ $uname }}</label>
+                        @endforeach
+                    </div>
+                    <p class="hint">{{ t('sheetLeads.managersHint') }}</p>
+                </fieldset>
+                <div class="flex gap-2 sm:col-span-2"><button class="btn btn-primary">{{ t('sheetLeads.save') }}</button></div>
+            </form>
+            <div class="mt-4 flex flex-wrap items-center gap-3 border-t pt-4 text-sm">
+                <form method="POST" action="{{ route('integrations.sheet-leads.run') }}">@csrf <button class="btn btn-outline btn-sm" @disabled(! $sheet['spreadsheetId'] || ! $sheet['email'])>{{ t('sheetLeads.run') }}</button></form>
+                <span class="text-muted-foreground">
+                    @if ($sheet['last'])
+                        {{ t('sheetLeads.last') }}:
+                        @if ($sheet['last']['error']) <span class="text-danger">{{ t('sheetLeads.error') }}: {{ $sheet['last']['error'] }}</span>
+                        @else {{ t('sheetLeads.lastLine', ['at' => dt(\Illuminate\Support\Carbon::parse($sheet['last']['at'])), 'created' => $sheet['last']['created'], 'skipped' => $sheet['last']['skipped'], 'invalid' => $sheet['last']['invalid']]) }} @endif
+                    @else {{ t('sheetLeads.never') }} @endif
+                </span>
+            </div>
+        </x-card>
+
         {{-- Автопубликация SMM в Instagram: права токена страницы, аккаунт, лимит, место на диске --}}
         <x-card :title="t('smm.ig.settingsTitle')" :subtitle="t('smm.ig.settingsText')" id="instagram-publishing">
             <div class="grid gap-2 text-sm">

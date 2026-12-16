@@ -25,6 +25,11 @@ return [
         'page_access_token' => env('META_PAGE_ACCESS_TOKEN'),
     ],
 
+    // Google Sheets: файл ключа сервисного аккаунта (JSON) лежит вне public, например storage/app/google-service-account.json; сам ключ в git не попадает
+    'google' => [
+        'service_account_file' => env('GOOGLE_SERVICE_ACCOUNT_FILE'),
+    ],
+
     // Заявки с сайта fluggi.uz: POST /hooks/website-leads с заголовком Authorization: Bearer <токен>. Пусто — приём выключен
     'website' => [
         'leads_token' => env('WEBSITE_LEADS_TOKEN'),

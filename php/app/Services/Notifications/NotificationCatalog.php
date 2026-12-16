@@ -49,6 +49,7 @@ final class NotificationCatalog
         'chat.message' => self::ALL_ROLES,
         'social.message' => ['CEO', 'ROP', 'MANAGER'],
         'lead.inbound_repeat' => ['CEO', 'ROP', 'MANAGER'],
+        'lead.sheet_batch' => ['ROP', 'MANAGER'],
         'report.daily' => ['CEO', 'ROP'],
         'report.weekly' => ['CEO'],
         'payroll.calculated' => ['CEO'],

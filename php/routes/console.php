@@ -3,6 +3,7 @@
 use App\Models\SocialThread;
 use App\Services\Automation\Cron;
 use App\Services\Integrations\MetaService;
+use App\Services\Integrations\SheetLeads;
 use App\Services\Smm\SmmPublisher;
 use App\Support\Outbox;
 use Illuminate\Support\Facades\Schedule;
@@ -37,3 +38,7 @@ Schedule::call(function () {
             }
         });
 })->name('inbox-profiles')->everyFifteenMinutes()->withoutOverlapping(10);
+
+// Лиды из Google Таблицы: агент утром добавляет строки «Yangi», CRM забирает новые и делит поровну между менеджерами
+Schedule::call(fn () => SheetLeads::run())
+    ->name('sheet-leads')->everyFifteenMinutes()->withoutOverlapping(10);

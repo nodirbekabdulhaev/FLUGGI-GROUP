@@ -77,6 +77,8 @@ Route::middleware('perm:settings.manage,ALL')->group(function () {
     Route::delete('/settings/integrations/forms/{id}', [IntegrationController::class, 'destroyForm'])->whereUuid('id')->name('integrations.forms.destroy');
     Route::get('/settings/integrations/forms/{id}/submissions', [IntegrationController::class, 'submissions'])->whereUuid('id')->name('integrations.forms.submissions');
     Route::put('/settings/integrations/meta', [IntegrationController::class, 'saveMeta'])->name('integrations.meta');
+    Route::put('/settings/integrations/sheet-leads', [IntegrationController::class, 'saveSheetLeads'])->name('integrations.sheet-leads');
+    Route::post('/settings/integrations/sheet-leads/run', [IntegrationController::class, 'runSheetLeads'])->name('integrations.sheet-leads.run');
     Route::post('/settings/integrations/instagram/check', [IntegrationController::class, 'checkInstagram'])->name('integrations.instagram.check');
     Route::post('/settings/integrations/telegram-channels', [IntegrationController::class, 'addTelegramChannel'])->name('integrations.telegram-channels.store');
     Route::post('/settings/integrations/telegram-channels/{id}/check', [IntegrationController::class, 'checkTelegramChannel'])->whereUuid('id')->name('integrations.telegram-channels.check');

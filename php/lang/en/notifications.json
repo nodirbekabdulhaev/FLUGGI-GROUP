@@ -16,7 +16,8 @@
       "assigned": "Lead assigned to you",
       "large": "Large lead",
       "inbound_repeat": "Repeat request from a client",
-      "bulk_assigned": "Bulk lead transfer"
+      "bulk_assigned": "Bulk lead transfer",
+      "sheet_batch": "New leads from the sheet"
     },
     "deal": {
       "created": "New deal",

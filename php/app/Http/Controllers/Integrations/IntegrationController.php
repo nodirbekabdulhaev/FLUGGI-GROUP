@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\Integrations\FormService;
 use App\Services\Integrations\IntakeService;
 use App\Services\Integrations\MetaService;
+use App\Services\Integrations\SheetLeads;
 use App\Services\Smm\InstagramApi;
 use App\Services\Smm\SmmMedia;
 use App\Services\Smm\TelegramChannels;
@@ -49,6 +50,7 @@ class IntegrationController extends Controller
             'telegramBot' => TelegramChannels::bot(),
             'telegramConfigured' => TelegramClient::configured(),
             'settings' => IntakeService::settings(),
+            'sheet' => SheetLeads::settings() + ['email' => SheetLeads::serviceEmail()],
             'services' => Service::where('is_active', true)->orderBy('sort')->get()->mapWithKeys(fn ($s) => [$s->id => self::name($s)])->all(),
             'sources' => LeadSource::where('is_active', true)->orderBy('sort')->get()->mapWithKeys(fn ($s) => [$s->id => self::name($s)])->all(),
             'owners' => User::where('status', 'ACTIVE')->whereHas('role', fn ($q) => $q->whereIn('code', ['MANAGER', 'ROP']))->orderBy('full_name')->pluck('full_name', 'id')->all(),
@@ -176,5 +178,25 @@ class IntegrationController extends Controller
         ], access()->id());
 
         return $request->expectsJson() ? response()->json($settings) : back()->with('ok', t('integrations.settingsSaved'));
+    }
+
+    public function saveSheetLeads(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'spreadsheetId' => ['nullable', 'string', 'max:300'],
+            'sheet' => ['nullable', 'string', 'max:100'],
+            'managerIds' => ['nullable', 'array', 'max:50'],
+            'managerIds.*' => ['uuid', 'exists:users,id'],
+        ]);
+        SheetLeads::saveSettings(['enabled' => $request->boolean('enabled'), 'managerIds' => $data['managerIds'] ?? []] + $data, access()->id());
+
+        return back()->with('ok', t('sheetLeads.saved'));
+    }
+
+    public function runSheetLeads(): RedirectResponse
+    {
+        $r = SheetLeads::run(true);
+
+        return back()->with('ok', t('sheetLeads.ran', ['created' => $r['created'], 'skipped' => $r['skipped'], 'invalid' => $r['invalid']]));
     }
 }
