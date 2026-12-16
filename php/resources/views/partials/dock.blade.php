@@ -255,7 +255,7 @@ document.addEventListener('alpine:init', () => {
                 if (document.hidden) return;
                 try { this.count = (await window.api('{{ route('chats.unread') }}')).count; } catch (e) {}
                 if (this.open && !this.active) this.loadList();
-            }, 20000);
+            }, 60000);
             // Ссылка из Telegram: /dashboard?chat=<id>
             const url = new URL(window.location.href);
             const id = url.searchParams.get('chat');
