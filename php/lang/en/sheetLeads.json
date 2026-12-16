@@ -12,7 +12,7 @@
   "ran": "Import done: new leads {created}, duplicates {skipped}, no phone {invalid}",
   "noKeyTitle": "No Google key",
   "noKey": "Service account key file not found. Set GOOGLE_SERVICE_ACCOUNT_FILE in .env and put the JSON file on the server.",
-  "share": "Share the sheet (view access) with: {email}",
+  "share": "Share the sheet with Editor access with: {email} (the CRM sets “CRMga o‘tdi” in the Holat column)",
   "last": "Last import",
   "lastLine": "{at}: new {created}, duplicates {skipped}, no phone {invalid}",
   "never": "No import yet",

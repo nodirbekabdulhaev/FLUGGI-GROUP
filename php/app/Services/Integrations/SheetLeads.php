@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Http;
 
 /**
  * Лиды из Google Sheets: агент каждое утро добавляет строки со статусом «Yangi», CRM забирает их через Google Sheets API
- * (сервисный аккаунт, только чтение), создаёт лиды и делит поровну между выбранными менеджерами.
+ * (сервисный аккаунт с правом редактирования: после импорта в колонке «Holat» ставится «CRMga o‘tdi»), создаёт лиды и делит поровну между выбранными менеджерами.
  * Телефон — ключ дубля: строка, уже попавшая в CRM (или совпавшая с открытым лидом), второй раз не создаётся.
  */
 final class SheetLeads
@@ -24,6 +24,10 @@ final class SheetLeads
     public const SOURCE_CODE = 'GOOGLE_SHEETS';
 
     public const NEW_STATUS = 'yangi';
+
+    public const DONE_STATUS = 'CRMga o‘tdi';
+
+    public const DUPLICATE_STATUS = 'CRMda bor';
 
     /** Не больше строк за один запуск (время запроса на виртуальном хостинге). */
     public const MAX_PER_RUN = 200;
@@ -96,7 +100,7 @@ final class SheetLeads
         return Cache::remember('google-sheets-token', now()->addMinutes(50), function () use ($cred) {
             $now = time();
             $unsigned = self::b64(json_encode(['alg' => 'RS256', 'typ' => 'JWT'])).'.'.self::b64(json_encode([
-                'iss' => $cred['client_email'], 'scope' => 'https://www.googleapis.com/auth/spreadsheets.readonly',
+                'iss' => $cred['client_email'], 'scope' => 'https://www.googleapis.com/auth/spreadsheets',
                 'aud' => 'https://oauth2.googleapis.com/token', 'iat' => $now, 'exp' => $now + 3600,
             ]));
             if (! openssl_sign($unsigned, $sig, $cred['private_key'], OPENSSL_ALGO_SHA256)) {
@@ -191,6 +195,7 @@ final class SheetLeads
         if (! $force && ! $s['enabled']) {
             return ['created' => 0, 'skipped' => 0, 'invalid' => 0, 'perManager' => []];
         }
+        $marks = [];
         try {
             if ($s['spreadsheetId'] === '') {
                 throw new BusinessRule(t('sheetLeads.errors.noSheet'));
@@ -199,7 +204,8 @@ final class SheetLeads
             if (! $managers) {
                 throw new BusinessRule(t('sheetLeads.errors.noManagers'));
             }
-            $result = self::import(self::parse(self::fetchRows($s)), $managers);
+            $result = self::import(self::parse(self::fetchRows($s)), $managers, $marks);
+            $result['marked'] = self::mark($s, $marks);
             $last = ['at' => now()->toIso8601String(), 'error' => null] + $result;
         } catch (BusinessRule $e) {
             $last = ['at' => now()->toIso8601String(), 'error' => $e->getMessage(), 'created' => 0, 'skipped' => 0, 'invalid' => 0, 'perManager' => []];
@@ -214,8 +220,40 @@ final class SheetLeads
         return $last;
     }
 
+    /**
+     * Статус в колонке Holat у обработанных строк. Нет права редактирования — лиды уже созданы, защита от повторов работает по телефону,
+     * поэтому ошибка записи не ломает импорт и не показывается как провал.
+     */
+    private static function mark(array $s, array $marks): bool
+    {
+        if (! $marks) {
+            return true;
+        }
+        try {
+            $col = self::statusColumn($s);
+            $data = [];
+            foreach ($marks as $row => $text) {
+                $data[] = ['range' => $s['sheet'].'!'.$col.$row, 'values' => [[$text]]];
+            }
+            $r = Http::timeout(30)->withToken(self::token(self::credentials()))
+                ->post('https://sheets.googleapis.com/v4/spreadsheets/'.$s['spreadsheetId'].'/values:batchUpdate', ['valueInputOption' => 'RAW', 'data' => $data]);
+
+            return $r->ok();
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    private static function statusColumn(array $s): string
+    {
+        $r = Http::timeout(30)->withToken(self::token(self::credentials()))->get('https://sheets.googleapis.com/v4/spreadsheets/'.$s['spreadsheetId'].'/values/'.rawurlencode($s['sheet'].'!A1:Z1'));
+        $i = array_search('holat', array_map(fn ($h) => mb_strtolower(trim((string) $h)), $r->json('values.0') ?? []), true);
+
+        return $i === false ? 'C' : chr(65 + $i);
+    }
+
     /** @param  list<string>  $managers */
-    private static function import(array $rows, array $managers): array
+    private static function import(array $rows, array $managers, array &$marks): array
     {
         self::source();
         // Сколько лидов из таблицы менеджер уже получил сегодня — раздача выравнивает нагрузку и между запусками
@@ -243,6 +281,7 @@ final class SheetLeads
             }
             if (IntakeService::findDuplicate($r['phone'], null)) {
                 SheetLeadImport::create(['phone_key' => $key, 'company' => mb_substr($r['company'], 0, 200), 'outcome' => 'duplicate']);
+                $marks[$r['row']] = self::DUPLICATE_STATUS;
                 $skipped++;
 
                 continue;
@@ -256,6 +295,7 @@ final class SheetLeads
             Todo::create(['title' => t('sheetLeads.todo', ['title' => mb_substr($r['company'], 0, 120)]), 'kind' => 'CALL', 'priority' => 'MEDIUM',
                 'owner_id' => $ownerId, 'creator_id' => $ownerId, 'lead_id' => $lead->id, 'due_at' => now()->setTime(18, 0)->max(now()->addHours(2))]);
             SheetLeadImport::create(['phone_key' => $key, 'company' => mb_substr($r['company'], 0, 200), 'lead_id' => $lead->id, 'owner_id' => $ownerId, 'outcome' => 'created']);
+            $marks[$r['row']] = self::DONE_STATUS;
             $load[$ownerId]++;
             $per[$ownerId] = ($per[$ownerId] ?? 0) + 1;
             $created++;

@@ -75,6 +75,8 @@ class SheetLeadsTest extends TestCase
         $this->assertStringContainsString('Sayt + bron', $lead->comment);
         $this->assertSame(6, Todo::where('kind', 'CALL')->count());
 
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'values:batchUpdate') && count($r['data']) === 6 && $r['data'][0]['values'][0][0] === SheetLeads::DONE_STATUS && $r['data'][0]['range'] === 'Kompaniyalar!C2');
+
         // Повторный запуск и закрытие лида не создают дублей
         Lead::where('title', 'Тест-кафе 1')->update(['status' => 'LOST']);
         $this->assertSame(0, SheetLeads::run()['created']);

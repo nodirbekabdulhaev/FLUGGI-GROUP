@@ -12,7 +12,7 @@
   "ran": "Import bajarildi: yangi lidlar — {created}, takroriy — {skipped}, telefonsiz — {invalid}",
   "noKeyTitle": "Google kaliti yo‘q",
   "noKey": "Xizmat akkaunti kalit fayli topilmadi. .env’da GOOGLE_SERVICE_ACCOUNT_FILE ni ko‘rsating va JSON faylni serverga joylang.",
-  "share": "Jadvalga ko‘rish huquqini bering: {email}",
+  "share": "Jadvalga «Muharrir» huquqini bering: {email} (CRM Holat ustuniga «CRMga o‘tdi» belgisini qo‘yadi)",
   "last": "Oxirgi import",
   "lastLine": "{at}: yangi {created}, takroriy {skipped}, telefonsiz {invalid}",
   "never": "Import hali ishga tushmagan",
