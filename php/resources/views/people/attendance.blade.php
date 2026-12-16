@@ -127,7 +127,7 @@
         @endif
     </div>
     @if ($canSettings)
-        <x-modal name="att-settings" :title="t('attendance.checkout.settingsTitle')" :open="$errors->has('reminderGraceMinutes') || $errors->has('autoCheckoutDelayMinutes')">
+        <x-modal name="att-settings" :title="t('attendance.checkout.settingsTitle')" :open="$errors->has('reminderGraceMinutes') || $errors->has('autoCheckoutDelayMinutes') || $errors->has('allowedIps')">
             <form method="POST" action="/attendance/settings" class="space-y-4">
                 @csrf @method('PUT')
                 <label class="flex items-center gap-2 text-sm">
@@ -137,6 +137,13 @@
                 </label>
                 <x-field name="reminderGraceMinutes" type="number" min="0" max="240" :label="t('attendance.checkout.reminderGrace')" :hint="t('attendance.checkout.reminderGraceHint')" :value="$checkoutSettings['reminderGraceMinutes']" required />
                 <x-field name="autoCheckoutDelayMinutes" type="number" min="0" max="720" :label="t('attendance.checkout.autoDelay')" :hint="t('attendance.checkout.autoDelayHint')" :value="$checkoutSettings['autoCheckoutDelayMinutes']" required />
+                <div x-data="{ ips: @js(old('allowedIps', implode("\n", $checkoutSettings['allowedIps']))) }">
+                    <label class="label" for="att-ips">{{ t('attendance.checkout.ips') }}</label>
+                    <textarea id="att-ips" name="allowedIps" rows="3" class="input font-mono text-sm" x-model="ips" placeholder="203.0.113.10"></textarea>
+                    @error('allowedIps')<p class="error">{{ $message }}</p>@enderror
+                    <p class="hint">{{ t('attendance.checkout.ipsHint') }}</p>
+                    <button type="button" class="btn btn-outline btn-sm mt-2" @click="ips = (ips ? ips.trim() + '\n' : '') + @js(request()->ip())">{{ t('attendance.checkout.addMyIp', ['ip' => request()->ip()]) }}</button>
+                </div>
                 <div class="flex justify-end gap-2">
                     <button type="button" class="btn btn-outline" @click="$dispatch('close-modal', 'att-settings')">{{ t('common.cancel') }}</button>
                     <button class="btn btn-primary">{{ t('common.save') }}</button>

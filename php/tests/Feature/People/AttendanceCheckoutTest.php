@@ -235,9 +235,32 @@ class AttendanceCheckoutTest extends TestCase
         $this->assertSame('66.67', PeopleService::attendancePct($user(), '2026-09'));
     }
 
+    public function test_check_in_only_from_office_ip_when_list_is_set(): void
+    {
+        $this->at('2026-10-13 04:00:00');
+        $save = fn (string $ips) => $this->actingAsUser($this->ceo)->put('/attendance/settings', ['checkoutControl' => 1, 'reminderGraceMinutes' => 15, 'autoCheckoutDelayMinutes' => 120, 'allowedIps' => $ips]);
+        $save('203.0.113.10, 198.51.100.0/24')->assertSessionHasNoErrors();
+        $this->assertSame(['203.0.113.10', '198.51.100.0/24'], AttendanceCheckout::settings()['allowedIps']);
+        $save('не ip')->assertSessionHasErrors('allowedIps');
+
+        // Из дома (чужой IP) — нельзя ни приход, ни уход
+        $this->actingAsUser($this->manager)->withServerVariables(['REMOTE_ADDR' => '192.0.2.55'])->post('/attendance/check-in')->assertSessionHas('error');
+        $this->assertSame(0, Attendance::where('user_id', $this->manager->id)->count());
+        // С Wi-Fi офиса (из подсети) — можно
+        $this->actingAsUser($this->manager)->withServerVariables(['REMOTE_ADDR' => '198.51.100.77'])->post('/attendance/check-in')->assertSessionHasNoErrors();
+        $this->assertSame(1, Attendance::where('user_id', $this->manager->id)->count());
+        $this->actingAsUser($this->manager)->withServerVariables(['REMOTE_ADDR' => '192.0.2.55'])->post('/attendance/check-out')->assertSessionHas('error');
+        $this->actingAsUser($this->manager)->withServerVariables(['REMOTE_ADDR' => '203.0.113.10'])->post('/attendance/check-out')->assertSessionHasNoErrors();
+        $this->assertTrue(AuditLog::where('action', 'settings.attendance')->exists());
+
+        // Пустой список — отмечаться можно откуда угодно
+        $save('')->assertSessionHasNoErrors();
+        $this->assertSame([], AttendanceCheckout::settings()['allowedIps']);
+    }
+
     public function test_settings_validation_rights_and_switch_off(): void
     {
-        $this->assertSame(['checkoutControl' => true, 'reminderGraceMinutes' => 15, 'autoCheckoutDelayMinutes' => 120], AttendanceCheckout::settings());
+        $this->assertSame(['checkoutControl' => true, 'reminderGraceMinutes' => 15, 'autoCheckoutDelayMinutes' => 120, 'allowedIps' => []], AttendanceCheckout::settings());
         $this->actingAsUser($this->ceo)->get('/attendance')->assertOk()->assertSee(t('attendance.checkout.settingsTitle'));
         $this->actingAsUser($this->manager)->get('/attendance')->assertOk()->assertDontSee(t('attendance.checkout.settingsTitle'));
         $this->actingAsUser($this->manager)->put('/attendance/settings', ['checkoutControl' => 1, 'reminderGraceMinutes' => 5, 'autoCheckoutDelayMinutes' => 10])->assertForbidden();
@@ -251,7 +274,7 @@ class AttendanceCheckoutTest extends TestCase
         $hr = $this->user('HR_ADMIN');
         $this->actingAsUser($hr)->put('/attendance/settings', ['checkoutControl' => 1, 'reminderGraceMinutes' => 5, 'autoCheckoutDelayMinutes' => 30])->assertSessionHasNoErrors();
         Settings::forget();
-        $this->assertSame(['checkoutControl' => true, 'reminderGraceMinutes' => 5, 'autoCheckoutDelayMinutes' => 30], AttendanceCheckout::settings());
+        $this->assertSame(['checkoutControl' => true, 'reminderGraceMinutes' => 5, 'autoCheckoutDelayMinutes' => 30, 'allowedIps' => []], AttendanceCheckout::settings());
         $audit = AuditLog::where('action', 'settings.attendance')->firstOrFail();
         $this->assertEquals(['old' => 15, 'new' => 5], $audit->changes['reminderGraceMinutes']);
 

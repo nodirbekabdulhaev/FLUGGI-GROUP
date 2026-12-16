@@ -19,6 +19,7 @@ use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\IpUtils;
 
 /**
  * Забытая отметка ухода (ТЗ §35):
@@ -48,7 +49,32 @@ final class AttendanceCheckout
             'checkoutControl' => (bool) $s['checkoutControl'],
             'reminderGraceMinutes' => (int) $s['reminderGraceMinutes'],
             'autoCheckoutDelayMinutes' => (int) $s['autoCheckoutDelayMinutes'],
+            'allowedIps' => array_values(array_filter((array) ($s['allowedIps'] ?? []), 'is_string')),
         ];
+    }
+
+    /** Список IP/сетей из текста (по строкам, пробелам или запятым); null — в тексте есть то, что не похоже на IP или сеть. @return list<string>|null */
+    public static function parseIps(?string $text): ?array
+    {
+        $out = [];
+        foreach (preg_split('/[\s,;]+/', trim((string) $text), -1, PREG_SPLIT_NO_EMPTY) ?: [] as $x) {
+            [$ip, $mask] = array_pad(explode('/', $x, 2), 2, null);
+            $max = str_contains($ip, ':') ? 128 : 32;
+            if (! filter_var($ip, FILTER_VALIDATE_IP) || ($mask !== null && (! ctype_digit($mask) || (int) $mask > $max))) {
+                return null;
+            }
+            $out[] = $x;
+        }
+
+        return array_values(array_unique($out));
+    }
+
+    /** Можно ли отмечаться с этого адреса: список пуст — откуда угодно. */
+    public static function ipAllowed(?string $ip): bool
+    {
+        $list = self::settings()['allowedIps'];
+
+        return ! $list || ($ip !== null && IpUtils::checkIp($ip, $list));
     }
 
     /** @param  array{checkoutControl:bool,reminderGraceMinutes:int,autoCheckoutDelayMinutes:int}  $input */
@@ -59,14 +85,15 @@ final class AttendanceCheckout
             'checkoutControl' => (bool) $input['checkoutControl'],
             'reminderGraceMinutes' => (int) $input['reminderGraceMinutes'],
             'autoCheckoutDelayMinutes' => (int) $input['autoCheckoutDelayMinutes'],
+            'allowedIps' => array_values((array) ($input['allowedIps'] ?? [])),
         ];
 
         return DB::transaction(function () use ($old, $new) {
             $saved = Settings::save('attendance', $new);
             $changes = [];
             foreach ($new as $k => $v) {
-                if ($old[$k] !== $v) {
-                    $changes[$k] = ['old' => $old[$k], 'new' => $v];
+                if (($old[$k] ?? null) !== $v) {
+                    $changes[$k] = ['old' => $old[$k] ?? null, 'new' => $v];
                 }
             }
             if ($changes) {

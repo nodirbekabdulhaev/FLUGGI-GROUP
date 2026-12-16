@@ -170,11 +170,21 @@ final class PeopleService
         }
     }
 
+    /** Если в настройках задан список IP офиса — отмечаться можно только с него (Wi-Fi компании). */
+    private static function assertInOffice(): void
+    {
+        $ip = request()->ip();
+        if (! AttendanceCheckout::ipAllowed($ip)) {
+            throw new BusinessRule(t('attendance.errors.notOffice', ['ip' => (string) $ip]));
+        }
+    }
+
     /** Отметка прихода: опоздание считается по графику (ТЗ §35–36). */
     public static function checkIn(?string $comment): Attendance
     {
         $access = access();
         self::assertTracked($access->roleCode);
+        self::assertInOffice();
         $now = CarbonImmutable::now();
         $date = Tasks::companyDate($now);
 
@@ -201,6 +211,7 @@ final class PeopleService
     {
         $access = access();
         self::assertTracked($access->roleCode);
+        self::assertInOffice();
         $now = CarbonImmutable::now();
         $date = Tasks::companyDate($now);
 

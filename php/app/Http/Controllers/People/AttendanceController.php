@@ -97,7 +97,11 @@ class AttendanceController extends Controller
         ], ['autoCheckoutDelayMinutes.gte' => t('attendance.checkout.errors.delayBeforeReminder')], [
             'reminderGraceMinutes' => t('attendance.checkout.reminderGrace'), 'autoCheckoutDelayMinutes' => t('attendance.checkout.autoDelay'),
         ]);
-        AttendanceCheckout::saveSettings($data + ['checkoutControl' => $request->boolean('checkoutControl')]);
+        $ips = AttendanceCheckout::parseIps($request->input('allowedIps'));
+        if ($ips === null) {
+            return back()->withErrors(['allowedIps' => t('attendance.checkout.errors.badIps')])->withInput();
+        }
+        AttendanceCheckout::saveSettings($data + ['checkoutControl' => $request->boolean('checkoutControl'), 'allowedIps' => $ips]);
 
         return back()->with('ok', t('attendance.checkout.settingsSaved'));
     }

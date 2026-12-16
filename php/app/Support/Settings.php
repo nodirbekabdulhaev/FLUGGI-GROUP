@@ -31,7 +31,8 @@ final class Settings
         'branding' => ['name' => 'Fluggi CRM', 'shortName' => 'Fluggi', 'themeColor' => null, 'version' => null],
         // Забытая отметка ухода (App\Services\People\AttendanceCheckout): напоминание через N минут после конца графика,
         // авто-уход по концу графика через M минут после конца графика (день уходит на утверждение CEO)
-        'attendance' => ['checkoutControl' => true, 'reminderGraceMinutes' => 15, 'autoCheckoutDelayMinutes' => 120],
+        'attendance' => ['checkoutControl' => true, 'reminderGraceMinutes' => 15, 'autoCheckoutDelayMinutes' => 120, 'allowedIps' => []],
+        // allowedIps — IP-адреса или сети (CIDR) офиса: если список не пуст, приход и уход отмечаются только с них
         // Оплата за опубликованный ролик SMM по роли (App\Services\Smm\SmmVideoPay), UZS; 0 — не начисляется.
         // payAssignee — платить ставку SMM-специалисту (ответственному), если он сам снимает или монтирует ролик
         'smm' => ['rateVideographer' => '0', 'rateMobilographer' => '0', 'rateEditor' => '0', 'payAssignee' => false],

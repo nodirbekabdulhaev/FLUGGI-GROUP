@@ -48,7 +48,8 @@
     "notIn": "Avval kelishni belgilang",
     "notTracked": "Kelish va ketishni faqat menejerlar va savdo boʻlimi rahbarlari belgilaydi",
     "notTrackedUser": "Davomat faqat menejerlar va savdo boʻlimi rahbarlari uchun yuritiladi",
-    "outBeforeIn": "Ketish vaqti kelishdan oldin"
+    "outBeforeIn": "Ketish vaqti kelishdan oldin",
+    "notOffice": "Kelish va ketishni faqat ofisdan belgilash mumkin — kompaniya Wi-Fi tarmog'iga ulaning. Sizning IP: {ip}"
   },
   "statusLabel": "Holat",
   "checkout": {
@@ -90,7 +91,11 @@
     "autoDelayHint": "Jadval tugagandan keyin ketish jadval tugash vaqtiga qoʻyiladi va kun CEO tasdigʻiga yuboriladi. Dam olish kuni yoki jadvalsiz — 23:59 da.",
     "errors": {
       "decided": "Bu kun boʻyicha qaror allaqachon qabul qilingan",
-      "delayBeforeReminder": "Avtomatik ketish eslatmadan oldin boʻlishi mumkin emas"
-    }
+      "delayBeforeReminder": "Avtomatik ketish eslatmadan oldin boʻlishi mumkin emas",
+      "badIps": "IP manzillar yoki tarmoqlarni kiriting (203.0.113.10 yoki 203.0.113.0/24), har qatorda bittadan"
+    },
+    "ips": "Faqat ofisdan belgilash: ruxsat etilgan IP",
+    "ipsHint": "Ofis Wi-Fi tashqi IP manzili (har qatorda bittadan, 203.0.113.0/24 kabi tarmoq ham mumkin). Bo'sh — istalgan joydan belgilash mumkin. Ofis Wi-Fi'siga ulangan paytingizda pastdagi tugmani bosing.",
+    "addMyIp": "Joriy IP'ni qo'shish ({ip})"
   }
 }

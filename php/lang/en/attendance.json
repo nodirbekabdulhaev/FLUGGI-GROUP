@@ -48,7 +48,8 @@
     "notIn": "Check in first",
     "notTracked": "Only managers and the Sales head (ROP) check in and out",
     "notTrackedUser": "Attendance is tracked only for managers and the Sales head (ROP)",
-    "outBeforeIn": "Check-out is earlier than check-in"
+    "outBeforeIn": "Check-out is earlier than check-in",
+    "notOffice": "You can check in and out only from the office — connect to the company Wi-Fi. Your IP: {ip}"
   },
   "statusLabel": "Status",
   "checkout": {
@@ -90,7 +91,11 @@
     "autoDelayHint": "After the end of the schedule the check-out is set to the scheduled end and the day goes to the CEO for approval. On a day off or without a schedule — at 23:59.",
     "errors": {
       "decided": "This day has already been decided",
-      "delayBeforeReminder": "Auto check-out cannot be earlier than the reminder"
-    }
+      "delayBeforeReminder": "Auto check-out cannot be earlier than the reminder",
+      "badIps": "Enter IP addresses or networks (203.0.113.10 or 203.0.113.0/24), one per line"
+    },
+    "ips": "Check in only from the office: allowed IPs",
+    "ipsHint": "The office Wi-Fi's public IP (one per line, or a network like 203.0.113.0/24). Empty — checking in works from anywhere. Press the button below while you are on the office Wi-Fi.",
+    "addMyIp": "Add my current IP ({ip})"
   }
 }
