@@ -7,6 +7,7 @@ use App\Auth\Sessions;
 use App\Http\Middleware\Authenticate;
 use App\Models\User;
 use App\Support\Audit;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +30,7 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    public function login(Request $request): RedirectResponse
+    public function login(Request $request): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
             'email' => ['required', 'string', 'email', 'max:191'],
@@ -79,7 +80,10 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $request->session()->put(Authenticate::TOKEN_KEY, $created['token']);
 
-        return redirect()->intended(route('dashboard'));
+        $redirect = redirect()->intended(route('dashboard'));
+
+        // Форма входа отправляет запрос через fetch, чтобы показать анимацию только после реального успеха
+        return $request->expectsJson() ? response()->json(['redirect' => $redirect->getTargetUrl()]) : $redirect;
     }
 
     public function logout(Request $request): RedirectResponse

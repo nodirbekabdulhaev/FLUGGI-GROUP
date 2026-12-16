@@ -35,6 +35,14 @@ class AuthTest extends TestCase
         $this->assertTrue(AuditLog::where('action', 'auth.login')->where('entity_id', $user->id)->exists());
     }
 
+    public function test_login_via_fetch_returns_json_for_animation(): void
+    {
+        $user = $this->user('MANAGER');
+        $this->postJson('/login', ['email' => $user->email, 'password' => 'wrong-password'])->assertStatus(422)->assertJsonValidationErrors('email');
+        $this->postJson('/login', ['email' => $user->email, 'password' => self::PASSWORD])->assertOk()->assertJsonPath('redirect', url('/dashboard'));
+        $this->get('/dashboard')->assertOk();
+    }
+
     public function test_wrong_password_locks_after_five_attempts(): void
     {
         $user = $this->user('MANAGER');

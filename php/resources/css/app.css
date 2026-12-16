@@ -181,3 +181,20 @@
 .hscroll-bar > div { height: 1px; }
 /* На компьютере «Список дел» — плавающая панель (bottom-3, h-12) */
 @media (min-width: 1024px) { .hscroll-bar { bottom: 4rem; } }
+
+/* Анимация входа: точки пароля пульсируют, после успеха собираются в галочку, карточка растворяется */
+.login-form { position: relative; }
+.login-form.is-busy > :not(.login-anim) { opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+.login-anim { position: absolute; inset: 0; display: grid; place-items: center; }
+.login-dots { position: absolute; display: flex; gap: .5rem; align-items: center; justify-content: center; }
+.login-dot { width: .625rem; height: .625rem; border-radius: 9999px; background: var(--color-primary, #4f46e5); animation: login-swell 1s ease-in-out infinite; animation-delay: calc(var(--i) * 70ms); transition: transform .45s cubic-bezier(.6,-.3,.4,1.3), opacity .35s ease, margin .45s ease; }
+.login-dots.ok .login-dot { animation: none; opacity: 0; transform: translateX(calc((var(--n) / 2 - var(--i)) * 1.125rem + .56rem)) scale(.2); }
+.login-check { position: absolute; width: 4rem; height: 4rem; color: #16a34a; opacity: 0; transform: scale(.6); transition: opacity .3s ease .25s, transform .45s cubic-bezier(.2,1.4,.4,1) .25s; }
+.login-check path { stroke-dasharray: 50; stroke-dashoffset: 50; transition: stroke-dashoffset .45s ease .4s; }
+.login-check.on { opacity: 1; transform: scale(1); }
+.login-check.on path { stroke-dashoffset: 0; }
+.card.login-leave { transition: opacity .35s ease, transform .35s ease, filter .35s ease; opacity: 0; transform: scale(.96) translateY(-6px); filter: blur(6px); }
+.card.login-shake { animation: login-shake .4s ease; }
+@keyframes login-swell { 0%, 100% { transform: scale(.7); opacity: .55; } 50% { transform: scale(1.5); opacity: 1; } }
+@keyframes login-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .login-dot { animation: none; } .login-check, .login-check path, .card.login-leave { transition: none; } }
