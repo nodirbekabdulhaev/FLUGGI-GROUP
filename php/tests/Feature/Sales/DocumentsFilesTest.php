@@ -30,7 +30,7 @@ class DocumentsFilesTest extends SalesTestCase
         $kp = Proposal::firstOrFail();
 
         $this->actingAsUser($this->manager);
-        $html = $this->get("/documents/proposals/{$kp->id}?format=html")->assertOk();
+        $html = $this->get("/documents/proposals/{$kp->id}?format=html")->assertOk()->assertHeader('X-Frame-Options', 'SAMEORIGIN');
         $this->assertStringContainsString('text/html', $html->headers->get('Content-Type'));
         $html->assertSee('Коммерческое предложение')->assertSee('Лендинг')->assertSee('Семь миллионов пятьсот тысяч сумов 00 тийинов');
         $this->get("/documents/proposals/{$kp->id}?format=pdf")->assertOk()->assertHeader('Content-Type', 'application/pdf');
