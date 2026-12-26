@@ -250,8 +250,8 @@
     "bulkTransfer": "ommaviy topshirish"
   },
   "errors": {
-    "ownerRole": "Masʼul faqat menejer yoki ROP boʻlishi mumkin",
-    "ownerRoleField": "Menejer yoki ROPni tanlang",
+    "ownerRole": "Mas’ul menejer, ROP yoki CEO bo‘lishi mumkin",
+    "ownerRoleField": "Menejer, ROP yoki CEO ni tanlang",
     "noOwners": "Menejer va ROP yoʻq — lidlarni biriktirish uchun xodim qoʻshing",
     "commentRequired": "Izoh yozing",
     "describeReason": "Sababni tavsiflang",

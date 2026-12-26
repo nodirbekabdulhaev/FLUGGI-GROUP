@@ -39,15 +39,16 @@ class AccessTest extends CrmTestCase
         $this->actingAsUser($this->rop)->post('/sales/leads', $data + ['owner_id' => $this->otherManager->id])->assertNotFound();
     }
 
-    public function test_ceo_lead_goes_to_least_loaded_manager_and_ceo_cannot_be_owner(): void
+    public function test_ceo_lead_is_owned_by_ceo_by_default_and_hr_cannot_be_owner(): void
     {
         $this->actingAsUser($this->ceo)->post('/sales/leads', $this->leadData())->assertSessionHasNoErrors();
         $lead = Lead::firstOrFail();
-        $this->assertContains($lead->owner_id, [$this->manager->id, $this->otherManager->id]);
-        foreach ([$this->ceo, $this->hr] as $u) {
+        // CEO ведёт свои лиды сам; на менеджера назначает явно
+        $this->assertSame($this->ceo->id, $lead->owner_id);
+        foreach ([$this->hr] as $u) {
             $this->actingAsUser($this->ceo)->post('/sales/leads', $this->leadData(['owner_id' => $u->id]))->assertSessionHasErrors('owner_id');
         }
-        $this->actingAsUser($this->ceo)->post("/sales/leads/{$lead->id}/assign", ['owner_id' => $this->ceo->id])->assertSessionHasErrors('owner_id');
+        $this->actingAsUser($this->ceo)->post("/sales/leads/{$lead->id}/assign", ['owner_id' => $this->hr->id])->assertSessionHasErrors('owner_id');
         $this->actingAsUser($this->ceo)->post("/sales/leads/{$lead->id}/assign", ['owner_id' => $this->rop->id])->assertSessionHasNoErrors();
         $lead->refresh();
         $this->assertSame($this->rop->id, $lead->owner_id);

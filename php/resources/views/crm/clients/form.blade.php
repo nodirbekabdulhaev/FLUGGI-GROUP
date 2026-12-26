@@ -18,7 +18,7 @@
         <x-field name="country" :label="t('crm.fields.country')" :value="$client?->country" maxlength="80" />
         <x-select name="source_id" :label="t('crm.fields.source')" :options="$sources" :value="$client?->source_id" :placeholder="t('crm.common.none')" />
         @if ($isNew && ($owners ?? []))
-            <x-select name="owner_id" :label="t('crm.fields.owner')" :options="$owners" :value="in_array(access()->roleCode, \App\Services\Crm\CrmAccess::OWNER_ROLES, true) ? access()->id() : ''" :placeholder="t('crm.fields.ownerAuto')" />
+            <x-select name="owner_id" :label="t('crm.fields.owner')" :options="$owners" :value="in_array(access()->roleCode, \App\Services\Crm\CrmAccess::ASSIGNABLE_ROLES, true) ? access()->id() : ''" :placeholder="t('crm.fields.ownerAuto')" />
         @endif
     </div>
     <x-field name="comment" type="textarea" :label="t('crm.fields.comment')" :value="$client?->comment" maxlength="4000" />

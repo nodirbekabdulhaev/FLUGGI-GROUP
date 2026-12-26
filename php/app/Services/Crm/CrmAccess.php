@@ -21,6 +21,9 @@ final class CrmAccess
 {
     public const OWNER_ROLES = ['MANAGER', 'ROP'];
 
+    /** Кого можно назначить ответственным вручную: менеджер, РОП и CEO (свои лиды). Автораздача — только OWNER_ROLES. */
+    public const ASSIGNABLE_ROLES = ['MANAGER', 'ROP', 'CEO'];
+
     public static function leads(string $code = 'lead.read'): Builder
     {
         return access()->restrictOwned(Lead::query(), $code);
@@ -95,16 +98,16 @@ final class CrmAccess
     }
 
     /**
-     * Ответственный за лид, сделку, клиента — только менеджер или РОП, и в зоне видимости
+     * Ответственный за лид, сделку, клиента — менеджер, РОП или CEO (свои лиды), и в зоне видимости
      * назначающего (менеджер — себя, РОП — свой отдел, CEO — любого). Не указан, а создаёт
      * не менеджер/РОП (CEO, HR) — менеджер с наименьшим числом открытых лидов.
      */
     public static function assignableOwner(?string $ownerId, string $code): User
     {
         $access = access();
-        $targetId = $ownerId ?: (in_array($access->roleCode, self::OWNER_ROLES, true) ? $access->id() : self::leastLoadedOwner());
+        $targetId = $ownerId ?: (in_array($access->roleCode, self::ASSIGNABLE_ROLES, true) ? $access->id() : self::leastLoadedOwner());
         $user = User::with('role')->where('status', 'ACTIVE')->find($targetId);
-        if ($user && ! in_array($user->role->code, self::OWNER_ROLES, true)) {
+        if ($user && ! in_array($user->role->code, self::ASSIGNABLE_ROLES, true)) {
             throw new BusinessRule(t('crm.errors.ownerRole'), ['owner_id' => t('crm.errors.ownerRoleField')]);
         }
         $scope = $access->permissions[$code] ?? null;

@@ -250,8 +250,8 @@
     "bulkTransfer": "bulk transfer"
   },
   "errors": {
-    "ownerRole": "Only a manager or Sales head (ROP) can be the owner",
-    "ownerRoleField": "Select a manager or Sales head (ROP)",
+    "ownerRole": "The owner can be a manager, a head of sales or the CEO",
+    "ownerRoleField": "Choose a manager, head of sales or the CEO",
     "noOwners": "There are no managers or Sales heads (ROP) — add an employee to assign leads",
     "commentRequired": "Write a comment",
     "describeReason": "Describe the reason",

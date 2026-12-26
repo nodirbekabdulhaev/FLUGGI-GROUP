@@ -81,7 +81,7 @@ final class DealService
             return false;
         }
         $user = User::with('role')->where('status', 'ACTIVE')->find($userId);
-        if (! $user || ! in_array($user->role?->code, CrmAccess::OWNER_ROLES, true)) {
+        if (! $user || ! in_array($user->role?->code, CrmAccess::ASSIGNABLE_ROLES, true)) {
             return false;
         }
         $access = access();

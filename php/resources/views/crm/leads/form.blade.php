@@ -5,7 +5,7 @@
 @php
     $lead ??= null;
     $isNew = $lead === null;
-    $selfOwner = in_array(access()->roleCode, \App\Services\Crm\CrmAccess::OWNER_ROLES, true);
+    $selfOwner = in_array(access()->roleCode, \App\Services\Crm\CrmAccess::ASSIGNABLE_ROLES, true);
     $more = ! $isNew || ($errors->any() && old('_more'));
 @endphp
 <form method="POST" action="{{ $isNew ? route('crm.leads.store') : route('crm.leads.update', $lead->id) }}" class="grid gap-4" novalidate

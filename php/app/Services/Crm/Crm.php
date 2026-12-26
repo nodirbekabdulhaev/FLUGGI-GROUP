@@ -100,8 +100,8 @@ final class Crm
     }
 
     /**
-     * Сотрудники для списков «Ответственный»: активные менеджеры и РОП в зоне видимости
-     * (право employee.read). В фильтрах ($withCeo) — ещё и CEO: старые записи могли быть на нём.
+     * Сотрудники для списков «Ответственный»: активные менеджеры, РОП и CEO в зоне видимости
+     * (право employee.read). Параметр $withCeo оставлен для совместимости: CEO в списке всегда.
      */
     public static function assignableUsers(bool $withCeo = false): array
     {
@@ -109,7 +109,7 @@ final class Crm
         if (! $access->can('employee.read')) {
             return [];
         }
-        $roles = $withCeo ? [...CrmAccess::OWNER_ROLES, 'CEO'] : CrmAccess::OWNER_ROLES;
+        $roles = CrmAccess::ASSIGNABLE_ROLES;
         $q = User::query()->with('team')->where('status', 'ACTIVE')
             ->whereHas('role', fn ($q) => $q->whereIn('code', $roles))->orderBy('full_name');
         $scope = $access->scope('employee.read');
