@@ -196,6 +196,10 @@ const SCROLL_KEY = 'fluggi.scroll';
 document.addEventListener('submit', (e) => {
     const form = e.target;
     if (!(form instanceof HTMLFormElement) || (form.getAttribute('method') || 'get').toLowerCase() === 'get') return;
+    // Открытая вкладка (#payments, #contracts…) живёт в адресе: добавляем её к action, браузер перенесёт её и на страницу после редиректа
+    if (location.hash.length > 1 && form.action && !form.action.includes('#') && new URL(form.action, location.href).origin === location.origin) {
+        form.action += location.hash;
+    }
     try {
         sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ u: location.pathname + location.search, y: window.scrollY, t: Date.now() }));
     } catch (err) {
