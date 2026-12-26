@@ -299,3 +299,35 @@ registerHscroll(Alpine);
 registerCharts(Alpine);
 Alpine.data('agenda', agenda);
 Alpine.start();
+
+/*
+ * Маска телефона для всех <input type="tel">: +998 90 750 75 07.
+ * Номер без «+» считается узбекским (код 998 подставляется сам); иностранный вводится с «+» и не меняется.
+ */
+const PHONE_SELECTOR = 'input[type="tel"], input[data-phone]';
+const formatPhone = (raw, erasing = false) => {
+    const v = String(raw ?? '').trim();
+    if (v === '') return '';
+    if (v.startsWith('+') && !v.replace(/\D/g, '').startsWith('998') && !'998'.startsWith(v.replace(/\D/g, ''))) return v; // иностранный номер
+    let d = v.replace(/\D/g, '');
+    if (!d.startsWith('998')) {
+        if ('998'.startsWith(d)) return v; // «9», «99»: пока неясно, код страны это или начало местного номера
+        d = '998' + d;
+    }
+    if (erasing && d.length <= 3) return '';
+    d = d.slice(0, 12);
+    const p = [d.slice(0, 3), d.slice(3, 5), d.slice(5, 8), d.slice(8, 10), d.slice(10, 12)].filter(Boolean);
+    return '+' + p.join(' ');
+};
+const applyPhone = (el, erasing = false) => {
+    const f = formatPhone(el.value, erasing);
+    if (f !== el.value) {
+        el.value = f;
+        try { el.setSelectionRange(f.length, f.length); } catch (e) { /* поле не поддерживает выделение */ }
+    }
+};
+document.addEventListener('input', (e) => {
+    const el = e.target;
+    if (el instanceof HTMLInputElement && el.matches(PHONE_SELECTOR)) applyPhone(el, String(e.inputType || '').startsWith('delete'));
+});
+document.addEventListener('DOMContentLoaded', () => document.querySelectorAll(PHONE_SELECTOR).forEach((el) => { if (el.value) applyPhone(el); }));
