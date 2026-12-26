@@ -3,6 +3,9 @@
   Открыть: $dispatch('open-doc', {kind: 'proposals', id: '…', title: '…'}). Документ формирует сервер с проверкой прав.
 --}}
 @once
+{{-- Окно переносится в body: иначе при подключении внутри скрытой вкладки (КП) оно не видно из соседней (Договоры) --}}
+<div x-data x-cloak>
+<template x-teleport="body">
 <div x-data="salesDocument()" x-on:open-doc.window="open($event.detail)" x-on:keydown.escape.window="show = false"
      x-show="show" x-cloak class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true">
     <div class="absolute inset-0 bg-[#1e2a44]/30" x-on:click="show = false"></div>
@@ -32,6 +35,8 @@
                     sandbox="allow-modals allow-same-origin" class="h-[60vh] w-full rounded-md border bg-muted"></iframe>
         </div>
     </div>
+</div>
+</template>
 </div>
 @push('scripts')
 <script>
