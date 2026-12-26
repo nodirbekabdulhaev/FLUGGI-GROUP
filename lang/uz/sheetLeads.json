@@ -1,0 +1,43 @@
+{
+  "title": "Google jadvaldan lidlar",
+  "text": "Agent «Yangi» holatidagi qatorlarni qo‘shadi, CRM har 15 daqiqada ularni olib, lid yaratadi va tanlangan menejerlarga teng bo‘lib beradi. Taklif, sabab va tayyor xabar lid izohiga tushadi.",
+  "enabled": "Avtoimport yoqilgan",
+  "sheet": "Jadval havolasi",
+  "sheetName": "Varaq nomi",
+  "managers": "Taqsimlanadigan menejerlar",
+  "managersHint": "Lidlar teng bo‘linadi. Hech kim tanlanmasa — barcha faol menejerlar.",
+  "save": "Saqlash",
+  "run": "Hozir import qilish",
+  "saved": "Sozlamalar saqlandi",
+  "ran": "Import bajarildi: yangi lidlar — {created}, takroriy — {skipped}, telefonsiz — {invalid}",
+  "noKeyTitle": "Google kaliti yo‘q",
+  "noKey": "Xizmat akkaunti kalit fayli topilmadi. .env’da GOOGLE_SERVICE_ACCOUNT_FILE ni ko‘rsating va JSON faylni serverga joylang.",
+  "share": "Jadvalga «Muharrir» huquqini bering: {email} (CRM Holat ustuniga «CRMga o‘tdi» belgisini qo‘yadi)",
+  "last": "Oxirgi import",
+  "lastLine": "{at}: yangi {created}, takroriy {skipped}, telefonsiz {invalid}",
+  "never": "Import hali ishga tushmagan",
+  "error": "Xato",
+  "todo": "«{title}» kompaniyasiga qo‘ng‘iroq qilish (jadvaldan lid)",
+  "notify": "Jadvaldan yangi lidlar: {n}",
+  "notifyText": "Lidlarni oching: izohda taklif, sabab va tayyor xabar bor.",
+  "errors": {
+    "key": "So‘rovni Google kaliti bilan imzolab bo‘lmadi",
+    "auth": "Google xizmat akkaunti kalitini qabul qilmadi",
+    "noKey": "Google kalit fayli serverda topilmadi",
+    "access": "Jadvalga ruxsat yo‘q: uni {email} uchun oching",
+    "http": "Google Sheets {code} xatosini qaytardi",
+    "columns": "Varaqning birinchi qatorida Kompaniya va Telefon ustunlari kerak",
+    "noSheet": "Jadval havolasini kiriting",
+    "noManagers": "Taqsimlash uchun faol menejerlar yo‘q"
+  },
+  "c": {
+    "offer": "Nima taklif qilish",
+    "reason": "Sabab",
+    "field": "Soha",
+    "site": "Sayt",
+    "map": "Xarita",
+    "date": "Jadvaldagi sana",
+    "note": "Izoh",
+    "message": "Birinchi murojaat xabari"
+  }
+}
