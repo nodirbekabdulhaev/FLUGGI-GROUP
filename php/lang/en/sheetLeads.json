@@ -1,0 +1,43 @@
+{
+  "title": "Leads from Google Sheet",
+  "text": "The agent adds rows with status “Yangi”; every 15 minutes the CRM picks them up, creates leads and splits them evenly between the chosen managers. The offer, reason and ready message go into the lead comment.",
+  "enabled": "Auto-import on",
+  "sheet": "Sheet link",
+  "sheetName": "Sheet tab name",
+  "managers": "Managers to distribute to",
+  "managersHint": "Leads are split evenly. If nobody is selected — all active managers.",
+  "save": "Save",
+  "run": "Import now",
+  "saved": "Settings saved",
+  "ran": "Import done: new leads {created}, duplicates {skipped}, no phone {invalid}",
+  "noKeyTitle": "No Google key",
+  "noKey": "Service account key file not found. Set GOOGLE_SERVICE_ACCOUNT_FILE in .env and put the JSON file on the server.",
+  "share": "Share the sheet with Editor access with: {email} (the CRM sets “CRMga o‘tdi” in the Holat column)",
+  "last": "Last import",
+  "lastLine": "{at}: new {created}, duplicates {skipped}, no phone {invalid}",
+  "never": "No import yet",
+  "error": "Error",
+  "todo": "Call “{title}” (lead from the sheet)",
+  "notify": "New leads from the sheet: {n}",
+  "notifyText": "Open leads: the comment has the offer, reason and a ready message.",
+  "errors": {
+    "key": "Could not sign the request with the Google key",
+    "auth": "Google rejected the service account key",
+    "noKey": "Google key file not found on the server",
+    "access": "No access to the sheet: share it with {email}",
+    "http": "Google Sheets returned error {code}",
+    "columns": "The first row needs Kompaniya and Telefon columns",
+    "noSheet": "Enter the sheet link",
+    "noManagers": "No active managers to distribute to"
+  },
+  "c": {
+    "offer": "What to offer",
+    "reason": "Why",
+    "field": "Field",
+    "site": "Website",
+    "map": "Map",
+    "date": "Date in sheet",
+    "note": "Note",
+    "message": "First-contact message"
+  }
+}
